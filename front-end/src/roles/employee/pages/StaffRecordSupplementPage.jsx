@@ -1,7 +1,30 @@
-import { useState } from 'react'
-import { ArrowLeft, Check, Clock3, Eye, FilePlus2, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import {
+  ArrowLeft,
+  Ban,
+  Check,
+  Clock3,
+  Eye,
+  FilePlus2,
+  Filter,
+  Loader2,
+  RefreshCw,
+  Search,
+  Sparkles,
+  X,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 import PageHeader from '@/shared/components/PageHeader'
+import { useAuth } from '@/shared/auth/useAuth'
+import { resolveEmployeeId } from '../api/personalProfileApi'
+import {
+  cancelProfileUpdateRequest,
+  createProfileUpdateRequest,
+  getProfileUpdateRequests,
+} from '../api/profileUpdateRequestApi'
+import SupplementRequestDetails from '../components/SupplementRequestDetails'
+import SupplementRequestModal from '../components/SupplementRequestModal'
+import AiCertificateScannerModal from '../components/AiCertificateScannerModal'
 
 const breadcrumbs = [
   { label: 'Trang chủ', to: '/', icon: 'home' },
@@ -9,72 +32,33 @@ const breadcrumbs = [
   { label: 'Bổ sung lý lịch viên chức', icon: 'profile', current: true },
 ]
 
-const initialRequests = [
-  {
-    id: 'request-2026-003',
-    field: 'Thông tin liên hệ',
-    currentValue: 'Số điện thoại: 0912 345 678',
-    requestedValue: 'Số điện thoại: 0987 654 321',
-    reason: 'Cập nhật số điện thoại đang sử dụng để thuận tiện liên hệ công tác.',
-    submittedAt: '2026-10-20',
-    status: 'Chờ duyệt',
-    reviewerNote: '',
-  },
-  {
-    id: 'request-2026-002',
-    field: 'Quá trình đào tạo',
-    currentValue: 'Chưa cập nhật chứng chỉ bồi dưỡng chuyên viên chính.',
-    requestedValue: 'Bổ sung chứng chỉ bồi dưỡng chuyên viên chính, hoàn thành tháng 08/2026.',
-    reason: 'Đề nghị cập nhật văn bằng, chứng chỉ mới vào hồ sơ viên chức.',
-    submittedAt: '2026-09-15',
-    status: 'Đã duyệt',
-    reviewerNote: 'Đã đối chiếu chứng chỉ và cập nhật hồ sơ.',
-  },
-  {
-    id: 'request-2026-001',
-    field: 'Quan hệ gia đình',
-    currentValue: 'Địa chỉ thường trú của mẹ: huyện Đông Anh, Hà Nội.',
-    requestedValue: 'Địa chỉ thường trú của mẹ: phường Đông Hội, Hà Nội.',
-    reason: 'Cập nhật địa chỉ sau khi điều chỉnh đơn vị hành chính.',
-    submittedAt: '2026-08-28',
-    status: 'Từ chối',
-    reviewerNote: 'Vui lòng bổ sung giấy tờ xác nhận địa chỉ mới trước khi gửi lại.',
-  },
-]
-
-const fields = [
-  'Thông tin cá nhân',
-  'Thông tin liên hệ',
-  'Quá trình đào tạo',
-  'Quá trình công tác',
-  'Quan hệ gia đình',
-  'Lịch sử chức vụ',
-  'Thông tin khác',
-]
+const filterTabs = ['Tất cả', 'Chờ duyệt', 'Đã duyệt', 'Từ chối', 'Đã hủy']
 
 const statusStyles = {
   'Chờ duyệt': 'border-amber-200 bg-amber-50 text-amber-700',
   'Đã duyệt': 'border-emerald-200 bg-emerald-50 text-emerald-700',
   'Từ chối': 'border-rose-200 bg-rose-50 text-rose-700',
+  'Đã hủy': 'border-slate-200 bg-slate-100 text-slate-600',
 }
-
-const controlClass =
-  'mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-2 focus:ring-brand/15'
 
 function formatDate(value) {
   if (!value) return '—'
-  return new Intl.DateTimeFormat('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(new Date(`${value}T00:00:00`))
+  const [year, month, day] = value.split('-')
+  if (!year || !month || !day) return value
+  return `${day}/${month}/${year}`
 }
 
 function StatusBadge({ status }) {
-  const Icon = status === 'Đã duyệt' ? Check : Clock3
+  let Icon = Clock3
+  if (status === 'Đã duyệt') Icon = Check
+  else if (status === 'Từ chối') Icon = X
+  else if (status === 'Đã hủy') Icon = Ban
+
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${statusStyles[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+        statusStyles[status] || statusStyles['Đã hủy']
+      }`}
     >
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
       {status}
@@ -82,300 +66,402 @@ function StatusBadge({ status }) {
   )
 }
 
-function RequestDetails({ request, onClose }) {
-  if (!request) return null
-
-  return (
-    <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/40 p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="request-detail-title"
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
-      >
-        <header className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-brand">Chi tiết yêu cầu</p>
-            <h2 id="request-detail-title" className="mt-1 text-lg font-semibold text-slate-900">
-              {request.field}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Đóng chi tiết"
-            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </header>
-        <div className="space-y-5 px-5 py-5 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <StatusBadge status={request.status} />
-            <span className="text-sm text-slate-500">Gửi ngày {formatDate(request.submittedAt)}</span>
-          </div>
-          <DetailField label="Thông tin hiện tại" value={request.currentValue} />
-          <DetailField label="Nội dung đề nghị cập nhật" value={request.requestedValue} />
-          <DetailField label="Lý do bổ sung" value={request.reason} />
-          {request.reviewerNote ? (
-            <DetailField label="Phản hồi của đơn vị duyệt" value={request.reviewerNote} />
-          ) : null}
-        </div>
-        <footer className="flex justify-end border-t border-slate-100 px-5 py-4 sm:px-6">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none"
-          >
-            Đóng
-          </button>
-        </footer>
-      </section>
-    </div>
-  )
-}
-
-function DetailField({ label, value }) {
-  return (
-    <div>
-      <p className="text-xs font-medium text-slate-500">{label}</p>
-      <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6 text-slate-800">{value || '—'}</p>
-    </div>
-  )
-}
-
 export default function StaffRecordSupplementPage() {
-  const [requests, setRequests] = useState(initialRequests)
+  const { user, token } = useAuth()
+  const [employeeId, setEmployeeId] = useState(null)
+  const [requests, setRequests] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [cancellingId, setCancellingId] = useState('')
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false)
+  const [aiInitialValues, setAiInitialValues] = useState(null)
   const [selectedRequest, setSelectedRequest] = useState(null)
+  const [activeFilter, setActiveFilter] = useState('Tất cả')
+  const [searchTerm, setSearchTerm] = useState('')
   const [notice, setNotice] = useState('')
-  const [errors, setErrors] = useState({})
-  const [form, setForm] = useState({
-    field: '',
-    currentValue: '',
-    requestedValue: '',
-    reason: '',
-  })
+  const [errorMessage, setErrorMessage] = useState('')
 
-  function updateForm(event) {
-    const { name, value } = event.target
-    setForm((current) => ({ ...current, [name]: value }))
-    setErrors((current) => ({ ...current, [name]: '' }))
-    setNotice('')
+  async function loadData(signal) {
+    if (!token) {
+      setLoading(false)
+      setErrorMessage('Chưa đăng nhập hoặc phiên làm việc đã hết hạn.')
+      return
+    }
+    setLoading(true)
+    setErrorMessage('')
+    try {
+      let empId = Number(user?.employeeId)
+      if (!Number.isInteger(empId) || empId <= 0) {
+        empId = await resolveEmployeeId(user, token, signal)
+      }
+
+      if (!empId) {
+        setErrorMessage('Không tìm thấy mã hồ sơ cán bộ tương ứng với tài khoản đang đăng nhập.')
+        setLoading(false)
+        return
+      }
+
+      setEmployeeId(empId)
+      const data = await getProfileUpdateRequests(empId, token, signal)
+      setRequests(data)
+    } catch (err) {
+      if (err?.name === 'AbortError') return
+      setErrorMessage(err?.message || 'Không thể tải danh sách yêu cầu bổ sung lý lịch.')
+    } finally {
+      setLoading(false)
+    }
   }
 
-  function submitRequest(event) {
-    event.preventDefault()
-    const nextErrors = {}
-    if (!form.field) nextErrors.field = 'Vui lòng chọn nhóm thông tin.'
-    if (!form.requestedValue.trim()) nextErrors.requestedValue = 'Nhập nội dung đề nghị cập nhật.'
-    if (!form.reason.trim()) nextErrors.reason = 'Vui lòng nêu lý do bổ sung.'
+  useEffect(() => {
+    const controller = new AbortController()
+    loadData(controller.signal)
 
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors)
-      setNotice('')
+    return () => {
+      controller.abort()
+    }
+  }, [user, token])
+
+  async function handleCreateRequest(formData) {
+    if (!employeeId) {
+      setErrorMessage('Chưa xác định được mã cán bộ để gửi yêu cầu.')
       return
     }
 
-    const today = new Date()
-    const submittedAt = [
-      today.getFullYear(),
-      String(today.getMonth() + 1).padStart(2, '0'),
-      String(today.getDate()).padStart(2, '0'),
-    ].join('-')
-    const request = {
-      ...form,
-      currentValue: form.currentValue.trim() || 'Chưa có thông tin trong hồ sơ.',
-      requestedValue: form.requestedValue.trim(),
-      reason: form.reason.trim(),
-      submittedAt,
-      status: 'Chờ duyệt',
-      reviewerNote: '',
-      id: `request-${Date.now()}`,
-    }
+    setSubmitting(true)
+    setNotice('')
+    setErrorMessage('')
 
-    setRequests((current) => [request, ...current])
-    setForm({ field: '', currentValue: '', requestedValue: '', reason: '' })
-    setErrors({})
-    setNotice('Yêu cầu bổ sung lý lịch đã được gửi và đang chờ duyệt.')
+    try {
+      const created = await createProfileUpdateRequest(employeeId, formData, token)
+      setRequests((current) => [created, ...current])
+      setIsModalOpen(false)
+      setNotice('Yêu cầu bổ sung lý lịch đã được gửi thành công và đang chờ xét duyệt.')
+    } catch (err) {
+      setErrorMessage(err?.message || 'Có lỗi xảy ra khi gửi yêu cầu bổ sung.')
+    } finally {
+      setSubmitting(false)
+    }
   }
+
+  function handleApplyAiData(parsedResult) {
+    setAiInitialValues({
+      field: 'Quá trình đào tạo',
+      currentValue: 'Chưa có thông tin bổ sung',
+      requestedValue: `${parsedResult.certificateName} do ${parsedResult.issuer} cấp ngày ${parsedResult.issueDate}. Số hiệu: ${parsedResult.certificateNumber}. Chuyên ngành: ${parsedResult.major}. Xếp loại: ${parsedResult.degreeClassification}.`,
+      reason: 'Bổ sung văn bằng / chứng chỉ mới đạt được theo kết quả bóc tách tự động của Trợ lý AI OCR.',
+    })
+    setIsModalOpen(true)
+  }
+
+  async function handleCancelRequest(requestId) {
+    setCancellingId(requestId)
+    setNotice('')
+    setErrorMessage('')
+    try {
+      await cancelProfileUpdateRequest(requestId, token)
+      setRequests((current) =>
+        current.map((item) => (item.id === requestId ? { ...item, status: 'Đã hủy', rawStatus: 'CANCELLED' } : item)),
+      )
+      if (selectedRequest?.id === requestId) {
+        setSelectedRequest((current) => (current ? { ...current, status: 'Đã hủy', rawStatus: 'CANCELLED' } : null))
+      }
+      setNotice('Đã hủy yêu cầu bổ sung lý lịch thành công.')
+    } catch (err) {
+      setErrorMessage(err?.message || 'Có lỗi xảy ra khi hủy yêu cầu bổ sung.')
+    } finally {
+      setCancellingId('')
+    }
+  }
+
+  const filteredRequests = requests.filter((item) => {
+    const matchStatus = activeFilter === 'Tất cả' || item.status === activeFilter
+    if (!matchStatus) return false
+
+    if (!searchTerm.trim()) return true
+    const term = searchTerm.toLowerCase()
+    return (
+      item.field?.toLowerCase().includes(term) ||
+      item.requestedValue?.toLowerCase().includes(term) ||
+      item.reason?.toLowerCase().includes(term) ||
+      item.title?.toLowerCase().includes(term)
+    )
+  })
 
   return (
     <div className="page-canvas min-h-screen">
       <PageHeader items={breadcrumbs} />
       <main className="px-4 py-6 sm:px-6 sm:py-8">
         <div className="mx-auto max-w-6xl">
-          <div className="mb-6">
-            <Link
-              to="/employee/ho-so-ca-nhan"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-brand"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Hồ sơ cá nhân
-            </Link>
-            <div className="mt-4">
-              <p className="text-sm font-semibold text-brand">HỒ SƠ VIÊN CHỨC</p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-                Bổ sung lý lịch viên chức
-              </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-                Gửi yêu cầu cập nhật thông tin hồ sơ. Yêu cầu sẽ được đơn vị quản lý xem xét và
-                phản hồi tại danh sách bên dưới.
-              </p>
+          {/* Header Trang */}
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <Link
+                to="/employee/ho-so-ca-nhan"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-brand"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Hồ sơ cá nhân
+              </Link>
+              <div className="mt-3">
+                <p className="text-xs font-semibold tracking-wide text-brand uppercase">HỒ SƠ VIÊN CHỨC</p>
+                <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                  Bổ sung lý lịch viên chức
+                </h1>
+                <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
+                  Gửi đề xuất điều chỉnh thông tin lý lịch (Mẫu 2C). Đơn vị quản lý nhân sự sẽ xem xét và phản hồi.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => loadData()}
+                title="Tải lại danh sách"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+                <span className="hidden sm:inline">Làm mới</span>
+              </button>
+              <button
+                type="button"
+                disabled={loading || !employeeId}
+                onClick={() => {
+                  setNotice('')
+                  setErrorMessage('')
+                  setAiInitialValues(null)
+                  setIsModalOpen(true)
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <FilePlus2 className="h-4 w-4" aria-hidden="true" />
+                Tạo yêu cầu bổ sung
+              </button>
+              <button
+                type="button"
+                disabled={loading || !employeeId}
+                onClick={() => setIsAiModalOpen(true)}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-purple-500/20 transition hover:from-purple-700 hover:to-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                title="Bóc tách tự động thông tin chứng chỉ bằng AI"
+              >
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <span>Quét Bằng Bằng AI</span>
+              </button>
             </div>
           </div>
 
+          {/* Thông báo thành công */}
           {notice ? (
-            <p
+            <div
               role="status"
-              className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+              className="mb-5 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
             >
-              {notice}
-            </p>
+              <span>{notice}</span>
+              <button
+                type="button"
+                onClick={() => setNotice('')}
+                className="text-xs font-semibold hover:underline"
+              >
+                Đóng
+              </button>
+            </div>
           ) : null}
 
-          <section className="mb-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-start gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-brand">
-                <FilePlus2 className="h-5 w-5" aria-hidden="true" />
+          {/* Thông báo lỗi */}
+          {errorMessage ? (
+            <div
+              role="alert"
+              className="mb-5 flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            >
+              <span>{errorMessage}</span>
+              <button
+                type="button"
+                onClick={() => setErrorMessage('')}
+                className="text-xs font-semibold hover:underline"
+              >
+                Đóng
+              </button>
+            </div>
+          ) : null}
+
+          {/* Thanh công cụ tìm kiếm & bộ lọc */}
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            {/* Bộ lọc trạng thái tabs */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-500 uppercase">
+                <Filter className="h-3.5 w-3.5" aria-hidden="true" />
+                Lọc:
               </span>
-              <div>
-                <h2 className="font-semibold text-slate-900">Tạo yêu cầu bổ sung</h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Mô tả rõ thông tin cần cập nhật để hồ sơ được xử lý nhanh chóng.
-                </p>
-              </div>
+              {filterTabs.map((tab) => {
+                const isActive = activeFilter === tab
+                const count =
+                  tab === 'Tất cả'
+                    ? requests.length
+                    : requests.filter((r) => r.status === tab).length
+
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setActiveFilter(tab)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                      isActive
+                        ? 'bg-brand text-white shadow-xs'
+                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {tab}
+                    <span
+                      className={`rounded-full px-1.5 py-0.2 text-[10px] font-semibold ${
+                        isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
 
-            <form onSubmit={submitRequest} noValidate className="grid gap-5 px-5 py-5 sm:px-6">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-slate-700">
-                  Nhóm thông tin cần bổ sung <span className="text-rose-600">*</span>
-                  <select
-                    name="field"
-                    value={form.field}
-                    onChange={updateForm}
-                    aria-invalid={Boolean(errors.field)}
-                    className={`${controlClass} ${errors.field ? 'border-rose-400' : ''}`}
-                  >
-                    <option value="">Chọn nhóm thông tin</option>
-                    {fields.map((field) => (
-                      <option key={field} value={field}>
-                        {field}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.field ? <FieldError>{errors.field}</FieldError> : null}
-                </label>
-                <label className="block text-sm font-medium text-slate-700">
-                  Thông tin hiện tại (nếu có)
-                  <input
-                    name="currentValue"
-                    value={form.currentValue}
-                    onChange={updateForm}
-                    placeholder="Thông tin đang lưu trong hồ sơ"
-                    className={controlClass}
-                  />
-                </label>
-              </div>
-
-              <label className="block text-sm font-medium text-slate-700">
-                Nội dung đề nghị cập nhật <span className="text-rose-600">*</span>
-                <textarea
-                  name="requestedValue"
-                  value={form.requestedValue}
-                  onChange={updateForm}
-                  rows={3}
-                  aria-invalid={Boolean(errors.requestedValue)}
-                  placeholder="Nhập nội dung mới hoặc thông tin cần bổ sung"
-                  className={`${controlClass} resize-y ${errors.requestedValue ? 'border-rose-400' : ''}`}
-                />
-                {errors.requestedValue ? <FieldError>{errors.requestedValue}</FieldError> : null}
-              </label>
-
-              <label className="block text-sm font-medium text-slate-700">
-                Lý do bổ sung <span className="text-rose-600">*</span>
-                <textarea
-                  name="reason"
-                  value={form.reason}
-                  onChange={updateForm}
-                  rows={2}
-                  aria-invalid={Boolean(errors.reason)}
-                  placeholder="Nêu lý do cần cập nhật thông tin"
-                  className={`${controlClass} resize-y ${errors.reason ? 'border-rose-400' : ''}`}
-                />
-                {errors.reason ? <FieldError>{errors.reason}</FieldError> : null}
-              </label>
-
-              <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs text-slate-500">
-                  <span className="text-rose-600">*</span> Thông tin bắt buộc
-                </p>
+            {/* Ô tìm kiếm từ khóa */}
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Tìm nội dung yêu cầu..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-3 pl-9 text-xs text-slate-900 placeholder:text-slate-400 focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none"
+              />
+              {searchTerm ? (
                 <button
-                  type="submit"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none"
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                 >
-                  <FilePlus2 className="h-4 w-4" aria-hidden="true" />
-                  Gửi yêu cầu
+                  <X className="h-3.5 w-3.5" />
                 </button>
-              </div>
-            </form>
-          </section>
+              ) : null}
+            </div>
+          </div>
 
+          {/* Danh sách yêu cầu đã gửi */}
           <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="flex flex-col gap-1 border-b border-slate-100 px-5 py-4 sm:px-6">
-              <h2 className="font-semibold text-slate-900">Yêu cầu đã gửi</h2>
-              <p className="text-sm text-slate-500">
-                Theo dõi trạng thái và xem phản hồi cho từng yêu cầu.
+              <h2 className="font-semibold text-slate-900">Danh sách yêu cầu bổ sung đã gửi</h2>
+              <p className="text-xs text-slate-500">
+                Theo dõi tiến độ xét duyệt và nhận xét từ đơn vị quản lý nhân sự.
               </p>
             </div>
-            {requests.length ? (
+
+            {loading ? (
+              <div className="flex flex-col items-center justify-center py-16 text-slate-500">
+                <Loader2 className="h-8 w-8 animate-spin text-brand" />
+                <p className="mt-3 text-sm font-medium">Đang tải danh sách yêu cầu bổ sung...</p>
+              </div>
+            ) : filteredRequests.length ? (
               <ul className="divide-y divide-slate-100">
-                {requests.map((request) => (
-                  <li
-                    key={request.id}
-                    className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-medium text-slate-900">{request.field}</h3>
-                        <StatusBadge status={request.status} />
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-sm text-slate-600">
-                        {request.requestedValue}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-400">
-                        Gửi ngày {formatDate(request.submittedAt)}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedRequest(request)}
-                      className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand hover:bg-blue-50 hover:text-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none sm:self-center"
+                {filteredRequests.map((request) => {
+                  const isPending = request.status === 'Chờ duyệt' || request.rawStatus === 'PENDING'
+                  const isCancelling = cancellingId === request.id
+
+                  return (
+                    <li
+                      key={request.id}
+                      className="flex flex-col gap-3 px-5 py-4 transition hover:bg-slate-50/50 sm:flex-row sm:items-center sm:justify-between sm:px-6"
                     >
-                      <Eye className="h-4 w-4" aria-hidden="true" />
-                      Xem chi tiết
-                    </button>
-                  </li>
-                ))}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-semibold text-slate-900">{request.field}</h3>
+                          <StatusBadge status={request.status} />
+                        </div>
+                        <p className="mt-1 line-clamp-2 text-sm text-slate-700">
+                          {request.requestedValue}
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                          <span>Ngày gửi: {formatDate(request.submittedAt)}</span>
+                          {request.reason ? (
+                            <span>• Lý do: {request.reason}</span>
+                          ) : null}
+                          {request.reviewerNote ? (
+                            <span className="font-medium text-amber-700">
+                              • Đã có phản hồi từ nhân sự
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
+                        {isPending ? (
+                          <button
+                            type="button"
+                            disabled={isCancelling}
+                            onClick={() => handleCancelRequest(request.id)}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 disabled:opacity-50"
+                          >
+                            {isCancelling ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                            ) : (
+                              <Ban className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                            Hủy yêu cầu
+                          </button>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedRequest(request)}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-brand hover:bg-blue-50 hover:text-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
+                        >
+                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                          Xem chi tiết
+                        </button>
+                      </div>
+                    </li>
+                  )
+                })}
               </ul>
             ) : (
-              <p className="px-6 py-10 text-center text-sm text-slate-500">
-                Chưa có yêu cầu bổ sung lý lịch nào.
-              </p>
+              <div className="px-6 py-14 text-center">
+                <FilePlus2 className="mx-auto h-10 w-10 text-slate-300" aria-hidden="true" />
+                <p className="mt-3 text-sm font-medium text-slate-800">Chưa có yêu cầu bổ sung nào</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {searchTerm
+                    ? `Không tìm thấy yêu cầu phù hợp với từ khóa "${searchTerm}".`
+                    : activeFilter === 'Tất cả'
+                    ? 'Bạn chưa gửi yêu cầu đề nghị bổ sung lý lịch nào.'
+                    : `Không có yêu cầu nào có trạng thái "${activeFilter}".`}
+                </p>
+              </div>
             )}
           </section>
         </div>
       </main>
-      <RequestDetails request={selectedRequest} onClose={() => setSelectedRequest(null)} />
+
+      {/* Modal tạo yêu cầu bổ sung */}
+      <SupplementRequestModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSubmit={handleCreateRequest}
+        submitting={submitting}
+        initialValues={aiInitialValues}
+      />
+
+      {/* Modal Quét Văn Bằng Bằng AI */}
+      <AiCertificateScannerModal
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        onApplyParsedData={handleApplyAiData}
+      />
+
+      {/* Modal / Drawer xem chi tiết yêu cầu & phản hồi */}
+      <SupplementRequestDetails
+        request={selectedRequest}
+        onClose={() => setSelectedRequest(null)}
+        onCancelRequest={handleCancelRequest}
+        cancelling={cancellingId === selectedRequest?.id}
+      />
     </div>
   )
-}
-
-function FieldError({ children }) {
-  return <span className="mt-1 block text-xs font-normal text-rose-600">{children}</span>
 }

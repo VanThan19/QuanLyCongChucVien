@@ -6,30 +6,56 @@ import { hrManagerRoutes } from '@/roles/hr-manager/routes'
 import { hrOfficerRoutes } from '@/roles/hr-officer/routes'
 import { unitManagerRoutes } from '@/roles/unit-manager/routes'
 import { AuthProvider } from '@/shared/auth/AuthProvider'
-import HomePage from '@/shared/pages/HomePage'
+import { ToastProvider } from '@/shared/toast/ToastContext'
+import GuestOnly from '@/shared/auth/GuestOnly'
+import RequireAuth from '@/shared/auth/RequireAuth'
+import RequireRole from '@/shared/auth/RequireRole'
 import LoginPage from '@/shared/pages/login/LoginPage'
+import { ChooseRolePage, RoleHomeRedirect } from '@/shared/pages/RoleEntry'
+import AppMasterLayout from '@/shared/layout/AppMasterLayout'
 
 function AppRoutes() {
   return useRoutes([
-    { path: '/dang-nhap', element: <LoginPage /> },
-    { path: '/', element: <HomePage /> },
-    adminRoutes,
-    hrManagerRoutes,
-    unitManagerRoutes,
-    hrOfficerRoutes,
-    employeeRoutes,
-    { path: '/ho-so-ca-nhan', element: <LegacyProfileRedirect /> },
-    { path: '/ho-so-ca-nhan/:sectionId', element: <LegacyProfileRedirect /> },
-    { path: '*', element: <Navigate to="/" replace /> },
+    {
+      element: <GuestOnly />,
+      children: [{ path: '/dang-nhap', element: <LoginPage /> }],
+    },
+    {
+      element: <RequireAuth />,
+      children: [
+        { path: '/', element: <RoleHomeRedirect /> },
+        { path: '/chon-quyen', element: <ChooseRolePage /> },
+        {
+          element: <AppMasterLayout />,
+          children: [
+            { element: <RequireRole allow={['ADMIN']} />, children: [adminRoutes] },
+            { element: <RequireRole allow={['HR_MANAGER']} />, children: [hrManagerRoutes] },
+            { element: <RequireRole allow={['UNIT_MANAGER']} />, children: [unitManagerRoutes] },
+            { element: <RequireRole allow={['HR_OFFICER']} />, children: [hrOfficerRoutes] },
+            {
+              element: <RequireRole allow={['EMPLOYEE']} />,
+              children: [
+                employeeRoutes,
+                { path: '/ho-so-ca-nhan', element: <LegacyProfileRedirect /> },
+                { path: '/ho-so-ca-nhan/:sectionId', element: <LegacyProfileRedirect /> },
+              ],
+            },
+          ],
+        },
+        { path: '*', element: <Navigate to="/" replace /> },
+      ],
+    },
   ])
 }
 
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <ToastProvider>
+        <BrowserRouter>
         <AppRoutes />
       </BrowserRouter>
+      </ToastProvider>
     </AuthProvider>
   )
 }

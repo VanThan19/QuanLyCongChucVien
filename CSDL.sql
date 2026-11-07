@@ -44,6 +44,7 @@ GO
 -- =========================================================
 -- 3. BANG TAI KHOAN
 -- =========================================================
+select * from Users 
 
 CREATE TABLE Users (
     UserId INT IDENTITY(1,1) PRIMARY KEY,
@@ -67,7 +68,7 @@ GO
 -- =========================================================
 -- 4. MOT TAI KHOAN CO THE CO NHIEU VAI TRO
 -- =========================================================
-
+select * from userroles 
 CREATE TABLE UserRoles (
     UserId INT NOT NULL,
     RoleId INT NOT NULL,
@@ -86,7 +87,7 @@ GO
 -- =========================================================
 -- 5. BANG HO SO LY LICH CHINH
 -- =========================================================
-
+select * from EmployeeProfiles
 CREATE TABLE EmployeeProfiles (
     EmployeeId INT IDENTITY(1,1) PRIMARY KEY,
 
@@ -226,7 +227,7 @@ GO
 -- =========================================================
 -- 6. LIEN KET TAI KHOAN VOI HO SO CA NHAN
 -- =========================================================
-
+select * from UserEmployeeLinks
 CREATE TABLE UserEmployeeLinks (
     UserId INT NOT NULL PRIMARY KEY,
     EmployeeId INT NOT NULL UNIQUE,
@@ -245,7 +246,7 @@ GO
 -- 7. QUA TRINH DAO TAO, BOI DUONG
 -- Da doi FromDate, ToDate sang DATE
 -- =========================================================
-
+select * from TrainingHistories
 CREATE TABLE TrainingHistories (
     TrainingId INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -274,7 +275,7 @@ GO
 -- =========================================================
 -- 8. QUA TRINH CONG TAC
 -- =========================================================
-
+select * from WorkHistories
 CREATE TABLE WorkHistories (
     WorkId INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -302,7 +303,7 @@ GO
 -- =========================================================
 -- 9. QUAN HE GIA DINH
 -- =========================================================
-
+select * from FamilyRelations
 CREATE TABLE FamilyRelations (
     RelationId INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,

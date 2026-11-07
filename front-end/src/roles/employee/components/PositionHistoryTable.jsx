@@ -1,14 +1,25 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { Loader2, Pencil, Trash2 } from 'lucide-react'
 import { formatDate } from '../data/positionHistory'
 
 export default function PositionHistoryTable({
-  records,
+  readOnly = false,
+  records = [],
+  loading = false,
   pendingDeleteId,
   onEdit,
   onAskDelete,
   onConfirmDelete,
   onCancelDelete,
 }) {
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-14 text-slate-500">
+        <Loader2 className="h-8 w-8 animate-spin text-brand" />
+        <p className="mt-3 text-sm">Đang tải danh sách lịch sử chức vụ...</p>
+      </div>
+    )
+  }
+
   if (records.length === 0) {
     return <p className="px-5 py-8 text-center text-sm text-slate-500">Chưa có lịch sử chức vụ.</p>
   }
@@ -24,6 +35,7 @@ export default function PositionHistoryTable({
             <th className="w-32 px-3 py-3 font-medium">Đến ngày</th>
             <th className="w-36 px-3 py-3 font-medium">Số quyết định</th>
             <th className="w-36 px-3 py-3 font-medium">Ngày quyết định</th>
+            <th className="px-3 py-3 font-medium">Ghi chú</th>
             <th className="w-36 px-5 py-3 text-right font-medium">Thao tác</th>
           </tr>
         </thead>
@@ -44,8 +56,19 @@ export default function PositionHistoryTable({
                 <td className="px-3 py-3 text-sm whitespace-nowrap text-slate-700">
                   {formatDate(record.decisionDate)}
                 </td>
+                <td className="px-3 py-3 text-sm text-slate-600">
+                  {record.notes ? (
+                    <span className="line-clamp-2" title={record.notes}>
+                      {record.notes}
+                    </span>
+                  ) : (
+                    <span className="text-slate-400">—</span>
+                  )}
+                </td>
                 <td className="px-5 py-3 text-right">
-                  {confirming ? (
+                  {readOnly ? (
+                    <span className="text-xs text-slate-400 font-medium italic">Chỉ xem</span>
+                  ) : confirming ? (
                     <div className="flex flex-col items-end gap-1">
                       <span className="text-xs text-slate-500">Xóa dòng này?</span>
                       <div className="flex gap-2">

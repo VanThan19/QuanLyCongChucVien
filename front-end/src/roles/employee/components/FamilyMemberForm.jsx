@@ -5,7 +5,7 @@ import { familyGroups } from '../data/familyRelations'
 const controlClass =
   'w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20'
 
-export default function FamilyMemberForm({ draft, errors, onChange, onSubmit, onClose }) {
+export default function FamilyMemberForm({ draft, errors, submitting = false, onChange, onSubmit, onClose }) {
   const titleId = useId()
   const group = familyGroups.find((item) => item.id === draft.groupId) ?? familyGroups[0]
   const isEdit = Boolean(draft.id)
@@ -52,6 +52,7 @@ export default function FamilyMemberForm({ draft, errors, onChange, onSubmit, on
         </div>
 
         <div className="grid gap-4 px-5 py-5 sm:grid-cols-2">
+          {/* Nhóm & Mối quan hệ */}
           <label className="block text-sm text-slate-500">
             Nhóm
             <select
@@ -84,17 +85,20 @@ export default function FamilyMemberForm({ draft, errors, onChange, onSubmit, on
             {errors.relation ? <span className="mt-1 block text-xs text-red-600">{errors.relation}</span> : null}
           </label>
 
+          {/* Họ và tên */}
           <label className="block text-sm text-slate-500 sm:col-span-2">
             Họ và tên <span className="text-red-600">*</span>
             <input
               autoFocus
               value={draft.fullName}
               onChange={(event) => update('fullName', event.target.value)}
+              placeholder="Ví dụ: Nguyễn Văn A"
               className={`${controlClass} mt-1.5 ${errors.fullName ? 'border-red-400' : ''}`}
             />
             {errors.fullName ? <span className="mt-1 block text-xs text-red-600">{errors.fullName}</span> : null}
           </label>
 
+          {/* Năm sinh & Nghề nghiệp */}
           <label className="block text-sm text-slate-500">
             Năm sinh
             <input
@@ -108,13 +112,46 @@ export default function FamilyMemberForm({ draft, errors, onChange, onSubmit, on
             {errors.birthYear ? <span className="mt-1 block text-xs text-red-600">{errors.birthYear}</span> : null}
           </label>
 
+          <label className="block text-sm text-slate-500">
+            Nghề nghiệp
+            <input
+              value={draft.occupation || ''}
+              onChange={(event) => update('occupation', event.target.value)}
+              placeholder="Ví dụ: Kỹ sư, Giáo viên..."
+              className={`${controlClass} mt-1.5`}
+            />
+          </label>
+
+          {/* Nơi làm việc */}
+          <label className="block text-sm text-slate-500 sm:col-span-2">
+            Nơi làm việc
+            <input
+              value={draft.workplace || ''}
+              onChange={(event) => update('workplace', event.target.value)}
+              placeholder="Ví dụ: Công ty CP Xây dựng số 1, Bệnh viện Đa khoa tỉnh..."
+              className={`${controlClass} mt-1.5`}
+            />
+          </label>
+
+          {/* Địa chỉ */}
+          <label className="block text-sm text-slate-500 sm:col-span-2">
+            Địa chỉ
+            <input
+              value={draft.address || ''}
+              onChange={(event) => update('address', event.target.value)}
+              placeholder="Địa chỉ nơi ở hiện nay hoặc quê quán..."
+              className={`${controlClass} mt-1.5`}
+            />
+          </label>
+
+          {/* Thông tin chi tiết */}
           <label className="block text-sm text-slate-500 sm:col-span-2">
             Thông tin chi tiết
             <textarea
-              rows={4}
-              value={draft.details}
+              rows={3}
+              value={draft.details || ''}
               onChange={(event) => update('details', event.target.value)}
-              placeholder="Quê quán, nghề nghiệp, chức vụ, đơn vị công tác, nơi ở..."
+              placeholder="Quê quán, chức vụ, tình trạng hiện nay hoặc ghi chú khác..."
               className={`${controlClass} mt-1.5`}
             />
           </label>
@@ -124,15 +161,17 @@ export default function FamilyMemberForm({ draft, errors, onChange, onSubmit, on
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:border-slate-400"
+            disabled={submitting}
+            className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Hủy
           </button>
           <button
             type="submit"
-            className="rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-white hover:bg-[#1e3a8a]"
+            disabled={submitting}
+            className="rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-white hover:bg-[#1e3a8a] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Lưu
+            {submitting ? 'Đang lưu...' : 'Lưu'}
           </button>
         </div>
       </form>

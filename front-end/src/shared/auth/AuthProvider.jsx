@@ -1,49 +1,96 @@
 import { useCallback, useMemo, useState } from 'react'
+import { resolveRoles } from '@/config/roles'
+import { ApiError, loginRequest } from '@/shared/auth/authApi'
+import { createDemoSession } from '@/shared/auth/demoSession'
+import { clearRolePreview } from '@/shared/auth/rolePreview'
 import { AuthContext } from '@/shared/auth/useAuth'
 
-const STORAGE_KEY = 'ccvc.session'
+const STORAGE_KEY = 'ccvc.auth'
+const LEGACY_KEY = 'ccvc.session'
 
-function wait(ms) {
-  return new Promise((resolve) => {
-    window.setTimeout(resolve, ms)
-  })
-}
-
-function readSession() {
+function readStoredSession() {
+  sessionStorage.removeItem(LEGACY_KEY)
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw)
-    if (!parsed || typeof parsed.username !== 'string' || !parsed.username.trim()) return null
+    const username = typeof parsed?.user?.username === 'string' ? parsed.user.username.trim() : ''
+    if (!parsed?.token || !username) return null
+    if (typeof parsed.expiresAt === 'number' && Date.now() >= parsed.expiresAt) {
+      localStorage.removeItem(STORAGE_KEY)
+      return null
+    }
     return {
-      username: parsed.username.trim(),
-      loggedInAt: typeof parsed.loggedInAt === 'string' ? parsed.loggedInAt : null,
+      token: parsed.token,
+      tokenType: parsed.tokenType || 'Bearer',
+      expiresAt: typeof parsed.expiresAt === 'number' ? parsed.expiresAt : null,
+      user: {
+        ...parsed.user,
+        username,
+        roles: resolveRoles(parsed.user),
+      },
     }
   } catch {
     return null
   }
 }
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(readSession)
+function sessionFromApi(data) {
+  const expiresIn = Number(data.expiresIn)
+  const expiresAt = Number.isFinite(expiresIn) && expiresIn > 0 ? Date.now() + expiresIn * 1000 : null
+  const username = String(data.username ?? '').trim()
+  return {
+    token: data.accessToken,
+    tokenType: data.tokenType || 'Bearer',
+    expiresAt,
+    user: {
+      userId: data.userId ?? null,
+      username,
+      fullName: data.fullName ?? '',
+      email: data.email ?? '',
+      phone: data.phone ?? '',
+      unitId: data.unitId ?? null,
+      mustChangePassword: Boolean(data.mustChangePassword),
+      roles: resolveRoles({ username, roles: data.roles }),
+      authSource: 'api',
+    },
+  }
+}
 
-  const login = useCallback(async ({ username }) => {
-    await wait(480)
-    const session = {
-      username: username.trim(),
-      loggedInAt: new Date().toISOString(),
+export function AuthProvider({ children }) {
+  const [session, setSession] = useState(readStoredSession)
+
+  const login = useCallback(async ({ username, password }) => {
+    let next
+    try {
+      next = sessionFromApi(await loginRequest({ username, password }))
+    } catch (error) {
+      const useDemo = import.meta.env.DEV && error?.offline && !(error instanceof ApiError)
+      if (!useDemo) {
+        throw error instanceof Error ? error : new Error('Không thể đăng nhập. Vui lòng thử lại.')
+      }
+      next = createDemoSession(username)
     }
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session))
-    setUser(session)
-    return session
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    setSession(next)
+    return next
   }, [])
 
   const logout = useCallback(() => {
-    sessionStorage.removeItem(STORAGE_KEY)
-    setUser(null)
+    localStorage.removeItem(STORAGE_KEY)
+    clearRolePreview()
+    setSession(null)
   }, [])
 
-  const value = useMemo(() => ({ user, login, logout }), [user, login, logout])
+  const value = useMemo(
+    () => ({
+      user: session?.user ?? null,
+      token: session?.token ?? null,
+      login,
+      logout,
+    }),
+    [session, login, logout],
+  )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

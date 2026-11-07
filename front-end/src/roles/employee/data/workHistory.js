@@ -1,5 +1,5 @@
 export function sortWorkRecords(records) {
-  return [...records].sort((left, right) => left.startMonth.localeCompare(right.startMonth))
+  return [...records].sort((left, right) => String(left.startMonth || '').localeCompare(String(right.startMonth || '')))
 }
 
 export function formatMonthYear(value) {

@@ -1,5 +1,5 @@
 export function sortPositionRecords(records) {
-  return [...records].sort((left, right) => left.fromDate.localeCompare(right.fromDate))
+  return [...records].sort((left, right) => String(left.fromDate || '').localeCompare(String(right.fromDate || '')))
 }
 
 export function formatDate(value) {

@@ -2,6 +2,7 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { formatMonthYear } from '../data/trainingHistory'
 
 export default function TrainingRecordTable({
+  readOnly = false,
   records,
   pendingDeleteId,
   onEdit,
@@ -38,7 +39,9 @@ export default function TrainingRecordTable({
                 <td className="px-3 py-3 text-sm text-slate-700">{record.trainingForm}</td>
                 <td className="px-3 py-3 text-sm text-slate-700">{record.credential}</td>
                 <td className="px-5 py-3 text-right">
-                  {confirming ? (
+                  {readOnly ? (
+                    <span className="text-xs text-slate-400 font-medium italic">Chỉ xem</span>
+                  ) : confirming ? (
                     <div className="flex flex-col items-end gap-1">
                       <span className="text-xs text-slate-500">Xóa quá trình này?</span>
                       <div className="flex gap-2">

@@ -1,72 +1,54 @@
-import { FileText, Home, LogOut } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '@/shared/auth/useAuth'
+import { FileText, Home, ChevronRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 const crumbIcons = {
   home: Home,
   profile: FileText,
 }
 
-export default function PageHeader({ items }) {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-
-  function handleLogout() {
-    logout()
-    navigate('/dang-nhap', { replace: true })
-  }
+export default function PageHeader({ items = [] }) {
+  if (!items || items.length === 0) return null
 
   return (
-    <header className="border-t-[3px] border-brand bg-[#f3f4f6] shadow-[0_1px_0_rgba(15,23,42,0.06)]">
-      <nav aria-label="Breadcrumb" className="flex h-[52px] items-center justify-between gap-3 px-3 sm:px-4">
-        <ol className="flex min-w-0 items-center gap-1 overflow-x-auto">
-          {items.map((item) => {
-            const Icon = crumbIcons[item.icon] ?? FileText
-            const content = (
-              <>
-                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>{item.label}</span>
-              </>
-            )
+    <nav
+      aria-label="Breadcrumb"
+      className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4 pb-1 flex items-center justify-between"
+    >
+      <ol className="flex min-w-0 items-center gap-1.5 text-xs text-slate-500 overflow-x-auto">
+        {items.map((item, idx) => {
+          const Icon = crumbIcons[item.icon] ?? FileText
+          const isLast = idx === items.length - 1
 
-            return (
-              <li key={item.label} className="flex items-center">
-                {item.current ? (
-                  <span
-                    aria-current="page"
-                    className="inline-flex items-center gap-2 px-3 py-1.5 text-sm text-slate-800"
-                  >
-                    {content}
-                  </span>
-                ) : (
-                  <Link
-                    to={item.to}
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm transition-colors hover:text-brand"
-                  >
-                    {content}
-                  </Link>
-                )}
-              </li>
-            )
-          })}
-        </ol>
-        {user ? (
-          <div className="flex shrink-0 items-center gap-2">
-            {user.username ? (
-              <span className="hidden max-w-40 truncate text-sm text-slate-600 md:inline">{user.username}</span>
-            ) : null}
-            <button
-              type="button"
-              onClick={handleLogout}
-              aria-label="Đăng xuất"
-              className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-slate-600 transition-colors hover:bg-white hover:text-brand"
-            >
-              <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              <span className="hidden sm:inline">Đăng xuất</span>
-            </button>
-          </div>
-        ) : null}
-      </nav>
-    </header>
+          return (
+            <li key={item.label} className="flex items-center gap-1.5 shrink-0">
+              {idx > 0 && <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />}
+
+              {item.current || isLast ? (
+                <span
+                  aria-current="page"
+                  className="font-bold text-slate-800 flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-200/60"
+                >
+                  <Icon className="h-3.5 w-3.5 text-slate-600" />
+                  <span>{item.label}</span>
+                </span>
+              ) : item.to ? (
+                <Link
+                  to={item.to}
+                  className="hover:text-blue-700 flex items-center gap-1 transition-colors px-1.5 py-0.5 rounded hover:bg-slate-200/50"
+                >
+                  <Icon className="h-3.5 w-3.5 text-slate-400" />
+                  <span>{item.label}</span>
+                </Link>
+              ) : (
+                <span className="flex items-center gap-1 text-slate-600">
+                  <Icon className="h-3.5 w-3.5 text-slate-400" />
+                  <span>{item.label}</span>
+                </span>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
   )
 }

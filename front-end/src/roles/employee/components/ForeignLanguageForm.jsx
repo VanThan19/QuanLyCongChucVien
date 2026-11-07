@@ -1,9 +1,9 @@
 import { useEffect, useId } from 'react'
-import { X } from 'lucide-react'
+import { Loader2, X } from 'lucide-react'
 import { languageLevels } from '../data/foreignLanguages'
 
 const controlClass =
-  'w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20'
+  'w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed'
 
 function Field({ label, error, children, className = '' }) {
   return (
@@ -24,17 +24,24 @@ function Required({ text }) {
   )
 }
 
-export default function ForeignLanguageForm({ draft, errors, onChange, onSubmit, onClose }) {
+export default function ForeignLanguageForm({
+  draft,
+  errors,
+  onChange,
+  onSubmit,
+  onClose,
+  submitting = false,
+}) {
   const titleId = useId()
   const isEdit = Boolean(draft.id)
 
   useEffect(() => {
     function onKeyDown(event) {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape' && !submitting) onClose()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  }, [onClose, submitting])
 
   function update(name, value) {
     onChange({ ...draft, [name]: value })
@@ -55,8 +62,9 @@ export default function ForeignLanguageForm({ draft, errors, onChange, onSubmit,
           </h2>
           <button
             type="button"
+            disabled={submitting}
             onClick={onClose}
-            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
             aria-label="Đóng"
           >
             <X className="h-4 w-4" />
@@ -68,6 +76,7 @@ export default function ForeignLanguageForm({ draft, errors, onChange, onSubmit,
             <input
               name="language"
               autoFocus
+              disabled={submitting}
               value={draft.language}
               onChange={(event) => update('language', event.target.value)}
               className={`${controlClass} mt-1.5 ${errors.language ? 'border-red-400' : ''}`}
@@ -76,6 +85,7 @@ export default function ForeignLanguageForm({ draft, errors, onChange, onSubmit,
           <Field label={<Required text="Trình độ" />} error={errors.level}>
             <select
               name="level"
+              disabled={submitting}
               value={draft.level}
               onChange={(event) => update('level', event.target.value)}
               className={`${controlClass} mt-1.5 ${errors.level ? 'border-red-400' : ''}`}
@@ -95,6 +105,7 @@ export default function ForeignLanguageForm({ draft, errors, onChange, onSubmit,
           >
             <input
               name="issuer"
+              disabled={submitting}
               value={draft.issuer}
               onChange={(event) => update('issuer', event.target.value)}
               className={`${controlClass} mt-1.5 ${errors.issuer ? 'border-red-400' : ''}`}
@@ -105,6 +116,7 @@ export default function ForeignLanguageForm({ draft, errors, onChange, onSubmit,
               name="year"
               inputMode="numeric"
               maxLength={4}
+              disabled={submitting}
               value={draft.year}
               onChange={(event) => update('year', event.target.value.replace(/\D/g, '').slice(0, 4))}
               className={`${controlClass} mt-1.5 ${errors.year ? 'border-red-400' : ''}`}
@@ -115,16 +127,25 @@ export default function ForeignLanguageForm({ draft, errors, onChange, onSubmit,
         <div className="flex justify-end gap-2 border-t border-slate-100 px-5 py-4">
           <button
             type="button"
+            disabled={submitting}
             onClick={onClose}
-            className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:border-slate-400"
+            className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:border-slate-400 disabled:opacity-50"
           >
             Hủy
           </button>
           <button
             type="submit"
-            className="rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-white hover:bg-[#1e3a8a]"
+            disabled={submitting}
+            className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-white hover:bg-[#1e3a8a] disabled:opacity-60"
           >
-            Lưu
+            {submitting ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                Đang lưu...
+              </>
+            ) : (
+              'Lưu'
+            )}
           </button>
         </div>
       </form>

@@ -2,9 +2,9 @@ export const languageLevels = ['A', 'B', 'C', 'D', 'Bậc 1/6', 'Bậc 2/6', 'B�
 
 export function sortLanguageRecords(records) {
   return [...records].sort((left, right) => {
-    const byYear = left.year.localeCompare(right.year)
+    const byYear = String(left.year || '').localeCompare(String(right.year || ''))
     if (byYear !== 0) return byYear
-    return left.language.localeCompare(right.language, 'vi')
+    return String(left.language || '').localeCompare(String(right.language || ''), 'vi')
   })
 }
 

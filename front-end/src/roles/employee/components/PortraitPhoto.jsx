@@ -1,10 +1,10 @@
-import { useId } from 'react'
+﻿import { useId } from 'react'
 import { ImagePlus, UserRound, X } from 'lucide-react'
 
 const acceptedTypes = ['image/jpeg', 'image/png', 'image/webp']
 const maxBytes = 2 * 1024 * 1024
 
-export default function PortraitPhoto({ value, editing, error, onChange, onError }) {
+export default function PortraitPhoto({ value, editing, error, onChange, onError, onFileChange }) {
   const inputId = useId()
 
   function chooseFile(event) {
@@ -23,9 +23,17 @@ export default function PortraitPhoto({ value, editing, error, onChange, onError
     }
 
     const reader = new FileReader()
-    reader.onload = () => onChange(String(reader.result || ''))
+    reader.onload = () => {
+      onChange(String(reader.result || ''))
+      onFileChange?.(file)
+    }
     reader.onerror = () => onError('Không đọc được ảnh. Hãy chọn lại.')
     reader.readAsDataURL(file)
+  }
+
+  function handleRemove() {
+    onChange('')
+    onFileChange?.(null)
   }
 
   return (
@@ -63,7 +71,7 @@ export default function PortraitPhoto({ value, editing, error, onChange, onError
           {value ? (
             <button
               type="button"
-              onClick={() => onChange('')}
+              onClick={handleRemove}
               className="inline-flex items-center justify-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-500 transition hover:text-red-600"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />

@@ -6,7 +6,9 @@ const allowedExtensions = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp']
 
 export function sortDigitalFiles(files) {
   return [...files].sort(
-    (left, right) => right.uploadedAt.localeCompare(left.uploadedAt) || left.name.localeCompare(right.name, 'vi'),
+    (left, right) =>
+      String(right.uploadedAt || '').localeCompare(String(left.uploadedAt || '')) ||
+      String(left.name || '').localeCompare(String(right.name || ''), 'vi'),
   )
 }
 

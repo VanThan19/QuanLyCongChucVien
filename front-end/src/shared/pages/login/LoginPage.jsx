@@ -19,8 +19,6 @@ function LoginBackdrop() {
 
 export default function LoginPage() {
   const location = useLocation()
-  const requested = location.state?.from?.pathname
-  const destination = requested && requested !== '/dang-nhap' ? requested : '/'
 
   useEffect(() => {
     const previous = document.title
@@ -41,7 +39,7 @@ export default function LoginPage() {
               Hệ thống quản lý hồ sơ
               <span className="mt-0.5 block">Công chức – Viên chức</span>
             </h1>
-            <LoginForm destination={destination} />
+            <LoginForm from={location.state?.from} />
           </div>
           <LoginSupport />
         </section>

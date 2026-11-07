@@ -25,12 +25,13 @@ const relationRank = {
 }
 
 export function sortFamilyMembers(members) {
+  if (!Array.isArray(members)) return []
   return [...members].sort((left, right) => {
-    const byRelation = (relationRank[left.relation] ?? 99) - (relationRank[right.relation] ?? 99)
+    const byRelation = (relationRank[left?.relation] ?? 99) - (relationRank[right?.relation] ?? 99)
     if (byRelation !== 0) return byRelation
-    const byYear = (Number(left.birthYear) || 0) - (Number(right.birthYear) || 0)
+    const byYear = (Number(left?.birthYear) || 0) - (Number(right?.birthYear) || 0)
     if (byYear !== 0) return byYear
-    return left.fullName.localeCompare(right.fullName, 'vi')
+    return String(left?.fullName ?? '').localeCompare(String(right?.fullName ?? ''), 'vi')
   })
 }
 

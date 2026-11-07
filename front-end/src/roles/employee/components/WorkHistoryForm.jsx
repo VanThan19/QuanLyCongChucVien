@@ -1,8 +1,8 @@
 import { useEffect, useId } from 'react'
-import { X } from 'lucide-react'
+import { Loader2, X } from 'lucide-react'
 
 const controlClass =
-  'w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20'
+  'w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed'
 
 function Field({ label, error, children, className = '' }) {
   return (
@@ -14,17 +14,33 @@ function Field({ label, error, children, className = '' }) {
   )
 }
 
-export default function WorkHistoryForm({ draft, errors, onChange, onSubmit, onClose }) {
+function Required({ text }) {
+  return (
+    <>
+      {text}
+      <span className="text-red-600"> *</span>
+    </>
+  )
+}
+
+export default function WorkHistoryForm({
+  draft,
+  errors,
+  onChange,
+  onSubmit,
+  onClose,
+  submitting = false,
+}) {
   const titleId = useId()
   const isEdit = Boolean(draft.id)
 
   useEffect(() => {
     function onKeyDown(event) {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape' && !submitting) onClose()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  }, [onClose, submitting])
 
   function update(name, value) {
     onChange({ ...draft, [name]: value })
@@ -45,8 +61,9 @@ export default function WorkHistoryForm({ draft, errors, onChange, onSubmit, onC
           </h2>
           <button
             type="button"
+            disabled={submitting}
             onClick={onClose}
-            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
             aria-label="Đóng"
           >
             <X className="h-4 w-4" />
@@ -58,6 +75,7 @@ export default function WorkHistoryForm({ draft, errors, onChange, onSubmit, onC
             <input
               name="startMonth"
               type="month"
+              disabled={submitting}
               value={draft.startMonth}
               onChange={(event) => update('startMonth', event.target.value)}
               className={`${controlClass} mt-1.5 ${errors.startMonth ? 'border-red-400' : ''}`}
@@ -67,6 +85,7 @@ export default function WorkHistoryForm({ draft, errors, onChange, onSubmit, onC
             <input
               name="endMonth"
               type="month"
+              disabled={submitting}
               value={draft.endMonth}
               onChange={(event) => update('endMonth', event.target.value)}
               className={`${controlClass} mt-1.5 ${errors.endMonth ? 'border-red-400' : ''}`}
@@ -77,6 +96,7 @@ export default function WorkHistoryForm({ draft, errors, onChange, onSubmit, onC
             <input
               name="position"
               autoFocus
+              disabled={submitting}
               value={draft.position}
               onChange={(event) => update('position', event.target.value)}
               className={`${controlClass} mt-1.5 ${errors.position ? 'border-red-400' : ''}`}
@@ -85,9 +105,32 @@ export default function WorkHistoryForm({ draft, errors, onChange, onSubmit, onC
           <Field label={<Required text="Đơn vị công tác" />} error={errors.organization} className="sm:col-span-2">
             <input
               name="organization"
+              disabled={submitting}
               value={draft.organization}
               onChange={(event) => update('organization', event.target.value)}
               className={`${controlClass} mt-1.5 ${errors.organization ? 'border-red-400' : ''}`}
+            />
+          </Field>
+          <Field label="Mô tả công việc" error={errors.jobDescription} className="sm:col-span-2">
+            <textarea
+              name="jobDescription"
+              rows={3}
+              disabled={submitting}
+              value={draft.jobDescription ?? ''}
+              onChange={(event) => update('jobDescription', event.target.value)}
+              className={`${controlClass} mt-1.5 resize-none ${errors.jobDescription ? 'border-red-400' : ''}`}
+              placeholder="Mô tả tóm tắt nhiệm vụ, công việc phụ trách..."
+            />
+          </Field>
+          <Field label="Ghi chú" error={errors.notes} className="sm:col-span-2">
+            <textarea
+              name="notes"
+              rows={2}
+              disabled={submitting}
+              value={draft.notes ?? ''}
+              onChange={(event) => update('notes', event.target.value)}
+              className={`${controlClass} mt-1.5 resize-none ${errors.notes ? 'border-red-400' : ''}`}
+              placeholder="Ghi chú thêm nếu có..."
             />
           </Field>
         </div>
@@ -95,28 +138,28 @@ export default function WorkHistoryForm({ draft, errors, onChange, onSubmit, onC
         <div className="flex justify-end gap-2 border-t border-slate-100 px-5 py-4">
           <button
             type="button"
+            disabled={submitting}
             onClick={onClose}
-            className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:border-slate-400"
+            className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:border-slate-400 disabled:opacity-50"
           >
             Hủy
           </button>
           <button
             type="submit"
-            className="rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-white hover:bg-[#1e3a8a]"
+            disabled={submitting}
+            className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-white hover:bg-[#1e3a8a] disabled:opacity-60"
           >
-            Lưu
+            {submitting ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                Đang lưu...
+              </>
+            ) : (
+              'Lưu'
+            )}
           </button>
         </div>
       </form>
     </div>
-  )
-}
-
-function Required({ text }) {
-  return (
-    <>
-      {text}
-      <span className="text-red-600"> *</span>
-    </>
   )
 }

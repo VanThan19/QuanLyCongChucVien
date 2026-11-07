@@ -1,8 +1,10 @@
-import { Download, Eye, Trash2 } from 'lucide-react'
+import { Download, Eye, Loader2, Trash2 } from 'lucide-react'
 import { fileExtension, formatUploadDate } from '../data/digitalFiles'
 
 export default function DigitalFileTable({
-  files,
+  readOnly = false,
+  files = [],
+  loading = false,
   pendingDeleteId,
   onView,
   onDownload,
@@ -10,6 +12,15 @@ export default function DigitalFileTable({
   onConfirmDelete,
   onCancelDelete,
 }) {
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-14 text-slate-500">
+        <Loader2 className="h-8 w-8 animate-spin text-brand" />
+        <p className="mt-3 text-sm">Đang tải danh sách hồ sơ số hóa...</p>
+      </div>
+    )
+  }
+
   if (files.length === 0) {
     return <p className="px-5 py-8 text-center text-sm text-slate-500">Chưa có hồ sơ số hóa.</p>
   }

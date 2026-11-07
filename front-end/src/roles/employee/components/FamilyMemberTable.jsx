@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react'
 
 export default function FamilyMemberTable({
+  readOnly = false,
   members,
   pendingDeleteId,
   onEdit,
@@ -29,16 +30,48 @@ export default function FamilyMemberTable({
         <tbody>
           {members.map((member) => {
             const confirming = pendingDeleteId === member.id
+            const hasOccupationOrWorkplace = Boolean(member.occupation || member.workplace)
+            const hasAddress = Boolean(member.address)
+            const hasDetails = Boolean(member.details)
+
             return (
               <tr key={member.id} className="border-b border-slate-100 align-top last:border-b-0">
                 <td className="px-5 py-3 text-sm font-medium text-slate-900">{member.relation}</td>
                 <td className="px-3 py-3 text-sm text-slate-800">{member.fullName}</td>
                 <td className="px-3 py-3 text-sm text-slate-700">{member.birthYear || '—'}</td>
-                <td className="px-3 py-3 text-sm leading-6 whitespace-pre-wrap text-slate-600">
-                  {member.details || '—'}
+                <td className="px-3 py-3 text-sm leading-6 text-slate-600">
+                  {/* Nghề nghiệp & Nơi làm việc */}
+                  {hasOccupationOrWorkplace ? (
+                    <div className="font-medium text-slate-800">
+                      {member.occupation}
+                      {member.occupation && member.workplace && ' — '}
+                      <span className="font-normal text-slate-600">{member.workplace}</span>
+                    </div>
+                  ) : null}
+
+                  {/* Địa chỉ */}
+                  {hasAddress ? (
+                    <div className="text-xs text-slate-500">
+                      <span className="font-medium text-slate-600">Địa chỉ:</span> {member.address}
+                    </div>
+                  ) : null}
+
+                  {/* Thông tin chi tiết / ghi chú khác */}
+                  {hasDetails ? (
+                    <div className="whitespace-pre-wrap text-xs text-slate-600">
+                      {member.details}
+                    </div>
+                  ) : null}
+
+                  {/* Nếu không có trường thông tin nào */}
+                  {!hasOccupationOrWorkplace && !hasAddress && !hasDetails ? (
+                    <span className="text-slate-400">—</span>
+                  ) : null}
                 </td>
                 <td className="px-5 py-3 text-right">
-                  {confirming ? (
+                  {readOnly ? (
+                    <span className="text-xs text-slate-400 font-medium italic">Chỉ xem</span>
+                  ) : confirming ? (
                     <div className="flex flex-col items-end gap-1">
                       <span className="text-xs text-slate-500">Xóa người này?</span>
                       <div className="flex gap-2">

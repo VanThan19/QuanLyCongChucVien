@@ -1,13 +1,24 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { Loader2, Pencil, Trash2 } from 'lucide-react'
 
 export default function ForeignLanguageTable({
-  records,
+  readOnly = false,
+  records = [],
+  loading = false,
   pendingDeleteId,
   onEdit,
   onAskDelete,
   onConfirmDelete,
   onCancelDelete,
 }) {
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-14 text-slate-500">
+        <Loader2 className="h-8 w-8 animate-spin text-brand" />
+        <p className="mt-3 text-sm">Đang tải danh sách thông tin ngoại ngữ...</p>
+      </div>
+    )
+  }
+
   if (records.length === 0) {
     return <p className="px-5 py-8 text-center text-sm text-slate-500">Chưa có thông tin ngoại ngữ.</p>
   }
@@ -34,7 +45,9 @@ export default function ForeignLanguageTable({
                 <td className="px-3 py-3 text-sm text-slate-700">{record.issuer}</td>
                 <td className="px-3 py-3 text-sm whitespace-nowrap text-slate-700">{record.year}</td>
                 <td className="px-5 py-3 text-right">
-                  {confirming ? (
+                  {readOnly ? (
+                    <span className="text-xs text-slate-400 font-medium italic">Chỉ xem</span>
+                  ) : confirming ? (
                     <div className="flex flex-col items-end gap-1">
                       <span className="text-xs text-slate-500">Xóa dòng này?</span>
                       <div className="flex gap-2">

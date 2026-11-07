@@ -10,7 +10,8 @@ export const trainingForms = [
 ]
 
 export function sortTrainingRecords(records) {
-  return [...records].sort((left, right) => left.startMonth.localeCompare(right.startMonth))
+  if (!Array.isArray(records)) return []
+  return [...records].sort((a, b) => (a?.startMonth ?? '').localeCompare(b?.startMonth ?? ''))
 }
 
 export function formatMonthYear(value) {

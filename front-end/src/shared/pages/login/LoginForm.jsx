@@ -1,6 +1,7 @@
 import { Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { resolveDestination } from '@/config/roles'
 import { useAuth } from '@/shared/auth/useAuth'
 import CaptchaField from '@/shared/pages/login/CaptchaField'
 import { createCaptchaCode } from '@/shared/pages/login/captcha'
@@ -21,7 +22,7 @@ function FieldError({ id, message }) {
   )
 }
 
-export default function LoginForm({ destination }) {
+export default function LoginForm({ from }) {
   const navigate = useNavigate()
   const { login } = useAuth()
   const [username, setUsername] = useState('')
@@ -65,10 +66,10 @@ export default function LoginForm({ destination }) {
 
     setSubmitting(true)
     try {
-      await login({ username })
-      navigate(destination, { replace: true })
-    } catch {
-      setFormError('Không thể đăng nhập. Vui lòng thử lại.')
+      const session = await login({ username, password })
+      navigate(resolveDestination(session.user, from), { replace: true })
+    } catch (error) {
+      setFormError(error?.message || 'Không thể đăng nhập. Vui lòng thử lại.')
       refreshCaptcha()
     } finally {
       setSubmitting(false)
@@ -183,7 +184,7 @@ export default function LoginForm({ destination }) {
       ) : null}
 
       <p className="text-xs leading-5 text-slate-500 md:hidden">
-        Đăng nhập thử: tài khoản bất kỳ, mật khẩu từ 6 ký tự và đúng mã xác thực.
+        Tài khoản mẫu: admin, nhanvien, unit_manager. Nhập đúng mật khẩu và mã xác thực.
       </p>
     </form>
   )

@@ -1,0 +1,113 @@
+package com.vanthan.congvienchuc.service;
+
+import com.vanthan.congvienchuc.dto.ForeignLanguageDTO;
+import com.vanthan.congvienchuc.dto.ForeignLanguageRequest;
+import com.vanthan.congvienchuc.entity.ForeignLanguage;
+import com.vanthan.congvienchuc.exception.ForbiddenException;
+import com.vanthan.congvienchuc.exception.ResourceNotFoundException;
+import com.vanthan.congvienchuc.repository.EmployeeProfileRepository;
+import com.vanthan.congvienchuc.repository.ForeignLanguageRepository;
+import com.vanthan.congvienchuc.security.EmployeeAccess;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ForeignLanguageServiceImpl implements ForeignLanguageService {
+
+    private final ForeignLanguageRepository foreignLanguageRepository;
+    private final EmployeeProfileRepository employeeProfileRepository;
+    private final EmployeeAccess employeeAccess;
+
+    @Override
+    public List<ForeignLanguageDTO> getByEmployeeId(Integer employeeId) {
+        ensureEmployeeExists(employeeId);
+        if (!employeeAccess.canView(employeeId)) {
+            throw new ForbiddenException("Bạn không có quyền xem thông tin ngoại ngữ của cán bộ này");
+        }
+        return foreignLanguageRepository.findByEmployeeIdOrderByLanguageIdAsc(employeeId)
+                .stream()
+                .map(this::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public ForeignLanguageDTO create(Integer employeeId, ForeignLanguageRequest request) {
+        ensureEmployeeExists(employeeId);
+        if (!employeeAccess.canUpdate(employeeId)) {
+            throw new ForbiddenException("Bạn chỉ được thêm thông tin ngoại ngữ cho chính mình");
+        }
+
+        ForeignLanguage entity = ForeignLanguage.builder()
+                .employeeId(employeeId)
+                .language(trimToNull(request.getLanguage()))
+                .level(trimToNull(request.getLevel()))
+                .issuer(trimToNull(request.getIssuer()))
+                .year(request.getYear())
+                .build();
+
+        ForeignLanguage saved = foreignLanguageRepository.save(entity);
+        return toDto(saved);
+    }
+
+    @Override
+    @Transactional
+    public ForeignLanguageDTO update(Integer id, ForeignLanguageRequest request) {
+        ForeignLanguage entity = foreignLanguageRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin ngoại ngữ với ID: " + id));
+
+        if (!employeeAccess.canUpdate(entity.getEmployeeId())) {
+            throw new ForbiddenException("Bạn chỉ được cập nhật thông tin ngoại ngữ của chính mình");
+        }
+
+        entity.setLanguage(trimToNull(request.getLanguage()));
+        entity.setLevel(trimToNull(request.getLevel()));
+        entity.setIssuer(trimToNull(request.getIssuer()));
+        entity.setYear(request.getYear());
+
+        ForeignLanguage saved = foreignLanguageRepository.save(entity);
+        return toDto(saved);
+    }
+
+    @Override
+    @Transactional
+    public void delete(Integer id) {
+        ForeignLanguage entity = foreignLanguageRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thông tin ngoại ngữ với ID: " + id));
+
+        if (!employeeAccess.canUpdate(entity.getEmployeeId())) {
+            throw new ForbiddenException("Bạn chỉ được xóa thông tin ngoại ngữ của chính mình");
+        }
+
+        foreignLanguageRepository.delete(entity);
+    }
+
+    private void ensureEmployeeExists(Integer employeeId) {
+        if (employeeId == null || !employeeProfileRepository.existsById(employeeId)) {
+            throw new ResourceNotFoundException("Không tìm thấy cán bộ với ID: " + employeeId);
+        }
+    }
+
+    private String trimToNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
+    }
+
+    private ForeignLanguageDTO toDto(ForeignLanguage entity) {
+        return ForeignLanguageDTO.builder()
+                .languageId(entity.getLanguageId())
+                .employeeId(entity.getEmployeeId())
+                .language(entity.getLanguage())
+                .level(entity.getLevel())
+                .issuer(entity.getIssuer())
+                .year(entity.getYear())
+                .createdAt(entity.getCreatedAt())
+                .build();
+    }
+}

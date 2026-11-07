@@ -1,5 +1,5 @@
 import { useEffect, useId } from 'react'
-import { X } from 'lucide-react'
+import { Loader2, X } from 'lucide-react'
 import { trainingForms } from '../data/trainingHistory'
 
 const controlClass =
@@ -15,7 +15,7 @@ function Field({ label, error, children, className = '' }) {
   )
 }
 
-export default function TrainingRecordForm({ draft, errors, onChange, onSubmit, onClose }) {
+export default function TrainingRecordForm({ draft, errors, onChange, onSubmit, onClose, submitting = false }) {
   const titleId = useId()
   const isEdit = Boolean(draft.id)
 
@@ -117,21 +117,39 @@ export default function TrainingRecordForm({ draft, errors, onChange, onSubmit, 
               className={`${controlClass} mt-1.5 ${errors.credential ? 'border-red-400' : ''}`}
             />
           </Field>
+          <Field label="Ghi chú" error={errors.notes} className="sm:col-span-2">
+            <textarea
+              name="notes"
+              rows={3}
+              value={draft.notes ?? ''}
+              onChange={(event) => update('notes', event.target.value)}
+              className={`${controlClass} mt-1.5 resize-none ${errors.notes ? 'border-red-400' : ''}`}
+            />
+          </Field>
         </div>
 
         <div className="flex justify-end gap-2 border-t border-slate-100 px-5 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:border-slate-400"
+            disabled={submitting}
+            className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:border-slate-400 disabled:opacity-50"
           >
             Hủy
           </button>
           <button
             type="submit"
-            className="rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-white hover:bg-[#1e3a8a]"
+            disabled={submitting}
+            className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-white hover:bg-[#1e3a8a] disabled:opacity-60"
           >
-            Lưu
+            {submitting ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                Đang lưu...
+              </>
+            ) : (
+              'Lưu'
+            )}
           </button>
         </div>
       </form>
