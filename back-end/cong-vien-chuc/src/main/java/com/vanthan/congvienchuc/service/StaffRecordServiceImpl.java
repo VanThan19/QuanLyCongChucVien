@@ -1,14 +1,14 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.EmployeeProfileDTO;
-import com.vanthan.congvienchuc.dto.FamilyRelationDTO;
-import com.vanthan.congvienchuc.dto.ForeignLanguageDTO;
-import com.vanthan.congvienchuc.dto.PositionHistoryDTO;
-import com.vanthan.congvienchuc.dto.ProfileAttachmentDTO;
-import com.vanthan.congvienchuc.dto.SalaryHistoryDTO;
-import com.vanthan.congvienchuc.dto.StaffRecordDTO;
-import com.vanthan.congvienchuc.dto.TrainingHistoryDTO;
-import com.vanthan.congvienchuc.dto.WorkHistoryDTO;
+import com.vanthan.congvienchuc.dto.response.EmployeeProfileDTO;
+import com.vanthan.congvienchuc.dto.response.FamilyRelationDTO;
+import com.vanthan.congvienchuc.dto.response.ForeignLanguageDTO;
+import com.vanthan.congvienchuc.dto.response.PositionHistoryDTO;
+import com.vanthan.congvienchuc.dto.response.ProfileAttachmentDTO;
+import com.vanthan.congvienchuc.dto.response.SalaryHistoryDTO;
+import com.vanthan.congvienchuc.dto.response.StaffRecordDTO;
+import com.vanthan.congvienchuc.dto.response.TrainingHistoryDTO;
+import com.vanthan.congvienchuc.dto.response.WorkHistoryDTO;
 import com.vanthan.congvienchuc.exception.ForbiddenException;
 import com.vanthan.congvienchuc.security.EmployeeAccess;
 import java.util.List;

@@ -1,8 +1,8 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.ContractDTO;
-import com.vanthan.congvienchuc.dto.ContractExpiringWarningDTO;
-import com.vanthan.congvienchuc.dto.SaveContractRequest;
+import com.vanthan.congvienchuc.dto.response.ContractDTO;
+import com.vanthan.congvienchuc.dto.response.ContractExpiringWarningDTO;
+import com.vanthan.congvienchuc.dto.request.SaveContractRequest;
 import com.vanthan.congvienchuc.service.ContractService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

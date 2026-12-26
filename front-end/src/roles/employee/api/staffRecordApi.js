@@ -6,7 +6,7 @@ import { normalizeStaffRecordExtras } from './staffRecordExtras'
 /**
  * Chuẩn hóa dữ liệu trả về từ GET /api/employees/{employeeId}/staff-record
  */
-export function normalizeStaffRecord(data) {
+function normalizeStaffRecord(data) {
   if (!data) return null
   const rawProfile = data.profile || {}
   const profile = {

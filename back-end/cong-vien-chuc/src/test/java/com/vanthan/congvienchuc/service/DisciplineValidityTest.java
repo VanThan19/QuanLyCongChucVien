@@ -11,8 +11,8 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import com.vanthan.congvienchuc.dto.DisciplineAndRewardDTO;
-import com.vanthan.congvienchuc.dto.SaveDisciplineAndRewardRequest;
+import com.vanthan.congvienchuc.dto.response.DisciplineAndRewardDTO;
+import com.vanthan.congvienchuc.dto.request.SaveDisciplineAndRewardRequest;
 import com.vanthan.congvienchuc.entity.DisciplineAndReward;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.exception.BadRequestException;

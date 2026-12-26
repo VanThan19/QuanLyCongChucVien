@@ -7,7 +7,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.vanthan.congvienchuc.dto.EmployeeImportResult;
+import com.vanthan.congvienchuc.dto.response.EmployeeImportResult;
 import com.vanthan.congvienchuc.entity.Unit;
 import com.vanthan.congvienchuc.exception.BadRequestException;
 import com.vanthan.congvienchuc.repository.EmployeeProfileRepository;

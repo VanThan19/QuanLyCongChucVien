@@ -10,7 +10,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.vanthan.congvienchuc.dto.TransferEmployeeRequest;
+import com.vanthan.congvienchuc.dto.request.TransferEmployeeRequest;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.Role;
 import com.vanthan.congvienchuc.entity.Unit;
@@ -60,7 +60,7 @@ class EmployeeTransferTest {
 
     @Test
     void separationHidesProfileAndLocksAccount() {
-        String message = service.separateEmployee(com.vanthan.congvienchuc.dto.SeparateEmployeeRequest.builder()
+        String message = service.separateEmployee(com.vanthan.congvienchuc.dto.request.SeparateEmployeeRequest.builder()
                 .employeeId(10).leaveType("RETIRED").leaveDate(java.time.LocalDate.of(2026, 1, 5))
                 .decisionNumber("12/QĐ").build());
 
@@ -72,7 +72,7 @@ class EmployeeTransferTest {
 
     @Test
     void separationCannotBeDatedInTheFuture() {
-        var request = com.vanthan.congvienchuc.dto.SeparateEmployeeRequest.builder()
+        var request = com.vanthan.congvienchuc.dto.request.SeparateEmployeeRequest.builder()
                 .employeeId(10).leaveType("RESIGNED").leaveDate(java.time.LocalDate.now().plusDays(1))
                 .decisionNumber("12/QĐ").build();
 

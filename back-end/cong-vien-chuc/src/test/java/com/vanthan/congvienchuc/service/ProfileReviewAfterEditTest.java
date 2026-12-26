@@ -7,8 +7,8 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
-import com.vanthan.congvienchuc.dto.FamilyRelationRequest;
-import com.vanthan.congvienchuc.dto.PositionHistoryRequest;
+import com.vanthan.congvienchuc.dto.request.FamilyRelationRequest;
+import com.vanthan.congvienchuc.dto.request.PositionHistoryRequest;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.FamilyRelation;
 import com.vanthan.congvienchuc.entity.ProfileStatus;

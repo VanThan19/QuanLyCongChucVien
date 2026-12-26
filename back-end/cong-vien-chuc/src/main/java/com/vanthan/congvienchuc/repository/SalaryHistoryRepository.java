@@ -9,6 +9,4 @@ import org.springframework.stereotype.Repository;
 public interface SalaryHistoryRepository extends JpaRepository<SalaryHistory, Integer> {
 
     List<SalaryHistory> findByEmployeeIdOrderByMonthYearDesc(Integer employeeId);
-
-    List<SalaryHistory> findAllByOrderByMonthYearDesc();
 }

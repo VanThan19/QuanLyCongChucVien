@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.AttachmentFileDTO;
-import com.vanthan.congvienchuc.dto.ProfileAttachmentDTO;
+import com.vanthan.congvienchuc.dto.response.AttachmentFileDTO;
+import com.vanthan.congvienchuc.dto.response.ProfileAttachmentDTO;
 import com.vanthan.congvienchuc.entity.ProfileAttachment;
 import com.vanthan.congvienchuc.entity.User;
 import com.vanthan.congvienchuc.exception.ForbiddenException;

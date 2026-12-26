@@ -1,6 +1,6 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.SaveStaffEvaluationRequest;
+import com.vanthan.congvienchuc.dto.request.SaveStaffEvaluationRequest;
 import com.vanthan.congvienchuc.entity.EvaluationClassification;
 import com.vanthan.congvienchuc.entity.StaffEvaluation;
 import com.vanthan.congvienchuc.exception.BadRequestException;

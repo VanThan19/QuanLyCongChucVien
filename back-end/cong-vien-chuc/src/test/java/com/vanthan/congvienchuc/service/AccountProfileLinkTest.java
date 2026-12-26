@@ -14,9 +14,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.vanthan.congvienchuc.dto.CreateUserRequest;
-import com.vanthan.congvienchuc.dto.ResetPasswordRequest;
-import com.vanthan.congvienchuc.dto.UpdateUserRequest;
+import com.vanthan.congvienchuc.dto.request.CreateUserRequest;
+import com.vanthan.congvienchuc.dto.request.ResetPasswordRequest;
+import com.vanthan.congvienchuc.dto.request.UpdateUserRequest;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.ProfileStatus;
 import com.vanthan.congvienchuc.entity.Role;

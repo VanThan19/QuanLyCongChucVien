@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
-import com.vanthan.congvienchuc.dto.PayRiseWarningDTO;
+import com.vanthan.congvienchuc.dto.response.PayRiseWarningDTO;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.SalaryHistory;
 import com.vanthan.congvienchuc.repository.DisciplineAndRewardRepository;

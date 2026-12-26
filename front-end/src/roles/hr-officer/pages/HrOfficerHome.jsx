@@ -1,17 +1,22 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+} from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
-  Search, RefreshCw, Download, CheckCircle2, AlertCircle, Award, Calendar, ChevronLeft, ChevronRight, X, Plus, Edit3, Trash2, AlertTriangle, Eye, Check, Send, Paperclip,
+  RefreshCw,
+  Download,
+  CheckCircle2,
+  AlertCircle,
+  AlertTriangle,
 } from 'lucide-react'
 import { useAuth } from '@/shared/auth/useAuth'
 import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
-import RowMenu from '@/shared/components/RowMenu'
-import LoadError from '@/shared/components/LoadError'
-import RequestedChangePreview from '@/shared/components/RequestedChangePreview'
-import { STAFF_CATEGORIES, staffCategoryLabel } from '@/shared/data/staffCategory'
+import { staffCategoryLabel } from '@/shared/data/staffCategory'
 import StatsBar from '@/shared/components/StatsBar'
 import { csvCell } from '@/shared/utils/csv'
-import { TABLE_CLASSES } from '@/shared/components/DataTable'
 import StaffRecordModal from '@/roles/unit-manager/components/StaffRecordModal'
 import StaffFilesModal from '@/shared/components/StaffFilesModal'
 import {
@@ -38,144 +43,22 @@ import {
 import ContractsTab from '../components/ContractsTab'
 import DisciplineRewardsTab from '../components/DisciplineRewardsTab'
 import AuditTrailTab from '../components/AuditTrailTab'
-import { formatDay } from '@/shared/utils/date'
 import { confirmDialog } from '@/shared/utils/confirmDialog'
-import { profileStatus } from '@/shared/data/profileStatus'
-
-const getInitials = (fullName = '') => {
-  if (!fullName) return 'CB'
-  const parts = fullName.trim().split(/\s+/)
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase()
-}
-
-/** Lọc nhanh phía trình duyệt, API chưa có các bộ lọc này. */
-const matchesQuickFilter = (emp, filter) => {
-  const position = (emp.currentPosition || '').toLowerCase()
-  switch (filter) {
-    case 'CONG_CHUC':
-    case 'VIEN_CHUC':
-      return emp.staffCategory === filter
-    case 'CHUA_PHAN_LOAI':
-      return !emp.staffCategory
-    case 'GIANG_VIEN':
-      return position.includes('giảng viên')
-    case 'CHUYEN_VIEN':
-      return position.includes('chuyên viên')
-    case 'NU':
-      return emp.gender === 'Nữ'
-    case 'NAM':
-      return emp.gender === 'Nam'
-    case 'DANG_VIEN':
-      return Boolean(emp.partyJoinDate)
-    default:
-      return true
-  }
-}
-
-const PAY_RISE_TYPE_NOTES = {
-  REGULAR: 'Nâng bậc lương định kỳ thường xuyên theo NĐ 204/2004/NĐ-CP',
-  EARLY_MERIT: 'Nâng bậc lương trước thời hạn do lập thành tích xuất sắc trong thực hiện nhiệm vụ',
-  EARLY_RETIREMENT: 'Nâng bậc lương trước thời hạn khi có thông báo nghỉ hưu',
-  SENIORITY_OVER_GRADE: 'Xét hưởng phụ cấp thâm niên vượt khung do đã giữ bậc cuối cùng của ngạch',
-  SYNC_CURRENT: 'Cập nhật mốc lương hiện hưởng theo quyết định gần nhất',
-}
-
-const PAY_RISE_WARNING_CLASS = {
-  DUE_NOW: 'bg-rose-100 text-rose-800 border-rose-300 font-bold',
-  UPCOMING_30: 'bg-amber-100 text-amber-800 border-amber-300 font-semibold',
-  UPCOMING_90: 'bg-blue-100 text-blue-800 border-blue-200',
-  NORMAL: 'bg-slate-100 text-slate-700 border-slate-200',
-}
-
-const OWN_RECORD_NOTE = 'Hồ sơ của chính bạn, do người khác của Phòng TCCB xử lý'
-
-
-const TAB_TITLES = {
-  DIRECTORY: 'Danh bạ cán bộ',
-  VERIFICATION: 'Rà soát và thẩm định lý lịch',
-  SALARY: 'Nâng bậc lương',
-  CONTRACTS: 'Hợp đồng lao động',
-  DISCIPLINE_REWARDS: 'Khen thưởng - Kỷ luật',
-  AUDIT_LOGS: 'Nhật ký lưu vết',
-}
-
-const EDITABLE_PROFILE_FIELDS = [
-  'unitId', 'employeeCode', 'birthName', 'otherName', 'dateOfBirth', 'gender',
-  'birthPlace', 'hometown', 'ethnicity', 'religion', 'permanentAddress', 'currentAddress',
-  'recruitmentOccupation', 'recruitmentDate', 'recruitmentAgency',
-  'currentPosition', 'appointmentDate', 'mainDuty',
-  'staffCategory', 'civilServiceRank', 'rankAppointmentDate', 'rankCode',
-  'educationLevel', 'highestQualification', 'politicalTheory', 'stateManagementLevel',
-  'foreignLanguage', 'computerSkill', 'partyJoinDate', 'officialPartyDate',
-  'socialOrganizationHistory', 'militaryEnlistmentDate', 'militaryDischargeDate',
-  'highestMilitaryRank', 'highestHonorTitle', 'workStrengths',
-  'rewards', 'discipline', 'healthStatus', 'heightCm', 'weightKg',
-  'bloodType', 'warInvalidCategory', 'policyFamilyStatus',
-  'identityNumber', 'identityIssueDate', 'socialInsuranceNumber', 'portraitPhoto',
-  'personalHistory', 'foreignRelationsHistory', 'foreignRelativesHistory',
-  'agencyAssessment',
-]
-
-// Trạng thái không nằm trong form: chỉ đổi khi nộp, duyệt hoặc trả lại
-const EMPTY_STAFF_FORM = {
-  unitId: '',
-  employeeCode: '',
-  birthName: '',
-  gender: '',
-  dateOfBirth: '',
-  birthPlace: '',
-  hometown: '',
-  permanentAddress: '',
-  identityNumber: '',
-  currentPosition: '',
-  staffCategory: '',
-  civilServiceRank: '',
-  rankCode: '',
-  highestQualification: '',
-  mainDuty: '',
-  recruitmentDate: '',
-  partyJoinDate: '',
-  agencyAssessment: '',
-}
-
-/** Mã gợi ý khi hồ sơ chưa có mã ngạch. Công chức có nhiều ngạch nên để Phòng TCCB tự nhập. */
-const fallbackRankCode = (staffCategory) => (staffCategory === 'CONG_CHUC' ? '' : 'V.07.01.03')
-
-const QUALIFICATIONS = ['Tiến sĩ', 'Thạc sĩ', 'Đại học', 'Cao đẳng', 'Trung cấp']
-
-const buildEmployeePayload = (form, baseEmployee = null) => {
-  // Máy chủ dựa vào contentVersion để không ghi đè nội dung người khác vừa sửa
-  const payload = { contentVersion: baseEmployee?.contentVersion ?? null }
-  if (baseEmployee) {
-    for (const key of EDITABLE_PROFILE_FIELDS) {
-      if (baseEmployee[key] !== undefined && baseEmployee[key] !== '') {
-        payload[key] = baseEmployee[key]
-      }
-    }
-  }
-  return {
-    ...payload,
-    unitId: form.unitId ? Number(form.unitId) : null,
-    employeeCode: form.employeeCode.trim(),
-    birthName: form.birthName.trim(),
-    gender: form.gender || null,
-    dateOfBirth: form.dateOfBirth || null,
-    birthPlace: form.birthPlace.trim() || null,
-    hometown: form.hometown.trim() || null,
-    permanentAddress: form.permanentAddress.trim() || null,
-    identityNumber: form.identityNumber.trim() || null,
-    currentPosition: form.currentPosition.trim() || null,
-    staffCategory: form.staffCategory || null,
-    civilServiceRank: form.civilServiceRank.trim() || null,
-    rankCode: form.rankCode.trim() || null,
-    highestQualification: form.highestQualification || null,
-    mainDuty: form.mainDuty.trim() || null,
-    recruitmentDate: form.recruitmentDate || null,
-    partyJoinDate: form.partyJoinDate || null,
-    agencyAssessment: form.agencyAssessment.trim() || null,
-  }
-}
+import {
+  matchesQuickFilter,
+  PAY_RISE_TYPE_NOTES,
+  TAB_TITLES,
+  EMPTY_STAFF_FORM,
+  fallbackRankCode,
+  buildEmployeePayload,
+} from '@/roles/hr-officer/utils/officerHelpers'
+import DirectoryTab from '@/roles/hr-officer/components/DirectoryTab'
+import VerificationTab from '@/roles/hr-officer/components/VerificationTab'
+import SalaryTab from '@/roles/hr-officer/components/SalaryTab'
+import PayRiseFormModal from '@/roles/hr-officer/components/PayRiseFormModal'
+import SalaryHistoryModal from '@/roles/hr-officer/components/SalaryHistoryModal'
+import RequestReviewModal from '@/roles/hr-officer/components/RequestReviewModal'
+import StaffFormModal from '@/roles/hr-officer/components/StaffFormModal'
 
 export default function HrOfficerHome({ basePath = '/hr-officer', showVerification = true }) {
   const { user, token } = useAuth()
@@ -854,720 +737,79 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
 
         {/* TAB 1: DANH BẠ CÁN BỘ TOÀN CƠ QUAN */}
         {activeTab === 'DIRECTORY' && (
-          <div className="space-y-2.5">
-            {/* Toolbar tìm kiếm & Lọc theo đơn vị */}
-            <div className="border border-gray-200 bg-white px-3 py-2.5 space-y-2">
-              <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
-                <form onSubmit={handleSearchSubmit} className="flex items-center gap-1.5 flex-1">
-                  <div className="relative flex-1 max-w-md">
-                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
-                    <input
-                      type="text"
-                      placeholder="Tìm theo họ tên cán bộ, mã CB, CCCD..."
-                      value={searchInput}
-                      onChange={(e) => setSearchInput(e.target.value)}
-                      className="w-full rounded-md border border-gray-300 bg-white pl-8 pr-3 py-1 text-xs text-gray-800 transition focus:border-blue-700 focus:outline-none"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    className="rounded-md bg-blue-700 px-3 py-1 text-xs font-medium text-white hover:bg-blue-800 transition"
-                  >
-                    Tìm kiếm
-                  </button>
-                </form>
-
-                {/* Dropdown lọc theo Đơn vị, Trạng thái hồ sơ & Thêm cán bộ */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <select
-                    value={selectedUnitFilter}
-                    onChange={(e) => {
-                      setSelectedUnitFilter(e.target.value)
-                      setPage(0)
-                    }}
-                    className="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 focus:outline-none focus:border-blue-700"
-                  >
-                    <option value="">-- Tất cả 10 đơn vị --</option>
-                    {units.map((u) => (
-                      <option key={u.unitId} value={u.unitId}>
-                        {u.unitCode} - {u.unitName}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    value={selectedProfileStatus}
-                    onChange={(e) => {
-                      setSelectedProfileStatus(e.target.value)
-                      setPage(0)
-                    }}
-                    className="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 focus:outline-none focus:border-blue-700"
-                  >
-                    <option value="">Tất cả trạng thái hồ sơ</option>
-                    <option value="PENDING">Chờ thẩm tra</option>
-                    <option value="DRAFT">Bản nháp</option>
-                    <option value="APPROVED">Đã chuẩn hóa</option>
-                    <option value="REJECTED">Yêu cầu sửa</option>
-                  </select>
-
-                  <select
-                    value={size}
-                    onChange={(e) => {
-                      const newSize = Number(e.target.value)
-                      setSize(newSize)
-                      setPage(0)
-                    }}
-                    className="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 focus:outline-none focus:border-blue-700"
-                  >
-                    <option value={10}>10 dòng/trang</option>
-                    <option value={20}>20 dòng/trang</option>
-                    <option value={50}>50 dòng/trang</option>
-                  </select>
-
-                  <button
-                    type="button"
-                    onClick={handleOpenCreateStaffModal}
-                    className="inline-flex items-center gap-1 rounded-md bg-blue-700 px-3 py-1 text-xs font-medium text-white hover:bg-blue-800 transition shrink-0"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>Thêm cán bộ</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Quick filter chips */}
-              <div className="flex items-center gap-1 overflow-x-auto pt-2 border-t border-gray-200 scrollbar-none text-xs">
-                <span className="text-gray-400 shrink-0 mr-1 font-medium">Lọc nhanh:</span>
-                {[
-                  { key: 'ALL', label: 'Tất cả' },
-                  { key: 'CONG_CHUC', label: 'Công chức' },
-                  { key: 'VIEN_CHUC', label: 'Viên chức' },
-                  { key: 'CHUA_PHAN_LOAI', label: 'Chưa phân loại' },
-                  { key: 'GIANG_VIEN', label: 'Giảng viên' },
-                  { key: 'CHUYEN_VIEN', label: 'Chuyên viên' },
-                  { key: 'NU', label: 'Cán bộ nữ' },
-                  { key: 'NAM', label: 'Cán bộ nam' },
-                  { key: 'DANG_VIEN', label: 'Đảng viên' },
-                ].map((chip) => (
-                  <button
-                    key={chip.key}
-                    type="button"
-                    onClick={() => setQuickFilter(chip.key)}
-                    className={`rounded-md px-2 py-0.5 text-xs font-medium transition ${
-                      quickFilter === chip.key
-                        ? 'bg-blue-700 text-white'
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-gray-200'
-                    }`}
-                  >
-                    {chip.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Bảng danh sách cán bộ */}
-            <div className={TABLE_CLASSES.wrapper}>
-              {loadingEmployees ? (
-                <div className="py-12 text-center text-gray-500 text-xs">
-                  <RefreshCw className="mx-auto h-5 w-5 animate-spin text-blue-700 mb-2" />
-                  <p>Đang tải danh bạ cán bộ toàn cơ quan...</p>
-                </div>
-              ) : employeesError ? (
-                <LoadError what="danh bạ cán bộ" message={employeesError} />
-              ) : filteredEmployees.length === 0 ? (
-                <div className="py-12 text-center text-gray-400 text-xs">
-                  Không tìm thấy cán bộ nào phù hợp với điều kiện tìm kiếm.
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className={TABLE_CLASSES.table}>
-                    <thead>
-                      <tr className={TABLE_CLASSES.theadRow}>
-                        <th className="px-2.5 py-2 w-11 text-center border-r border-gray-200">STT</th>
-                        <th className={TABLE_CLASSES.th}>Cán bộ / nhân sự</th>
-                        <th className={TABLE_CLASSES.th}>Đơn vị công tác</th>
-                        <th className={TABLE_CLASSES.th}>Chức vụ &amp; ngạch</th>
-                        <th className={TABLE_CLASSES.th}>Học vị &amp; chuyên ngành</th>
-                        <th className={TABLE_CLASSES.th}>CCCD định danh</th>
-                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng thái</th>
-                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody className={TABLE_CLASSES.tbody}>
-                      {filteredEmployees.map((staff, idx) => {
-                        const stt = page * size + idx + 1
-                        const initials = getInitials(staff.birthName)
-                        const badgeInfo = profileStatus(staff.profileStatus)
-                        const isPending2C = staff.profileStatus === 'PENDING'
-                        const isBusy2C = processingProfileActionId === staff.employeeId
-                        const own = isOwnRecord(staff.employeeId)
-                        // Hồ sơ của mình chỉ sửa được khi chưa duyệt hoặc đang được mở cổng, như mọi cán bộ
-                        const ownEditLocked =
-                          own && !['DRAFT', 'REJECTED'].includes(staff.profileStatus) && !staff.isEditWindowActive
-
-                        return (
-                          <tr key={staff.employeeId || idx} className={TABLE_CLASSES.tr}>
-                            <td className="px-2.5 py-2 text-center text-xs text-gray-400 font-mono tabular-nums border-r border-gray-200">
-                              {stt}
-                            </td>
-
-                            <td className={TABLE_CLASSES.td}>
-                              <div className="flex items-center gap-2">
-                                <div className="h-6 w-6 shrink-0 rounded-md flex items-center justify-center font-semibold text-xs bg-gray-100 border border-gray-300 text-gray-700">
-                                  {initials}
-                                </div>
-                                <div className="min-w-0">
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="font-medium text-gray-900 truncate">
-                                      {staff.birthName}
-                                    </span>
-                                    {staff.partyJoinDate && (
-                                      <span className="rounded-md bg-gray-100 px-1 py-0 text-xs font-medium text-gray-700 border border-gray-300" title="Đảng viên">
-                                        ĐV
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                                    <span className="font-mono">{staff.employeeCode}</span>
-                                    <span>•</span>
-                                    <span>{staff.gender}</span>
-                                    {staff.dateOfBirth && (
-                                      <>
-                                        <span>•</span>
-                                        <span>{formatDay(staff.dateOfBirth)}</span>
-                                      </>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </td>
-
-                            <td className={`${TABLE_CLASSES.td} text-xs text-gray-700`}>
-                              {units.find((unit) => unit.unitId === staff.unitId)?.unitName || 'Chưa gán đơn vị'}
-                            </td>
-
-                            <td className={`${TABLE_CLASSES.td} text-xs`}>
-                              <div className="font-medium text-gray-800">
-                                {staff.currentPosition || 'Cán bộ'}
-                              </div>
-                              <div className="text-xs text-gray-500">
-                                {staff.civilServiceRank || 'Chưa xếp ngạch'}
-                              </div>
-                              <div className={`text-xs ${staff.staffCategory ? 'text-gray-500' : 'font-medium text-amber-700'}`}>
-                                {staffCategoryLabel(staff.staffCategory)}
-                              </div>
-                            </td>
-
-                            <td className={`${TABLE_CLASSES.td} text-xs`}>
-                              <div className="font-medium text-gray-800">
-                                {staff.highestQualification || 'Chưa cập nhật'}
-                              </div>
-                              <div className="text-xs text-gray-400 truncate max-w-[200px]">
-                                {staff.mainDuty || 'Thực hiện nhiệm vụ được giao'}
-                              </div>
-                            </td>
-
-                            <td className={`${TABLE_CLASSES.td} font-mono text-xs text-gray-600 tabular-nums`}>
-                              {staff.identityNumber || '—'}
-                            </td>
-
-                            <td className={`${TABLE_CLASSES.td} text-center`}>
-                              <span className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border leading-5 ${badgeInfo.cls}`}>
-                                {badgeInfo.label}
-                              </span>
-                            </td>
-
-                            <td className={`${TABLE_CLASSES.tdLast} text-center`}>
-                              <div className="flex items-center justify-center gap-1 whitespace-nowrap">
-                                <button
-                                  type="button"
-                                  onClick={() => setSelectedStaffFor2C(staff)}
-                                  title="Xem Lý lịch chuẩn 2C-BNV"
-                                  className="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-blue-700 transition"
-                                >
-                                  <Eye className="h-3 w-3" />
-                                  <span>2C</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={ownEditLocked}
-                                  onClick={() => handleOpenEditStaffModal(staff)}
-                                  title={ownEditLocked ? OWN_RECORD_NOTE : 'Chỉnh sửa thông tin hồ sơ'}
-                                  className="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40 transition"
-                                >
-                                  <Edit3 className="h-3 w-3" />
-                                  <span>Sửa</span>
-                                </button>
-                                {isPending2C && !own && (
-                                  <>
-                                    <button
-                                      type="button"
-                                      disabled={isBusy2C}
-                                      onClick={() => handleApproveProfile2C(staff)}
-                                      title="Phê duyệt chuẩn hóa hồ sơ 2C"
-                                      className="rounded-md bg-emerald-600 p-1 text-white hover:bg-emerald-700 disabled:opacity-40 transition"
-                                    >
-                                      <Check className="h-3.5 w-3.5" />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={isBusy2C}
-                                      onClick={() => {
-                                        setRejectTargetStaff(staff)
-                                        setRejectReason('')
-                                      }}
-                                      title="Từ chối / Trả lại hồ sơ 2C"
-                                      className="rounded-md border border-rose-300 bg-white p-1 text-rose-600 hover:bg-rose-50 disabled:opacity-40 transition"
-                                    >
-                                      <X className="h-3.5 w-3.5" />
-                                    </button>
-                                  </>
-                                )}
-                                <RowMenu
-                                  label={`Thao tác khác với ${staff.birthName}`}
-                                  items={[
-                                    { label: 'Hồ sơ số hóa', icon: Paperclip, onClick: () => setFilesStaff(staff) },
-                                    // Người chưa có mốc lương nào không nằm trong danh sách nâng bậc, ghi từ đây
-                                    { label: 'Quá trình lương', icon: Calendar, onClick: () => handleOpenHistoryModal({ ...staff, fullName: staff.birthName }) },
-                                    (staff.profileStatus === 'DRAFT' || staff.profileStatus === 'REJECTED') && {
-                                      label: 'Nộp thẩm tra', icon: Send, disabled: isBusy2C, onClick: () => handleSubmitProfile2C(staff),
-                                    },
-                                    {
-                                      label: 'Xóa hồ sơ', icon: Trash2, danger: true, disabled: own,
-                                      title: own ? OWN_RECORD_NOTE : 'Xóa mềm hồ sơ cán bộ', onClick: () => setDeleteTargetStaff(staff),
-                                    },
-                                  ]}
-                                />
-                              </div>
-                            </td>
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {/* Phân trang */}
-              <div className="flex items-center justify-between border-t border-gray-200 px-3 py-2 text-xs text-gray-600 bg-gray-50 tabular-nums">
-                <div>
-                  Hiển thị <strong className="text-gray-800">{employees.length > 0 ? page * size + 1 : 0}</strong>–<strong className="text-gray-800">{Math.min((page + 1) * size, totalElements)}</strong> / <strong className="text-gray-800">{totalElements}</strong> cán bộ
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    disabled={page <= 0}
-                    onClick={() => setPage(p => Math.max(0, p - 1))}
-                    className="p-1 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-40"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="px-2 font-medium text-gray-700">
-                    {page + 1} / {totalPages}
-                  </span>
-                  <button
-                    disabled={page >= totalPages - 1}
-                    onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
-                    className="p-1 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-40"
-                  >
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <DirectoryTab
+            handleSearchSubmit={handleSearchSubmit}
+            searchInput={searchInput}
+            setSearchInput={setSearchInput}
+            selectedUnitFilter={selectedUnitFilter}
+            setSelectedUnitFilter={setSelectedUnitFilter}
+            setPage={setPage}
+            units={units}
+            selectedProfileStatus={selectedProfileStatus}
+            setSelectedProfileStatus={setSelectedProfileStatus}
+            size={size}
+            setSize={setSize}
+            handleOpenCreateStaffModal={handleOpenCreateStaffModal}
+            setQuickFilter={setQuickFilter}
+            quickFilter={quickFilter}
+            loadingEmployees={loadingEmployees}
+            employeesError={employeesError}
+            filteredEmployees={filteredEmployees}
+            page={page}
+            processingProfileActionId={processingProfileActionId}
+            isOwnRecord={isOwnRecord}
+            setSelectedStaffFor2C={setSelectedStaffFor2C}
+            handleOpenEditStaffModal={handleOpenEditStaffModal}
+            handleApproveProfile2C={handleApproveProfile2C}
+            setRejectTargetStaff={setRejectTargetStaff}
+            setRejectReason={setRejectReason}
+            setFilesStaff={setFilesStaff}
+            handleOpenHistoryModal={handleOpenHistoryModal}
+            handleSubmitProfile2C={handleSubmitProfile2C}
+            setDeleteTargetStaff={setDeleteTargetStaff}
+            employees={employees}
+            totalElements={totalElements}
+            totalPages={totalPages}
+          />
         )}
 
         {/* TAB 2: RÀ SOÁT & THẨM ĐỊNH LÝ LỊCH */}
         {activeTab === 'VERIFICATION' && (
-          <div className="space-y-2.5">
-            <div className="border border-gray-200 bg-white px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs font-semibold text-gray-700 mr-1">Trạng thái:</span>
-                {['ALL', 'PENDING', 'APPROVED', 'REJECTED'].map((st) => (
-                  <button
-                    key={st}
-                    onClick={() => setRequestStatusFilter(st)}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition ${
-                      requestStatusFilter === st
-                        ? 'bg-blue-700 text-white'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200'
-                    }`}
-                  >
-                    {st === 'ALL' ? 'Tất cả' : st === 'PENDING' ? 'Chờ thẩm tra' : st === 'APPROVED' ? 'Đã duyệt' : 'Từ chối'}
-                  </button>
-                ))}
-              </div>
-
-              <div className="text-xs text-gray-500 tabular-nums">
-                Tổng: <strong className="text-gray-900">{requests.length}</strong> yêu cầu
-              </div>
-            </div>
-
-            <div className={TABLE_CLASSES.wrapper}>
-              {loadingRequests ? (
-                <div className="py-12 text-center text-gray-500 text-xs">
-                  Đang nạp danh sách yêu cầu thẩm định...
-                </div>
-              ) : requestsError ? (
-                <LoadError what="yêu cầu bổ sung lý lịch" message={requestsError} />
-              ) : requests.length === 0 ? (
-                <div className="py-12 text-center text-gray-400 text-xs">
-                  Hiện không có yêu cầu bổ sung lý lịch nào cần thẩm tra.
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className={TABLE_CLASSES.table}>
-                    <thead>
-                      <tr className={TABLE_CLASSES.theadRow}>
-                        <th className="px-2.5 py-2 w-11 text-center border-r border-gray-200">STT</th>
-                        <th className={TABLE_CLASSES.th}>Cán bộ đề nghị</th>
-                        <th className={TABLE_CLASSES.th}>Đơn vị trực thuộc</th>
-                        <th className={TABLE_CLASSES.th}>Mục bổ sung / thay đổi</th>
-                        <th className={`${TABLE_CLASSES.th} text-center`}>Ngày gửi</th>
-                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng thái</th>
-                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody className={TABLE_CLASSES.tbody}>
-                      {requests.map((req, idx) => (
-                        <tr key={req.requestId || idx} className={TABLE_CLASSES.tr}>
-                          <td className="px-2.5 py-2 text-center text-xs text-gray-400 font-mono tabular-nums border-r border-gray-200">
-                            {idx + 1}
-                          </td>
-                          <td className={`${TABLE_CLASSES.td} font-medium text-gray-900`}>
-                            {req.requesterName || 'Cán bộ'}
-                          </td>
-                          <td className={`${TABLE_CLASSES.td} text-xs text-gray-700`}>
-                            {req.unitName || 'Đơn vị'}
-                          </td>
-                          <td className={`${TABLE_CLASSES.td} text-xs text-gray-600 max-w-[260px] truncate`}>
-                            {req.requestedContent || req.note || 'Cập nhật bằng cấp, văn bằng chứng chỉ mới'}
-                          </td>
-                          <td className={`${TABLE_CLASSES.td} text-xs text-gray-500 text-center tabular-nums`}>
-                            {req.createdAt ? formatDay(req.createdAt) : 'Mới gửi'}
-                          </td>
-                          <td className={`${TABLE_CLASSES.td} text-center`}>
-                            {req.requestStatus === 'PENDING' ? (
-                              <span className="inline-block px-1.5 py-0 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-300 leading-5">
-                                Chờ thẩm tra
-                              </span>
-                            ) : req.requestStatus === 'APPROVED' ? (
-                              <span className="inline-block px-1.5 py-0 rounded-md text-xs font-medium bg-gray-800 text-white border border-gray-800 leading-5">
-                                Đã duyệt
-                              </span>
-                            ) : (
-                              <span className="inline-block px-1.5 py-0 rounded-md text-xs font-medium bg-rose-50 text-rose-700 border border-rose-300 leading-5">
-                                Từ chối
-                              </span>
-                            )}
-                          </td>
-                          <td className={`${TABLE_CLASSES.tdLast} text-center`}>
-                            {req.requestStatus === 'PENDING' ? (
-                              <div className="flex items-center justify-center gap-1.5">
-                                <button
-                                  onClick={() => handleOpenReview(req, 'APPROVED')}
-                                  className="px-2.5 py-1 rounded-md bg-blue-700 text-white text-xs font-medium hover:bg-blue-800 transition"
-                                >
-                                  Duyệt
-                                </button>
-                                <button
-                                  onClick={() => handleOpenReview(req, 'REJECTED')}
-                                  className="px-2.5 py-1 rounded-md border border-rose-300 text-rose-700 text-xs font-medium hover:bg-rose-50 transition"
-                                >
-                                  Từ chối
-                                </button>
-                              </div>
-                            ) : (
-                              <span className="text-xs text-gray-400 italic">Đã xử lý</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </div>
+          <VerificationTab
+            setRequestStatusFilter={setRequestStatusFilter}
+            requestStatusFilter={requestStatusFilter}
+            requests={requests}
+            loadingRequests={loadingRequests}
+            requestsError={requestsError}
+            handleOpenReview={handleOpenReview}
+          />
         )}
 
         {/* TAB 3: KẾ HOẠCH & CẢNH BÁO NÂNG BẬC LƯƠNG ĐỊNH KỲ */}
         {activeTab === 'SALARY' && (
-          <div className="space-y-2.5">
-            <div className="border border-gray-200 bg-white px-3.5 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2">
-              <div>
-                <h3 className="text-[13px] font-semibold text-gray-900">
-                  Kế hoạch &amp; cảnh báo nâng bậc lương định kỳ (NĐ 204/2004/NĐ-CP)
-                </h3>
-                <p className="text-xs text-gray-500">
-                  Theo dõi chu kỳ 36 tháng (ngạch A1–A3) / 24 tháng (ngạch B–C), kiểm tra kịch khung bậc và tạm hoãn do kỷ luật (TT 08/2013/TT-BNV)
-                </p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  onClick={handleExportPayRises}
-                  disabled={loadingPayRises || filteredPayRises.length === 0}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-gray-300 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 transition"
-                >
-                  <Download className="w-3.5 h-3.5 text-gray-600" />
-                  <span>Xuất DS nâng bậc</span>
-                </button>
-              </div>
-            </div>
-
-            <StatsBar
-              unknown={Boolean(payRisesError)}
-              items={[
-                {
-                  label: 'Đã đến hạn nâng bậc',
-                  value: payRiseWarnings.filter(w => w.daysRemaining <= 0).length,
-                  suffix: 'cán bộ',
-                  boldValue: true,
-                  valueClass: payRiseWarnings.some(w => w.daysRemaining <= 0) ? 'text-rose-700' : 'text-gray-900',
-                },
-                {
-                  label: 'Sắp đến hạn (≤30 ngày)',
-                  value: payRiseWarnings.filter(w => w.daysRemaining > 0 && w.daysRemaining <= 30).length,
-                  suffix: 'cán bộ',
-                },
-                {
-                  label: 'Đến hạn quý tới (≤90 ngày)',
-                  value: payRiseWarnings.filter(w => w.daysRemaining > 30 && w.daysRemaining <= 90).length,
-                  suffix: 'cán bộ',
-                },
-                {
-                  label: 'Hoãn do kỷ luật',
-                  value: payRiseWarnings.filter(w => w.hasActiveDiscipline).length,
-                  suffix: 'cán bộ',
-                  valueClass: payRiseWarnings.some(w => w.hasActiveDiscipline) ? 'text-amber-700' : 'text-gray-900',
-                },
-              ]}
-              rightSlot={
-                <span className="text-xs text-gray-500 tabular-nums">
-                  Hiển thị: <strong className="text-gray-900">{filteredPayRises.length}</strong> / {payRiseWarnings.length} người
-                </span>
-              }
-            />
-
-            {/* Thanh tìm kiếm & lọc Tab Lương */}
-            <div className="border border-gray-200 bg-white px-3.5 py-2.5 flex flex-col lg:flex-row lg:items-center gap-2.5">
-              <div className="relative flex-1 min-w-[220px]">
-                <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={salaryKeyword}
-                  onChange={(e) => {
-                    setSalaryKeyword(e.target.value)
-                    setSalaryPage(0)
-                  }}
-                  placeholder="Tìm theo họ tên, mã cán bộ, mã ngạch..."
-                  className="w-full rounded-md border border-gray-300 pl-8 pr-3 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
-                />
-              </div>
-              <select
-                value={salaryUnitFilter}
-                onChange={(e) => {
-                  setSalaryUnitFilter(e.target.value)
-                  setSalaryPage(0)
-                }}
-                className="rounded-md border border-gray-300 px-2.5 py-1.5 text-xs bg-white focus:border-blue-600 focus:outline-none"
-              >
-                <option value="">Tất cả đơn vị ({units.length})</option>
-                {units.map((u) => (
-                  <option key={u.unitId} value={u.unitId}>{u.unitName}</option>
-                ))}
-              </select>
-              <select
-                value={salaryStatusFilter}
-                onChange={(e) => {
-                  setSalaryStatusFilter(e.target.value)
-                  setSalaryPage(0)
-                }}
-                className="rounded-md border border-gray-300 px-2.5 py-1.5 text-xs bg-white focus:border-blue-600 focus:outline-none"
-              >
-                <option value="ALL">Tất cả trạng thái</option>
-                <option value="DUE_NOW">Đã đến hạn nâng bậc</option>
-                <option value="UPCOMING_30">Sắp đến hạn (≤ 30 ngày)</option>
-                <option value="UPCOMING_90">Đến hạn quý tới (≤ 90 ngày)</option>
-                <option value="DISCIPLINED">Đang hoãn nâng bậc (Kỷ luật)</option>
-                <option value="AT_MAX_GRADE">Kịch khung (Xét vượt khung)</option>
-              </select>
-              {(salaryKeyword || salaryUnitFilter || salaryStatusFilter !== 'ALL') && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSalaryKeyword('')
-                    setSalaryUnitFilter('')
-                    setSalaryStatusFilter('ALL')
-                    setSalaryPage(0)
-                  }}
-                  className="px-2.5 py-1.5 rounded-md border border-gray-300 text-xs text-gray-600 hover:bg-gray-50 shrink-0"
-                >
-                  Xóa lọc
-                </button>
-              )}
-            </div>
-
-            <div className={TABLE_CLASSES.wrapper}>
-              {loadingPayRises ? (
-                <div className="p-10 text-center text-gray-400">
-                  <RefreshCw className="w-5 h-5 animate-spin mx-auto text-blue-700 mb-2" />
-                  <p className="text-xs">Đang quét dữ liệu niên hạn ngạch bậc lương toàn cơ quan...</p>
-                </div>
-              ) : payRisesError ? (
-                <LoadError what="danh sách nâng bậc lương" message={payRisesError} />
-              ) : filteredPayRises.length === 0 ? (
-                <div className="p-10 text-center text-gray-500 text-xs">
-                  Không có cán bộ nào phù hợp điều kiện lọc nâng bậc lương.
-                </div>
-              ) : (
-                <>
-                  <div className="overflow-x-auto">
-                    <table className={TABLE_CLASSES.table}>
-                      <thead>
-                        <tr className={TABLE_CLASSES.theadRow}>
-                          <th className="px-2.5 py-2 w-11 text-center border-r border-gray-200">STT</th>
-                          <th className={TABLE_CLASSES.th}>Cán bộ / nhân sự</th>
-                          <th className={TABLE_CLASSES.th}>Đơn vị công tác</th>
-                          <th className={TABLE_CLASSES.th}>Ngạch &amp; bậc hiện tại</th>
-                          <th className={`${TABLE_CLASSES.th} text-center`}>Ngày hưởng</th>
-                          <th className={`${TABLE_CLASSES.th} text-center`}>Đến hạn dự kiến</th>
-                          <th className={`${TABLE_CLASSES.th} text-center`}>Trạng thái</th>
-                          <th className={`${TABLE_CLASSES.th} text-center`}>Dự kiến nâng</th>
-                          <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao tác</th>
-                        </tr>
-                      </thead>
-                      <tbody className={TABLE_CLASSES.tbody}>
-                        {paginatedPayRises.map((item, idx) => (
-                          <tr key={item.employeeId || idx} className={TABLE_CLASSES.tr}>
-                            <td className="px-2.5 py-2 text-center text-xs text-gray-400 font-mono tabular-nums border-r border-gray-200">
-                              {salaryPage * salarySize + idx + 1}
-                            </td>
-                            <td className={TABLE_CLASSES.td}>
-                              <div className="font-medium text-gray-900">{item.fullName}</div>
-                              <div className="text-xs font-mono text-gray-500">{item.employeeCode}</div>
-                            </td>
-                            <td className={`${TABLE_CLASSES.td} text-xs text-gray-700`}>
-                              {item.unitName}
-                            </td>
-                            <td className={`${TABLE_CLASSES.td} text-xs`}>
-                              <div className="font-medium text-gray-800">
-                                {item.currentGrade} (HS: {item.currentCoefficient})
-                                {item.atMaxGrade && (
-                                  <span className="ml-1.5 inline-block rounded-md bg-blue-50 border border-blue-200 px-1 text-xs text-blue-700">
-                                    Kịch khung
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-xs text-gray-500">
-                                <span className="font-mono">{item.rankCode || '—'}</span>
-                                {item.rankName ? ` • ${item.rankName}` : ''}
-                              </div>
-                              <div className={`text-xs ${item.staffCategory ? 'text-gray-500' : 'font-medium text-amber-700'}`}>
-                                {staffCategoryLabel(item.staffCategory)}
-                              </div>
-                            </td>
-                            <td className={`${TABLE_CLASSES.td} text-center text-xs text-gray-600 tabular-nums`}>
-                              {item.currentEffectiveDate ? formatDay(item.currentEffectiveDate) : '—'}
-                            </td>
-                            <td className={`${TABLE_CLASSES.td} text-center text-xs tabular-nums`}>
-                              <div className="font-medium text-gray-800">
-                                {item.nextPayRiseDate ? formatDay(item.nextPayRiseDate) : '—'}
-                              </div>
-                              <div className="text-xs text-gray-500">
-                                Chu kỳ {item.cycleYears || 3} năm
-                              </div>
-                            </td>
-                            <td className={`${TABLE_CLASSES.td} text-center`}>
-                              <div className="flex flex-col items-center gap-1">
-                                <span className={`inline-block px-1.5 py-0 rounded-md text-xs border leading-5 ${PAY_RISE_WARNING_CLASS[item.warningStatus] ?? PAY_RISE_WARNING_CLASS.NORMAL}`}>
-                                  {item.warningLabel}
-                                </span>
-                                {item.hasActiveDiscipline && (
-                                  <span
-                                    title={item.disciplineNote}
-                                    className="inline-flex items-center gap-1 px-1.5 py-0 rounded-md text-xs border border-amber-300 bg-amber-50 text-amber-800 leading-4"
-                                  >
-                                    <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
-                                    Hoãn {item.postponedMonths} tháng (Kỷ luật)
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                            <td className={`${TABLE_CLASSES.td} text-center text-xs font-semibold text-gray-900 tabular-nums`}>
-                              {item.suggestedNextGrade} ({item.suggestedNextCoeff})
-                            </td>
-                            <td className={`${TABLE_CLASSES.tdLast} text-center`}>
-                              <div className="flex items-center justify-center gap-2 whitespace-nowrap">
-                                <button
-                                  disabled={isOwnRecord(item.employeeId)}
-                                  title={isOwnRecord(item.employeeId) ? OWN_RECORD_NOTE : undefined}
-                                  onClick={() => handleOpenNewPayRiseModal(item)}
-                                  className="px-2.5 py-1 rounded-md bg-blue-700 text-white text-xs font-medium hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40 transition"
-                                >
-                                  {item.atMaxGrade ? 'Xét vượt khung' : 'Nâng bậc'}
-                                </button>
-                                <button
-                                  onClick={() => handleOpenHistoryModal(item)}
-                                  className="text-xs text-blue-700 hover:underline"
-                                >
-                                  Lịch sử
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* Phân trang Tab Lương */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-gray-200 bg-gray-50/70 px-3.5 py-2 text-xs text-gray-600">
-                    <div>
-                      Hiển thị{' '}
-                      <strong className="text-gray-900">{salaryPage * salarySize + 1}</strong>–
-                      <strong className="text-gray-900">{Math.min((salaryPage + 1) * salarySize, filteredPayRises.length)}</strong> /{' '}
-                      <strong className="text-gray-900">{filteredPayRises.length}</strong> cán bộ
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <select
-                        value={salarySize}
-                        onChange={(e) => {
-                          setSalarySize(Number(e.target.value))
-                          setSalaryPage(0)
-                        }}
-                        className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs"
-                      >
-                        <option value={10}>10 / trang</option>
-                        <option value={15}>15 / trang</option>
-                        <option value={30}>30 / trang</option>
-                        <option value={50}>50 / trang</option>
-                      </select>
-                      <button
-                        type="button"
-                        disabled={salaryPage === 0}
-                        onClick={() => setSalaryPage((p) => Math.max(0, p - 1))}
-                        className="inline-flex items-center rounded-md border border-gray-300 bg-white p-1 text-gray-600 hover:bg-gray-100 disabled:opacity-40"
-                      >
-                        <ChevronLeft className="w-3.5 h-3.5" />
-                      </button>
-                      <span className="tabular-nums font-medium text-gray-800">
-                        Trang {Math.min(salaryPage + 1, salaryTotalPages)} / {salaryTotalPages}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={salaryPage + 1 >= salaryTotalPages}
-                        onClick={() => setSalaryPage((p) => Math.min(salaryTotalPages - 1, p + 1))}
-                        className="inline-flex items-center rounded-md border border-gray-300 bg-white p-1 text-gray-600 hover:bg-gray-100 disabled:opacity-40"
-                      >
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
+          <SalaryTab
+            handleExportPayRises={handleExportPayRises}
+            loadingPayRises={loadingPayRises}
+            filteredPayRises={filteredPayRises}
+            payRisesError={payRisesError}
+            payRiseWarnings={payRiseWarnings}
+            salaryKeyword={salaryKeyword}
+            setSalaryKeyword={setSalaryKeyword}
+            setSalaryPage={setSalaryPage}
+            salaryUnitFilter={salaryUnitFilter}
+            setSalaryUnitFilter={setSalaryUnitFilter}
+            units={units}
+            salaryStatusFilter={salaryStatusFilter}
+            setSalaryStatusFilter={setSalaryStatusFilter}
+            paginatedPayRises={paginatedPayRises}
+            salaryPage={salaryPage}
+            salarySize={salarySize}
+            isOwnRecord={isOwnRecord}
+            handleOpenNewPayRiseModal={handleOpenNewPayRiseModal}
+            handleOpenHistoryModal={handleOpenHistoryModal}
+            setSalarySize={setSalarySize}
+            salaryTotalPages={salaryTotalPages}
+          />
         )}
 
         {/* TAB 4: HỢP ĐỒNG LAO ĐỘNG & CẢNH BÁO HẾT HẠN */}
@@ -1588,344 +830,44 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
 
       {/* MODAL LẬP / SỬA QUYẾT ĐỊNH NÂNG BẬC LƯƠNG */}
       {showNewPayRiseModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-lg rounded-md bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <span className="p-2 rounded-md bg-blue-50 text-blue-700">
-                  <Award className="w-5 h-5" />
-                </span>
-                <h3 className="font-bold text-slate-900 text-base">
-                  {editingSalaryId ? 'Chỉnh sửa mốc lương đã lưu' : 'Ban hành quyết định nâng bậc lương'}
-                </h3>
-              </div>
-              <button
-                onClick={() => {
-                  setShowNewPayRiseModal(false)
-                  setEditingSalaryId(null)
-                }}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmitNewPayRise} className="mt-4 space-y-3.5 text-xs">
-              <div className="p-3 rounded-md bg-slate-50 border border-slate-200">
-                <span className="text-slate-500">Cán bộ được xét:</span>{' '}
-                <strong className="text-slate-900 text-sm">{newPayRiseForm.employeeName}</strong>
-              </div>
-
-              {!editingSalaryId && (
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Hình thức xét lương</label>
-                  <select
-                    value={newPayRiseForm.payRiseType}
-                    onChange={(e) => {
-                      const nextType = e.target.value
-                      setNewPayRiseForm({
-                        ...newPayRiseForm,
-                        payRiseType: nextType,
-                        notes: PAY_RISE_TYPE_NOTES[nextType] || newPayRiseForm.notes,
-                      })
-                    }}
-                    className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 bg-white focus:outline-none focus:border-blue-500"
-                  >
-                    <option value="REGULAR">Nâng bậc lương thường xuyên đúng hạn (NĐ 204/2004)</option>
-                    <option value="EARLY_MERIT">Nâng bậc lương trước thời hạn (thành tích xuất sắc)</option>
-                    <option value="EARLY_RETIREMENT">Nâng bậc lương trước thời hạn (chờ nghỉ hưu)</option>
-                    <option value="SENIORITY_OVER_GRADE">Xét phụ cấp thâm niên vượt khung (kịch khung bậc)</option>
-                    <option value="SYNC_CURRENT">Cập nhật / bổ sung mốc lương hiện hưởng</option>
-                  </select>
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Mã ngạch *</label>
-                  <input
-                    type="text"
-                    required
-                    value={newPayRiseForm.rankCode}
-                    onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, rankCode: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500 font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Bậc lương mới *</label>
-                  <input
-                    type="text"
-                    required
-                    value={newPayRiseForm.grade}
-                    onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, grade: e.target.value })}
-                    placeholder="ví dụ: Bậc 4"
-                    className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500 font-semibold"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Hệ số lương mới *</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    required
-                    value={newPayRiseForm.coefficient}
-                    onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, coefficient: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 p-2.5 text-xs focus:outline-none focus:border-blue-500 font-bold text-blue-700"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Phụ cấp chức vụ / vượt khung</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={newPayRiseForm.allowanceCoefficient}
-                    onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, allowanceCoefficient: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Số quyết định nâng lương *</label>
-                  <input
-                    type="text"
-                    required
-                    value={newPayRiseForm.decisionNumber}
-                    onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, decisionNumber: e.target.value })}
-                    placeholder="VD: 125/QĐ-BNV"
-                    className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Ngày ban hành quyết định *</label>
-                  <input
-                    type="date"
-                    required
-                    value={newPayRiseForm.decisionDate}
-                    onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, decisionDate: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Ngày bắt đầu hưởng bậc mới *</label>
-                <input
-                  type="date"
-                  required
-                  value={newPayRiseForm.monthYear}
-                  onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, monthYear: e.target.value })}
-                  className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Căn cứ / Ghi chú</label>
-                <input
-                  type="text"
-                  value={newPayRiseForm.notes}
-                  onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, notes: e.target.value })}
-                  className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
-                />
-              </div>
-
-              <div className="mt-5 flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowNewPayRiseModal(false)
-                    setEditingSalaryId(null)
-                  }}
-                  className="px-4 py-2 rounded-md border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-                >
-                  Hủy bỏ
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingPayRise}
-                  className="px-4 py-2 rounded-md bg-blue-600 text-xs font-semibold text-white hover:bg-blue-700 active:scale-95 transition"
-                >
-                  {submittingPayRise ? 'Đang lưu...' : (editingSalaryId ? 'Cập nhật mốc lương' : 'Lưu quyết định nâng bậc')}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <PayRiseFormModal
+          editingSalaryId={editingSalaryId}
+          setShowNewPayRiseModal={setShowNewPayRiseModal}
+          setEditingSalaryId={setEditingSalaryId}
+          handleSubmitNewPayRise={handleSubmitNewPayRise}
+          newPayRiseForm={newPayRiseForm}
+          setNewPayRiseForm={setNewPayRiseForm}
+          submittingPayRise={submittingPayRise}
+        />
       )}
 
       {/* MODAL XEM LỊCH SỬ CÁC BẬC LƯƠNG CỦA CÁN BỘ */}
       {showSalaryHistoryModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-3xl rounded-md bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 gap-3">
-              <div>
-                <h3 className="font-bold text-slate-900 text-base">
-                  Lịch sử diễn biến ngạch bậc lương
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Cán bộ: <strong className="text-slate-800">{selectedEmpForSalary?.fullName}</strong> ({selectedEmpForSalary?.employeeCode})
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={isOwnRecord(selectedEmpForSalary?.employeeId)}
-                  title={isOwnRecord(selectedEmpForSalary?.employeeId) ? OWN_RECORD_NOTE : undefined}
-                  onClick={handleOpenAddCurrentSalaryModal}
-                  className="inline-flex items-center gap-1 rounded-md bg-blue-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40 transition"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Thêm mốc lương</span>
-                </button>
-                <button onClick={() => setShowSalaryHistoryModal(false)} className="text-slate-400 hover:text-slate-600">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-4">
-              {loadingHistories ? (
-                <div className="p-8 text-center text-slate-400 text-xs">
-                  <RefreshCw className="w-5 h-5 animate-spin mx-auto text-blue-600 mb-2" />
-                  Đang tải quá trình lương...
-                </div>
-              ) : historiesError ? (
-                <LoadError what="quá trình lương" message={historiesError} />
-              ) : salaryHistoriesList.length === 0 ? (
-                <div className="p-8 text-center text-slate-500 text-xs">
-                  Chưa có bản ghi lịch sử lương nào cho cán bộ này. Bạn có thể bấm <strong>Thêm mốc lương</strong> để cập nhật mốc lương hiện hưởng.
-                </div>
-              ) : (
-                <div className="overflow-x-auto rounded-md border border-slate-200">
-                  <table className="w-full text-left text-xs border-collapse">
-                    <thead>
-                      <tr className="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">
-                        <th className="py-2.5 px-3">Bậc lương</th>
-                        <th className="py-2.5 px-3">Hệ số</th>
-                        <th className="py-2.5 px-3">Phụ cấp</th>
-                        <th className="py-2.5 px-3">Ngày hưởng</th>
-                        <th className="py-2.5 px-3">Số quyết định</th>
-                        <th className="py-2.5 px-3">Trạng thái</th>
-                        <th className="py-2.5 px-3 text-right">Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {salaryHistoriesList.map((sal, sIdx) => (
-                        <tr key={sal.salaryHistoryId || sIdx} className="hover:bg-slate-50/70">
-                          <td className="py-2.5 px-3 font-bold text-blue-700">{sal.grade}</td>
-                          <td className="py-2.5 px-3 font-semibold text-slate-800">{sal.coefficient}</td>
-                          <td className="py-2.5 px-3 text-slate-600">{sal.allowanceCoefficient ?? '—'}</td>
-                          <td className="py-2.5 px-3 text-slate-600">
-                            {sal.monthYear ? formatDay(sal.monthYear) : '—'}
-                          </td>
-                          <td className="py-2.5 px-3 font-mono text-slate-600">{sal.decisionNumber || '—'}</td>
-                          <td className="py-2.5 px-3">
-                            <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                              sIdx === 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'
-                            }`}>
-                              {sIdx === 0 ? 'Hiện tại' : 'Lịch sử cũ'}
-                            </span>
-                          </td>
-                          <td className="py-2.5 px-3 text-right">
-                            <div className="inline-flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                disabled={isOwnRecord(selectedEmpForSalary?.employeeId)}
-                                onClick={() => handleOpenEditSalaryModal(sal)}
-                                title="Chỉnh sửa mốc lương"
-                                className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-blue-700 disabled:opacity-40 transition"
-                              >
-                                <Edit3 className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                disabled={deletingSalaryId === sal.salaryHistoryId || isOwnRecord(selectedEmpForSalary?.employeeId)}
-                                onClick={() => handleDeleteSalaryHistory(sal)}
-                                title="Xóa mốc lương"
-                                className="rounded-md p-1 text-slate-500 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-40 transition"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-
-            <div className="mt-5 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setShowSalaryHistoryModal(false)}
-                className="px-4 py-2 rounded-md border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-              >
-                Đóng
-              </button>
-            </div>
-          </div>
-        </div>
+        <SalaryHistoryModal
+          selectedEmpForSalary={selectedEmpForSalary}
+          isOwnRecord={isOwnRecord}
+          handleOpenAddCurrentSalaryModal={handleOpenAddCurrentSalaryModal}
+          setShowSalaryHistoryModal={setShowSalaryHistoryModal}
+          loadingHistories={loadingHistories}
+          historiesError={historiesError}
+          salaryHistoriesList={salaryHistoriesList}
+          handleOpenEditSalaryModal={handleOpenEditSalaryModal}
+          deletingSalaryId={deletingSalaryId}
+          handleDeleteSalaryHistory={handleDeleteSalaryHistory}
+        />
       )}
 
       {/* MODAL THẨM TRA DUYỆT YÊU CẦU */}
       {reviewModalOpen && selectedRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-md rounded-md bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-base">
-                {reviewAction === 'APPROVED' ? 'Thẩm tra phê duyệt hồ sơ' : 'Từ chối đề nghị bổ sung'}
-              </h3>
-              <button onClick={() => setReviewModalOpen(false)} className="text-slate-400 hover:text-slate-600">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="mt-4 space-y-3 text-xs text-slate-700">
-              <p>Cán bộ đề nghị: <strong className="text-slate-900">{selectedRequest.requesterName}</strong></p>
-              <p>Đơn vị: <strong>{selectedRequest.unitName}</strong></p>
-              <RequestedChangePreview request={selectedRequest} />
-
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  Ý kiến thẩm tra của Chuyên viên TCCB:
-                </label>
-                <textarea
-                  rows={3}
-                  value={reviewNote}
-                  onChange={(e) => setReviewNote(e.target.value)}
-                  placeholder="Ghi rõ kết quả đối chiếu hồ sơ gốc..."
-                  className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
-                />
-              </div>
-            </div>
-
-            <div className="mt-5 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setReviewModalOpen(false)}
-                className="px-4 py-2 rounded-md border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-              >
-                Hủy bỏ
-              </button>
-              <button
-                type="button"
-                disabled={submittingReview}
-                onClick={handleConfirmReview}
-                className={`px-4 py-2 rounded-md text-xs font-semibold text-white transition ${
-                  reviewAction === 'APPROVED' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-rose-600 hover:bg-rose-700'
-                }`}
-              >
-                {submittingReview ? 'Đang lưu...' : reviewAction === 'APPROVED' ? 'Xác nhận phê duyệt' : 'Xác nhận từ chối'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <RequestReviewModal
+          reviewAction={reviewAction}
+          setReviewModalOpen={setReviewModalOpen}
+          selectedRequest={selectedRequest}
+          reviewNote={reviewNote}
+          setReviewNote={setReviewNote}
+          submittingReview={submittingReview}
+          handleConfirmReview={handleConfirmReview}
+        />
       )}
 
       {filesStaff && <StaffFilesModal staff={filesStaff} onClose={() => setFilesStaff(null)} />}
@@ -1942,270 +884,16 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
 
       {/* MODAL THÊM / CHỈNH SỬA HỒ SƠ CÁN BỘ (TCCB) */}
       {showStaffFormModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-md bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  {editingStaff ? 'Cập nhật hồ sơ cán bộ' : 'Thêm mới hồ sơ cán bộ'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowStaffFormModal(false)
-                  setEditingStaff(null)
-                }}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmitStaffForm} className="mt-4 space-y-3.5 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Đơn vị công tác *</label>
-                  <select
-                    required
-                    disabled={Boolean(editingStaff)}
-                    value={staffForm.unitId}
-                    onChange={(e) => setStaffForm({ ...staffForm, unitId: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs bg-white focus:border-blue-600 focus:outline-none disabled:bg-slate-100 disabled:text-slate-600"
-                  >
-                    <option value="">-- Chọn đơn vị --</option>
-                    {units.map((u) => (
-                      <option key={u.unitId} value={u.unitId}>
-                        {u.unitCode} - {u.unitName}
-                      </option>
-                    ))}
-                  </select>
-                  {editingStaff && (
-                    <p className="mt-1 text-slate-500">Đổi đơn vị bằng quyết định điều chuyển của Trưởng phòng TCCB.</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Mã cán bộ *</label>
-                  <input
-                    type="text"
-                    required
-                    value={staffForm.employeeCode}
-                    onChange={(e) => setStaffForm({ ...staffForm, employeeCode: e.target.value })}
-                    placeholder="VD: CB01099"
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs font-mono focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Họ và tên khai sinh *</label>
-                  <input
-                    type="text"
-                    required
-                    value={staffForm.birthName}
-                    onChange={(e) => setStaffForm({ ...staffForm, birthName: e.target.value })}
-                    placeholder="VD: Nguyễn Văn An"
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Số CCCD</label>
-                  <input
-                    type="text"
-                    value={staffForm.identityNumber}
-                    onChange={(e) => setStaffForm({ ...staffForm, identityNumber: e.target.value })}
-                    placeholder="VD: 038089001234"
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs font-mono focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Giới tính</label>
-                  <select
-                    value={staffForm.gender}
-                    onChange={(e) => setStaffForm({ ...staffForm, gender: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs bg-white focus:border-blue-600 focus:outline-none"
-                  >
-                    <option value="">-- Chọn --</option>
-                    <option value="Nam">Nam</option>
-                    <option value="Nữ">Nữ</option>
-                    <option value="Khác">Khác</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Ngày sinh</label>
-                  <input
-                    type="date"
-                    value={staffForm.dateOfBirth}
-                    onChange={(e) => setStaffForm({ ...staffForm, dateOfBirth: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Nơi sinh</label>
-                  <input
-                    type="text"
-                    maxLength={500}
-                    value={staffForm.birthPlace}
-                    onChange={(e) => setStaffForm({ ...staffForm, birthPlace: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Quê quán</label>
-                  <input
-                    type="text"
-                    maxLength={500}
-                    value={staffForm.hometown}
-                    onChange={(e) => setStaffForm({ ...staffForm, hometown: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block font-semibold text-slate-700 mb-1">Hộ khẩu thường trú</label>
-                  <input
-                    type="text"
-                    maxLength={500}
-                    value={staffForm.permanentAddress}
-                    onChange={(e) => setStaffForm({ ...staffForm, permanentAddress: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Chức vụ hiện tại</label>
-                  <input
-                    type="text"
-                    value={staffForm.currentPosition}
-                    onChange={(e) => setStaffForm({ ...staffForm, currentPosition: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="staff-category" className="block font-semibold text-slate-700 mb-1">Loại cán bộ *</label>
-                  <select
-                    id="staff-category"
-                    required
-                    value={staffForm.staffCategory}
-                    onChange={(e) => setStaffForm({ ...staffForm, staffCategory: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs bg-white focus:border-blue-600 focus:outline-none"
-                  >
-                    <option value="">-- Chọn --</option>
-                    {STAFF_CATEGORIES.map((item) => (
-                      <option key={item.value} value={item.value}>{item.label}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Ngạch</label>
-                  <input
-                    type="text"
-                    value={staffForm.civilServiceRank}
-                    onChange={(e) => setStaffForm({ ...staffForm, civilServiceRank: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Mã ngạch</label>
-                  <input
-                    type="text"
-                    value={staffForm.rankCode}
-                    onChange={(e) => setStaffForm({ ...staffForm, rankCode: e.target.value })}
-                    placeholder={staffForm.staffCategory === 'CONG_CHUC' ? 'VD: 01.003' : 'VD: V.07.01.03'}
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs font-mono focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Trình độ chuyên môn</label>
-                  <select
-                    value={staffForm.highestQualification}
-                    onChange={(e) => setStaffForm({ ...staffForm, highestQualification: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs bg-white focus:border-blue-600 focus:outline-none"
-                  >
-                    <option value="">-- Chọn --</option>
-                    {(staffForm.highestQualification && !QUALIFICATIONS.includes(staffForm.highestQualification)
-                      ? [staffForm.highestQualification, ...QUALIFICATIONS]
-                      : QUALIFICATIONS
-                    ).map((item) => (
-                      <option key={item} value={item}>{item}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Ngày tuyển dụng</label>
-                  <input
-                    type="date"
-                    value={staffForm.recruitmentDate}
-                    onChange={(e) => setStaffForm({ ...staffForm, recruitmentDate: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <span className="block font-semibold text-slate-700 mb-1">Trạng thái hồ sơ</span>
-                  <p className="py-2 text-slate-900">
-                    {profileStatus(editingStaff?.profileStatus).label}
-                  </p>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block font-semibold text-slate-700 mb-1">Công việc chính được giao</label>
-                  <input
-                    type="text"
-                    value={staffForm.mainDuty}
-                    onChange={(e) => setStaffForm({ ...staffForm, mainDuty: e.target.value })}
-                    placeholder="VD: Giảng dạy và Nghiên cứu khoa học"
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block font-semibold text-slate-700 mb-1">Nhận xét, đánh giá của cơ quan (in trên mẫu 2C)</label>
-                  <textarea
-                    rows={3}
-                    value={staffForm.agencyAssessment}
-                    onChange={(e) => setStaffForm({ ...staffForm, agencyAssessment: e.target.value })}
-                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <p className="text-slate-600">
-                Nộp thẩm tra cần đủ: họ tên, ngày sinh, giới tính, nơi sinh, quê quán, hộ khẩu thường trú, số CCCD.
-              </p>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowStaffFormModal(false)
-                    setEditingStaff(null)
-                  }}
-                  className="rounded-md border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-                >
-                  Hủy bỏ
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingStaffForm}
-                  className="rounded-md bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
-                >
-                  {submittingStaffForm ? 'Đang lưu...' : (editingStaff ? 'Lưu thay đổi' : 'Tạo hồ sơ')}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <StaffFormModal
+          editingStaff={editingStaff}
+          setShowStaffFormModal={setShowStaffFormModal}
+          setEditingStaff={setEditingStaff}
+          handleSubmitStaffForm={handleSubmitStaffForm}
+          staffForm={staffForm}
+          setStaffForm={setStaffForm}
+          units={units}
+          submittingStaffForm={submittingStaffForm}
+        />
       )}
 
       {/* MODAL TỪ CHỐI HỒ SƠ 2C THẨM TRA (PENDING -> REJECTED) */}

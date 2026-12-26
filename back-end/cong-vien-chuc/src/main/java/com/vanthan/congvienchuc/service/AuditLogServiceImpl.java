@@ -1,6 +1,6 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.AuditLogDTO;
+import com.vanthan.congvienchuc.dto.response.AuditLogDTO;
 import com.vanthan.congvienchuc.entity.AuditLog;
 import com.vanthan.congvienchuc.entity.User;
 import com.vanthan.congvienchuc.exception.ForbiddenException;

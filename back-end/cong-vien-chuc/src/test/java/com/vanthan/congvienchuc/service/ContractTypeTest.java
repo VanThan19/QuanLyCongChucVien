@@ -9,7 +9,7 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import com.vanthan.congvienchuc.dto.SaveContractRequest;
+import com.vanthan.congvienchuc.dto.request.SaveContractRequest;
 import com.vanthan.congvienchuc.entity.Contract;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.StaffCategory;

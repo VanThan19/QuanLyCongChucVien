@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.FamilyRelationDTO;
-import com.vanthan.congvienchuc.dto.FamilyRelationRequest;
+import com.vanthan.congvienchuc.dto.response.FamilyRelationDTO;
+import com.vanthan.congvienchuc.dto.request.FamilyRelationRequest;
 import java.util.List;
 
 public interface FamilyRelationService {

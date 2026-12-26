@@ -1,9 +1,9 @@
 package com.vanthan.congvienchuc.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.vanthan.congvienchuc.dto.AiCertificateParseResult;
-import com.vanthan.congvienchuc.dto.AiUnitReportDTO;
-import com.vanthan.congvienchuc.dto.AiUnitReportDTO.RetiringStaffInfo;
+import com.vanthan.congvienchuc.dto.response.AiCertificateParseResult;
+import com.vanthan.congvienchuc.dto.response.AiUnitReportDTO;
+import com.vanthan.congvienchuc.dto.response.AiUnitReportDTO.RetiringStaffInfo;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.Unit;
 import com.vanthan.congvienchuc.exception.BadRequestException;

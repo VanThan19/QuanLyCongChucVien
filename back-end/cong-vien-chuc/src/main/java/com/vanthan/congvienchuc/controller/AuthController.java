@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.LoginRequest;
-import com.vanthan.congvienchuc.dto.LoginResponse;
+import com.vanthan.congvienchuc.dto.request.LoginRequest;
+import com.vanthan.congvienchuc.dto.response.LoginResponse;
 import com.vanthan.congvienchuc.security.LoginAttemptLimiter;
 import com.vanthan.congvienchuc.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import com.vanthan.congvienchuc.dto.ChangePasswordRequest;
-import com.vanthan.congvienchuc.dto.UserSummaryDTO;
+import com.vanthan.congvienchuc.dto.request.ChangePasswordRequest;
+import com.vanthan.congvienchuc.dto.response.UserSummaryDTO;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 

@@ -13,8 +13,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.vanthan.congvienchuc.dto.BatchSaveEvaluationsRequest;
-import com.vanthan.congvienchuc.dto.SaveStaffEvaluationRequest;
+import com.vanthan.congvienchuc.dto.request.BatchSaveEvaluationsRequest;
+import com.vanthan.congvienchuc.dto.request.SaveStaffEvaluationRequest;
 import com.vanthan.congvienchuc.entity.DisciplineAndReward;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.EvaluationClassification;

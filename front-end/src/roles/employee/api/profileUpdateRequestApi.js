@@ -4,7 +4,7 @@ import { ApiError } from '@/shared/auth/authApi'
 /**
  * Chuyển status backend → text hiển thị tiếng Việt
  */
-export function toStatusText(status) {
+function toStatusText(status) {
   switch (status) {
     case 'PENDING':
       return 'Chờ duyệt'
@@ -22,7 +22,7 @@ export function toStatusText(status) {
 /**
  * Chuyển DTO trả về từ BE → object state của FE
  */
-export function fromUpdateRequestDTO(dto) {
+function fromUpdateRequestDTO(dto) {
   let field = dto.field || ''
   let currentValue = dto.currentValue || ''
   let requestedValue = dto.requestedValue || ''

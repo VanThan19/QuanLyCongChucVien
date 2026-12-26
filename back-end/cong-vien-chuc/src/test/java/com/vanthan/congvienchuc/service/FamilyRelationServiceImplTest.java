@@ -7,8 +7,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.vanthan.congvienchuc.dto.FamilyRelationDTO;
-import com.vanthan.congvienchuc.dto.FamilyRelationRequest;
+import com.vanthan.congvienchuc.dto.response.FamilyRelationDTO;
+import com.vanthan.congvienchuc.dto.request.FamilyRelationRequest;
 import com.vanthan.congvienchuc.entity.FamilyRelation;
 import com.vanthan.congvienchuc.entity.FamilyRelationSide;
 import com.vanthan.congvienchuc.exception.ForbiddenException;

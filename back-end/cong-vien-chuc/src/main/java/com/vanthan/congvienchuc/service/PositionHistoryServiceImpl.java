@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.PositionHistoryDTO;
-import com.vanthan.congvienchuc.dto.PositionHistoryRequest;
+import com.vanthan.congvienchuc.dto.response.PositionHistoryDTO;
+import com.vanthan.congvienchuc.dto.request.PositionHistoryRequest;
 import com.vanthan.congvienchuc.entity.PositionHistory;
 import com.vanthan.congvienchuc.exception.ForbiddenException;
 import com.vanthan.congvienchuc.exception.ResourceNotFoundException;

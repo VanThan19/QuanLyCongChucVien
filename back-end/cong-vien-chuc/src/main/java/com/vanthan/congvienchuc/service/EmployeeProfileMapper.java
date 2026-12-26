@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.EmployeeProfileDTO;
-import com.vanthan.congvienchuc.dto.EmployeeProfileRequest;
+import com.vanthan.congvienchuc.dto.response.EmployeeProfileDTO;
+import com.vanthan.congvienchuc.dto.request.EmployeeProfileRequest;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.ProfileStatus;
 import org.springframework.stereotype.Component;

@@ -6,7 +6,7 @@ import { ApiError } from '@/shared/auth/authApi'
  * FE: startMonth (YYYY-MM), endMonth (YYYY-MM), trainingForm, credential
  * BE: fromDate (YYYY-MM-DD), toDate (YYYY-MM-DD), trainingType, certificate
  */
-export function toTrainingHistoryRequest(draft) {
+function toTrainingHistoryRequest(draft) {
   return {
     schoolName: draft.schoolName ? draft.schoolName.trim() : null,
     major: draft.major ? draft.major.trim() : null,
@@ -21,7 +21,7 @@ export function toTrainingHistoryRequest(draft) {
 /**
  * Chuyển DTO trả về từ BE → object state của form
  */
-export function fromTrainingHistoryDTO(dto) {
+function fromTrainingHistoryDTO(dto) {
   return {
     id: dto.trainingId,
     schoolName: dto.schoolName || '',

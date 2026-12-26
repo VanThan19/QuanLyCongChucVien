@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.AiCertificateParseResult;
-import com.vanthan.congvienchuc.dto.AiUnitReportDTO;
+import com.vanthan.congvienchuc.dto.response.AiCertificateParseResult;
+import com.vanthan.congvienchuc.dto.response.AiUnitReportDTO;
 import com.vanthan.congvienchuc.service.AiAssistantService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

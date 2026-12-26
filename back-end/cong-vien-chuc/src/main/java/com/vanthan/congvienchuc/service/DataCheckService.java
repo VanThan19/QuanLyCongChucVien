@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.DataIssueDTO;
-import com.vanthan.congvienchuc.dto.DataIssueDTO.Issue;
+import com.vanthan.congvienchuc.dto.response.DataIssueDTO;
+import com.vanthan.congvienchuc.dto.response.DataIssueDTO.Issue;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.ProfileStatus;
 import com.vanthan.congvienchuc.entity.TrainingHistory;

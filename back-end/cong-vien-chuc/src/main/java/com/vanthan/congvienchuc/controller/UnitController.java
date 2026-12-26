@@ -1,6 +1,6 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.UnitDTO;
+import com.vanthan.congvienchuc.dto.response.UnitDTO;
 import com.vanthan.congvienchuc.service.UnitService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

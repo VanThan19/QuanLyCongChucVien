@@ -9,9 +9,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.lenient;
 
-import com.vanthan.congvienchuc.dto.BatchSaveEvaluationsRequest;
-import com.vanthan.congvienchuc.dto.SaveStaffEvaluationRequest;
-import com.vanthan.congvienchuc.dto.StaffEvaluationDTO;
+import com.vanthan.congvienchuc.dto.request.BatchSaveEvaluationsRequest;
+import com.vanthan.congvienchuc.dto.request.SaveStaffEvaluationRequest;
+import com.vanthan.congvienchuc.dto.response.StaffEvaluationDTO;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.EvaluationClassification;
 import com.vanthan.congvienchuc.entity.EvaluationStatus;

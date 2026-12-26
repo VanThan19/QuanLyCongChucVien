@@ -1,11 +1,11 @@
 package com.vanthan.congvienchuc.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.vanthan.congvienchuc.dto.FamilyRelationRequest;
-import com.vanthan.congvienchuc.dto.ForeignLanguageRequest;
-import com.vanthan.congvienchuc.dto.PositionHistoryRequest;
-import com.vanthan.congvienchuc.dto.TrainingHistoryRequest;
-import com.vanthan.congvienchuc.dto.WorkHistoryRequest;
+import com.vanthan.congvienchuc.dto.request.FamilyRelationRequest;
+import com.vanthan.congvienchuc.dto.request.ForeignLanguageRequest;
+import com.vanthan.congvienchuc.dto.request.PositionHistoryRequest;
+import com.vanthan.congvienchuc.dto.request.TrainingHistoryRequest;
+import com.vanthan.congvienchuc.dto.request.WorkHistoryRequest;
 import com.vanthan.congvienchuc.entity.FamilyRelation;
 import com.vanthan.congvienchuc.entity.FamilyRelationSide;
 import com.vanthan.congvienchuc.entity.ForeignLanguage;

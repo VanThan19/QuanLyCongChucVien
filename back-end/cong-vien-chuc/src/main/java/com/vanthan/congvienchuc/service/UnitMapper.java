@@ -1,6 +1,6 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.UnitDTO;
+import com.vanthan.congvienchuc.dto.response.UnitDTO;
 import com.vanthan.congvienchuc.entity.Unit;
 
 final class UnitMapper {

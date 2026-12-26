@@ -6,7 +6,7 @@ import { ApiError } from '@/shared/auth/authApi'
  * FE: startMonth (YYYY-MM), endMonth (YYYY-MM), position, organization, jobDescription, notes
  * BE: fromDate (YYYY-MM-01), toDate (YYYY-MM-01), positionTitle, workingUnit, jobDescription, notes
  */
-export function toWorkHistoryRequest(draft) {
+function toWorkHistoryRequest(draft) {
   return {
     fromDate: draft.startMonth ? `${draft.startMonth}-01` : null,
     toDate: draft.endMonth ? `${draft.endMonth}-01` : null,
@@ -20,7 +20,7 @@ export function toWorkHistoryRequest(draft) {
 /**
  * Chuyển DTO trả về từ BE → object state của form FE
  */
-export function fromWorkHistoryDTO(dto) {
+function fromWorkHistoryDTO(dto) {
   return {
     id: dto.workId,
     startMonth: dto.fromDate ? dto.fromDate.slice(0, 7) : '',

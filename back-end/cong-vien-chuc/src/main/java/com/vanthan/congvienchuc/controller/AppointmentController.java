@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.AppointmentDTO;
-import com.vanthan.congvienchuc.dto.AppointmentDecisionRequest;
+import com.vanthan.congvienchuc.dto.response.AppointmentDTO;
+import com.vanthan.congvienchuc.dto.request.AppointmentDecisionRequest;
 import com.vanthan.congvienchuc.service.AppointmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;

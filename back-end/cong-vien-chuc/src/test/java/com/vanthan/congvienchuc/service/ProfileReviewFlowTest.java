@@ -17,8 +17,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.vanthan.congvienchuc.dto.BulkUnlockProfileEditRequest;
-import com.vanthan.congvienchuc.dto.EmployeeProfileRequest;
+import com.vanthan.congvienchuc.dto.request.BulkUnlockProfileEditRequest;
+import com.vanthan.congvienchuc.dto.request.EmployeeProfileRequest;
 import com.vanthan.congvienchuc.entity.AuditLog;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.ProfileStatus;

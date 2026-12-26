@@ -8,9 +8,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.vanthan.congvienchuc.dto.CreateProfileUpdateRequest;
-import com.vanthan.congvienchuc.dto.ProfileUpdateRequestDTO;
-import com.vanthan.congvienchuc.dto.ReviewProfileUpdateRequest;
+import com.vanthan.congvienchuc.dto.request.CreateProfileUpdateRequest;
+import com.vanthan.congvienchuc.dto.response.ProfileUpdateRequestDTO;
+import com.vanthan.congvienchuc.dto.request.ReviewProfileUpdateRequest;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.ProfileUpdateRequest;
 import com.vanthan.congvienchuc.entity.RequestStatus;

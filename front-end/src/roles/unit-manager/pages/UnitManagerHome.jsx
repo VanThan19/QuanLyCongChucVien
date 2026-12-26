@@ -1,17 +1,24 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Search, Filter, X, CheckCircle2, RefreshCw, ChevronLeft, ChevronRight, AlertCircle, Check, FileSpreadsheet, FileCheck, Clock, ArrowRight, Unlock, Lock, CheckSquare, Building2,
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+} from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import {
+  CheckCircle2,
+  RefreshCw,
+  AlertCircle,
+  FileSpreadsheet,
+  Unlock,
 } from 'lucide-react'
-import { useAuth } from '@/shared/auth/useAuth';
-import EnterpriseHeader from '@/shared/components/EnterpriseHeader';
-import LoadError from '@/shared/components/LoadError';
-import StatsBar from '@/shared/components/StatsBar';
-import { TABLE_CLASSES } from '@/shared/components/DataTable';
-import { exportStaffList } from '@/roles/hr-manager/utils/exportStaffList';
-import StaffRecordModal from '../components/StaffRecordModal';
-import UnitEvaluationTab from '../components/UnitEvaluationTab';
-import UnitAiReportTab from '../components/UnitAiReportTab';
+import { useAuth } from '@/shared/auth/useAuth'
+import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
+import StatsBar from '@/shared/components/StatsBar'
+import { exportStaffList } from '@/roles/hr-manager/utils/exportStaffList'
+import StaffRecordModal from '../components/StaffRecordModal'
+import UnitEvaluationTab from '../components/UnitEvaluationTab'
+import UnitAiReportTab from '../components/UnitAiReportTab'
 import {
   fetchUnitEmployees,
   fetchUnitInfo,
@@ -21,41 +28,16 @@ import {
   lockProfileEdit,
   bulkUnlockProfileEdit,
   bulkLockProfileEdit,
-} from '../api/unitEmployeeApi';
-import { formatDateTime, formatDay } from '@/shared/utils/date'
+} from '../api/unitEmployeeApi'
 import { confirmDialog } from '@/shared/utils/confirmDialog'
-import { profileStatus } from '@/shared/data/profileStatus'
-
-const getInitials = (fullName = '') => {
-  if (!fullName) return 'CB';
-  const parts = fullName.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
-};
-
-const isTccbExclusiveField = (field) => {
-  if (!field) return false;
-  const f = String(field).trim().toLowerCase();
-  return (
-    f.includes('lương') ||
-    f.includes('ngạch') ||
-    f.includes('bậc') ||
-    f.includes('hệ số') ||
-    f.includes('chức vụ') ||
-    f.includes('bổ nhiệm') ||
-    f.includes('khen thưởng') ||
-    f.includes('kỷ luật') ||
-    f.includes('cccd') ||
-    f.includes('cmnd') ||
-    f.includes('tuyển dụng') ||
-    f.includes('hợp đồng') ||
-    f.includes('họ và tên khai sinh') ||
-    f.includes('ngày sinh') ||
-    f.includes('giới tính') ||
-    f.includes('bhxh') ||
-    f.includes('vào đảng')
-  );
-};
+import {
+  isTccbExclusiveField,
+} from '@/roles/unit-manager/utils/unitHelpers'
+import StaffTab from '@/roles/unit-manager/components/StaffTab'
+import UnitRequestsTab from '@/roles/unit-manager/components/UnitRequestsTab'
+import ReviewRequestModal from '@/roles/unit-manager/components/ReviewRequestModal'
+import UnlockProfileModal from '@/roles/unit-manager/components/UnlockProfileModal'
+import RequestDetailModal from '@/roles/unit-manager/components/RequestDetailModal'
 
 export default function UnitManagerHome() {
   const { token, user } = useAuth();
@@ -697,534 +679,58 @@ export default function UnitManagerHome() {
 
         {/* ==================== 4. TAB 1: DANH SÁCH CÁN BỘ ==================== */}
         {activeTab === 'STAFF' && (
-          <div className="space-y-2.5">
-            {/* Toolbar Tìm kiếm & Lọc nhanh */}
-            <div className="border border-gray-200 bg-white px-3 py-2.5 space-y-2">
-              <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
-                <form onSubmit={handleSearchSubmit} className="flex items-center gap-1.5 flex-1">
-                  <div className="relative flex-1 max-w-md">
-                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
-                    <input
-                      type="text"
-                      placeholder="Tìm kiếm theo họ tên, mã CB, CCCD..."
-                      value={searchInput}
-                      onChange={(e) => setSearchInput(e.target.value)}
-                      className="w-full rounded-md border border-gray-300 bg-white pl-8 pr-3 py-1 text-xs text-gray-800 transition focus:border-blue-700 focus:outline-none"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    className="rounded-md bg-blue-700 px-3 py-1 text-xs font-medium text-white hover:bg-blue-800 transition"
-                  >
-                    Tìm kiếm
-                  </button>
-                </form>
-
-                {/* Chọn số dòng hiển thị */}
-                <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                  <span>Hiển thị:</span>
-                  <select
-                    value={size}
-                    onChange={(e) => {
-                      const newSize = Number(e.target.value);
-                      setSize(newSize);
-                      setPage(0);
-                      loadData(0, newSize, keyword, statusFilter);
-                    }}
-                    className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 focus:outline-none focus:border-blue-700"
-                  >
-                    <option value={10}>10 cán bộ/trang</option>
-                    <option value={25}>25 cán bộ/trang</option>
-                    <option value={50}>50 cán bộ/trang</option>
-                    <option value={100}>100 cán bộ/trang</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Lọc nhanh theo chức vụ, ngạch & nhóm đối tượng */}
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pt-2 border-t border-gray-200">
-                <div className="flex flex-wrap items-center gap-1 min-w-0">
-                  <span className="text-xs font-medium text-gray-400 flex items-center gap-1 shrink-0 mr-1">
-                    <Filter className="h-3 w-3" /> Lọc nhanh:
-                  </span>
-                  {[
-                    { id: 'ALL', label: 'Tất cả' },
-                    { id: 'LANH_DAO', label: 'Lãnh đạo' },
-                    { id: 'GIANG_VIEN', label: 'Giảng viên' },
-                    { id: 'CHUYEN_VIEN', label: 'Chuyên viên' },
-                    { id: 'HANG_II', label: 'Ngạch Hạng II' },
-                    { id: 'HANG_III', label: 'Ngạch Hạng III' },
-                    { id: 'DANG_VIEN', label: 'Đảng viên' },
-                    { id: 'NU', label: 'Nữ' },
-                    { id: 'DANG_MO_SUA', label: 'Đang mở sửa' },
-                  ].map(tab => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setQuickFilter(tab.id)}
-                      className={`px-2 py-0.5 rounded-md text-xs font-medium transition shrink-0 ${
-                        quickFilter === tab.id
-                          ? 'bg-blue-700 text-white'
-                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-gray-200'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Bộ lọc chuyên sâu theo Chức vụ & Ngạch */}
-                <div className="flex items-center gap-1.5 flex-wrap shrink-0">
-                  <select
-                    value={positionFilter}
-                    onChange={(e) => setPositionFilter(e.target.value)}
-                    aria-label="Lọc theo chức vụ"
-                    className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 focus:border-blue-700 focus:outline-none"
-                  >
-                    <option value="ALL">Chức vụ: Tất cả</option>
-                    {availablePositions.map((pos) => (
-                      <option key={pos} value={pos}>{pos}</option>
-                    ))}
-                  </select>
-
-                  <select
-                    value={rankFilter}
-                    onChange={(e) => setRankFilter(e.target.value)}
-                    aria-label="Lọc theo ngạch"
-                    className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 focus:border-blue-700 focus:outline-none"
-                  >
-                    <option value="ALL">Ngạch: Tất cả</option>
-                    {availableRanks.map((r) => (
-                      <option key={r} value={r}>{r}</option>
-                    ))}
-                  </select>
-
-                  {(quickFilter !== 'ALL' || positionFilter !== 'ALL' || rankFilter !== 'ALL') && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setQuickFilter('ALL');
-                        setPositionFilter('ALL');
-                        setRankFilter('ALL');
-                      }}
-                      className="text-xs font-medium text-rose-700 hover:underline px-1.5"
-                    >
-                      Xóa lọc
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Thanh thao tác hàng loạt khi có cán bộ được chọn */}
-            {selectedStaffIds.length > 0 && (
-              <div className="flex items-center justify-between gap-3 border border-gray-300 bg-gray-50 px-3.5 py-2 text-xs">
-                <div className="flex items-center gap-2 text-gray-900 font-medium">
-                  <CheckSquare className="h-4 w-4 text-blue-700" />
-                  <span>Đã chọn <strong className="text-blue-700">{selectedStaffIds.length}</strong> cán bộ</span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedStaffIds([])}
-                    className="ml-2 text-xs text-blue-700 hover:underline"
-                  >
-                    Bỏ chọn
-                  </button>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleOpenBulkUnlockSelected}
-                    className="inline-flex items-center gap-1 rounded-md bg-blue-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-800 transition"
-                  >
-                    <Unlock className="h-3 w-3" />
-                    <span>Mở cổng ({selectedStaffIds.length})</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleBulkLockSelected}
-                    className="inline-flex items-center gap-1 rounded-md border border-rose-300 bg-white px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 transition"
-                  >
-                    <Lock className="h-3 w-3" />
-                    <span>Khóa cổng ({selectedStaffIds.length})</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Bảng Cán Bộ */}
-            <div className="bg-white border border-gray-200">
-              {loading ? (
-                <div className="py-12 text-center">
-                  <RefreshCw className="mx-auto h-5 w-5 animate-spin text-blue-700 mb-2" />
-                  <p className="text-xs text-gray-500">Đang tải danh sách cán bộ...</p>
-                </div>
-              ) : error ? (
-                <div className="p-8 text-center">
-                  <AlertCircle className="mx-auto h-8 w-8 text-rose-600 mb-2" />
-                  <p className="text-xs font-semibold text-gray-800">{error}</p>
-                  <button
-                    onClick={() => loadData(0, size)}
-                    className="mt-3 rounded-md bg-blue-700 px-3 py-1 text-xs font-medium text-white hover:bg-blue-800"
-                  >
-                    Thử lại
-                  </button>
-                </div>
-              ) : filteredEmployees.length === 0 ? (
-                <div className="py-12 text-center text-xs text-gray-400">
-                  Không tìm thấy cán bộ phù hợp.
-                </div>
-              ) : (
-                <div className="overflow-x-auto lg:overflow-visible">
-                  <table className={TABLE_CLASSES.table}>
-                    <thead>
-                      <tr className={TABLE_CLASSES.theadRow}>
-                        <th className="px-2.5 py-2 w-9 text-center border-r border-gray-200">
-                          <input
-                            type="checkbox"
-                            checked={isAllSelected}
-                            onChange={handleToggleSelectAll}
-                            className="h-3.5 w-3.5 rounded-md border-gray-300 text-blue-700 focus:ring-blue-700 cursor-pointer"
-                            title="Chọn tất cả cán bộ trên trang này"
-                          />
-                        </th>
-                        <th className="px-2.5 py-2 w-11 text-center border-r border-gray-200">STT</th>
-                        <th className={TABLE_CLASSES.th}>Cán bộ / nhân sự</th>
-                        <th className={TABLE_CLASSES.th}>Chức vụ &amp; ngạch</th>
-                        <th className={TABLE_CLASSES.th}>Trình độ &amp; chuyên môn</th>
-                        <th className={TABLE_CLASSES.th}>CCCD định danh</th>
-                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng thái</th>
-                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody className={TABLE_CLASSES.tbody}>
-                      {filteredEmployees.map((staff, idx) => {
-                        const stt = page * size + idx + 1;
-                        const initials = getInitials(staff.fullName);
-
-                        return (
-                          <tr
-                            key={staff.id || staff.staffCode || idx}
-                            className={`transition-colors ${selectedStaffIds.includes(staff.employeeId) ? 'bg-gray-100/80' : 'hover:bg-gray-50'}`}
-                          >
-                            <td className="px-2.5 py-2 text-center border-r border-gray-200">
-                              <input
-                                type="checkbox"
-                                checked={selectedStaffIds.includes(staff.employeeId)}
-                                disabled={staff.isSelf}
-                                onChange={() => handleToggleSelectStaff(staff.employeeId)}
-                                className="h-3.5 w-3.5 rounded-md border-gray-300 text-blue-700 focus:ring-blue-700 cursor-pointer"
-                              />
-                            </td>
-                            <td className="px-2.5 py-2 text-center text-xs text-gray-500 font-mono tabular-nums border-r border-gray-200">
-                              {stt}
-                            </td>
-
-                            <td className={TABLE_CLASSES.td}>
-                              <div className="flex items-center gap-2">
-                                <div className="h-6 w-6 shrink-0 rounded-md flex items-center justify-center font-semibold text-xs bg-gray-100 border border-gray-300 text-gray-700">
-                                  {initials}
-                                </div>
-                                <div className="min-w-0">
-                                  <div className="flex items-center gap-1.5">
-                                    <button
-                                      onClick={() => handleViewDetail(staff)}
-                                      className="font-medium text-gray-900 hover:text-blue-700 hover:underline truncate text-left"
-                                    >
-                                      {staff.fullName}
-                                    </button>
-                                    {staff.isPartyMember && (
-                                      <span className="rounded-md bg-gray-100 px-1 py-0 text-xs font-medium text-gray-700 border border-gray-300" title="Đảng viên">
-                                        ĐV
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                                    <span className="font-mono">{staff.staffCode}</span>
-                                    <span>•</span>
-                                    <span>{staff.gender}</span>
-                                    {staff.dateOfBirth && (
-                                      <>
-                                        <span>•</span>
-                                        <span>{formatDay(staff.dateOfBirth)}</span>
-                                      </>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </td>
-
-                            <td className={`${TABLE_CLASSES.td} text-xs`}>
-                              <p className="font-medium text-gray-800">{staff.position}</p>
-                              <span className="text-xs text-gray-500">{staff.rank}</span>
-                            </td>
-
-                            <td className={`${TABLE_CLASSES.td} text-xs`}>
-                              <span className="font-medium text-gray-800">{staff.education}</span>
-                              <p className="text-xs text-gray-500 truncate max-w-[200px]" title={staff.specialization}>
-                                {staff.specialization}
-                              </p>
-                            </td>
-
-                            <td className={`${TABLE_CLASSES.td} font-mono text-xs text-gray-700 tabular-nums`}>
-                              {staff.idCard}
-                            </td>
-
-                            <td className={`${TABLE_CLASSES.td} text-center`}>
-                              {staff.isEditWindowActive ? (
-                                <button
-                                  type="button"
-                                  onClick={() => handleOpenUnlockModal(staff)}
-                                  className="inline-block px-1.5 py-0 rounded-md bg-amber-50 text-xs font-medium text-amber-800 border border-amber-300 leading-5 hover:bg-amber-100"
-                                  title={`Thời hạn mở: ${staff.editWindowUntil ? formatDateTime(staff.editWindowUntil) : ''}\nLý do: ${staff.editUnlockReason || '---'}`}
-                                >
-                                  Mở sửa ({staff.remainingDays > 0 ? `${staff.remainingDays}d` : `${staff.remainingHours || 0}h`})
-                                </button>
-                              ) : (
-                                <span className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border leading-5 ${profileStatus(staff.status).cls}`}>
-                                  {profileStatus(staff.status).label}
-                                </span>
-                              )}
-                            </td>
-
-                            <td className={`${TABLE_CLASSES.tdLast} text-center`}>
-                              <div className="flex items-center justify-center gap-1.5 relative text-xs whitespace-nowrap">
-                                <button
-                                  type="button"
-                                  onClick={() => handleViewDetail(staff)}
-                                  className="text-blue-700 hover:underline"
-                                >
-                                  Xem
-                                </button>
-                                <span className="text-gray-300">/</span>
-                                {staff.isSelf ? (
-                                  <span className="text-gray-500" title="Phòng TCCB mở cổng sửa hồ sơ cho trưởng đơn vị">
-                                    TCCB mở
-                                  </span>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleOpenUnlockModal(staff)}
-                                    className="text-blue-700 hover:underline"
-                                  >
-                                    {staff.isEditWindowActive ? 'Khóa' : 'Mở khóa'}
-                                  </button>
-                                )}
-
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {/* Phân trang */}
-              <div className="flex flex-col sm:flex-row items-center justify-between border-t border-gray-200 bg-gray-50 px-3 py-2 gap-2 text-xs text-gray-600 tabular-nums">
-                <div>
-                  Hiển thị <strong className="text-gray-800">{employees.length > 0 ? page * size + 1 : 0}</strong>–<strong className="text-gray-800">{Math.min((page + 1) * size, totalElements)}</strong> / <strong className="text-gray-800">{totalElements}</strong> cán bộ
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => setPage(p => Math.max(0, p - 1))}
-                    disabled={page === 0}
-                    className="p-1 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-40"
-                  >
-                    <ChevronLeft className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="px-2 font-medium text-gray-700">
-                    {page + 1} / {totalPages || 1}
-                  </span>
-                  <button
-                    onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
-                    disabled={page >= totalPages - 1}
-                    className="p-1 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-40"
-                  >
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <StaffTab
+            handleSearchSubmit={handleSearchSubmit}
+            searchInput={searchInput}
+            setSearchInput={setSearchInput}
+            size={size}
+            setSize={setSize}
+            setPage={setPage}
+            loadData={loadData}
+            keyword={keyword}
+            statusFilter={statusFilter}
+            setQuickFilter={setQuickFilter}
+            quickFilter={quickFilter}
+            positionFilter={positionFilter}
+            setPositionFilter={setPositionFilter}
+            availablePositions={availablePositions}
+            rankFilter={rankFilter}
+            setRankFilter={setRankFilter}
+            availableRanks={availableRanks}
+            selectedStaffIds={selectedStaffIds}
+            setSelectedStaffIds={setSelectedStaffIds}
+            handleOpenBulkUnlockSelected={handleOpenBulkUnlockSelected}
+            handleBulkLockSelected={handleBulkLockSelected}
+            loading={loading}
+            error={error}
+            filteredEmployees={filteredEmployees}
+            isAllSelected={isAllSelected}
+            handleToggleSelectAll={handleToggleSelectAll}
+            page={page}
+            handleToggleSelectStaff={handleToggleSelectStaff}
+            handleViewDetail={handleViewDetail}
+            handleOpenUnlockModal={handleOpenUnlockModal}
+            employees={employees}
+            totalElements={totalElements}
+            totalPages={totalPages}
+          />
         )}
 
         {/* ==================== 5. TAB 2: XÉT DUYỆT YÊU CẦU CẬP NHẬT HỒ SƠ ==================== */}
         {activeTab === 'REQUESTS' && (
-          <div className="space-y-2.5">
-            <div className="border border-gray-200 bg-white px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs font-semibold text-gray-700 mr-1">Trạng thái:</span>
-                {[
-                  { id: 'ALL', label: `Tất cả (${unitRequests.length})` },
-                  { id: 'PENDING', label: `Chờ duyệt (${pendingRequestsCount})` },
-                  { id: 'APPROVED', label: 'Đã duyệt' },
-                  { id: 'REJECTED', label: 'Đã từ chối' }
-                ].map(item => (
-                  <button
-                    key={item.id}
-                    onClick={() => setRequestStatusFilter(item.id)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition ${
-                      requestStatusFilter === item.id
-                        ? 'bg-blue-700 text-white'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-
-              <span className="text-xs text-gray-500">
-                Thẩm quyền: <span className="font-medium text-gray-700">Trưởng đơn vị xác nhận bước 1</span>
-              </span>
-            </div>
-
-            <div className={TABLE_CLASSES.wrapper}>
-              {loadingRequests ? (
-                <div className="py-12 text-center">
-                  <RefreshCw className="mx-auto h-5 w-5 animate-spin text-blue-700 mb-2" />
-                  <p className="text-xs text-gray-500">Đang kiểm tra danh sách yêu cầu cập nhật hồ sơ...</p>
-                </div>
-              ) : requestsError ? (
-                <LoadError what="yêu cầu cập nhật hồ sơ" message={requestsError} />
-              ) : filteredRequests.length === 0 ? (
-                <div className="py-12 text-center text-xs text-gray-400">
-                  Không có yêu cầu nào cần xử lý.
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className={TABLE_CLASSES.table}>
-                    <thead>
-                      <tr className={TABLE_CLASSES.theadRow}>
-                        <th className={`${TABLE_CLASSES.th} w-14 text-center`}>Mã YC</th>
-                        <th className={TABLE_CLASSES.th}>Cán bộ đề nghị</th>
-                        <th className={TABLE_CLASSES.th}>Nội dung đề xuất</th>
-                        <th className={TABLE_CLASSES.th}>Đối chiếu (cũ → Mới)</th>
-                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng thái</th>
-                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody className={TABLE_CLASSES.tbody}>
-                      {filteredRequests.map((req) => {
-                        const changes = parseChanges(req.requestedChanges);
-                        const isPending = req.requestStatus === 'PENDING';
-                        const isApproved = req.requestStatus === 'APPROVED';
-                        const isRejected = req.requestStatus === 'REJECTED';
-
-                        return (
-                          <tr key={req.requestId} className={TABLE_CLASSES.tr}>
-                            <td className={`${TABLE_CLASSES.td} text-center text-xs font-mono text-gray-500 tabular-nums`}>
-                              #{req.requestId}
-                            </td>
-
-                            <td className={TABLE_CLASSES.td}>
-                              <p className="font-medium text-gray-900">
-                                {req.requesterName || `CB${String(req.employeeId || '').padStart(3, '0')}`}
-                              </p>
-                              <span className="text-xs text-gray-400">
-                                {req.createdAt ? formatDateTime(req.createdAt) : '---'}
-                              </span>
-                            </td>
-
-                            <td className={TABLE_CLASSES.td}>
-                              <button
-                                type="button"
-                                onClick={() => handleOpenRequestDetail(req)}
-                                className="font-medium text-gray-900 hover:text-blue-700 hover:underline text-left"
-                              >
-                                {req.requestTitle || 'Đề nghị bổ sung thông tin'}
-                              </button>
-                              {req.requestDescription && (
-                                <p className="text-xs text-gray-500 mt-0.5 line-clamp-2 max-w-xs">
-                                  {req.requestDescription}
-                                </p>
-                              )}
-                            </td>
-
-                            <td className={`${TABLE_CLASSES.td} text-xs`}>
-                              {changes ? (
-                                <div className="space-y-0.5">
-                                  <span className="font-medium text-gray-700 block">
-                                    {changes.field}
-                                  </span>
-                                  <div className="flex items-center gap-1.5 text-xs">
-                                    <span className="line-through text-gray-400 truncate max-w-[120px]">
-                                      {changes.currentValue}
-                                    </span>
-                                    <ArrowRight className="h-3 w-3 text-gray-400 shrink-0" />
-                                    <span className="text-gray-900 font-medium truncate max-w-[140px]">
-                                      {changes.requestedValue}
-                                    </span>
-                                  </div>
-                                </div>
-                              ) : (
-                                <span className="text-xs text-gray-400">---</span>
-                              )}
-                            </td>
-
-                            <td className={`${TABLE_CLASSES.td} text-center`}>
-                              <span
-                                className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border leading-5 ${
-                                  isApproved
-                                    ? 'bg-gray-800 text-white border-gray-800'
-                                    : isRejected
-                                    ? 'bg-rose-50 text-rose-700 border-rose-300'
-                                    : 'bg-amber-50 text-amber-800 border-amber-300'
-                                }`}
-                              >
-                                {isPending ? 'Chờ duyệt' : isApproved ? 'Đã duyệt' : isRejected ? 'Từ chối' : req.requestStatus}
-                              </span>
-                            </td>
-
-                            <td className={`${TABLE_CLASSES.tdLast} text-center`}>
-                              <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                                <button
-                                  type="button"
-                                  onClick={() => handleOpenRequestDetail(req)}
-                                  className="text-xs text-blue-700 hover:underline px-1"
-                                >
-                                  Xem chi tiết
-                                </button>
-
-                                {isPending && (
-                                  <>
-                                    {isRequestTccbExclusive(req) ? (
-                                      <span
-                                        title="Thay đổi Lương, Chức vụ, CCCD, Khen thưởng/Kỷ luật hoặc Tuyển dụng thuộc thẩm quyền phê duyệt của Phòng TCCB"
-                                        className="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800"
-                                      >
-                                        Thẩm quyền TCCB
-                                      </span>
-                                    ) : (
-                                      <button
-                                        onClick={() => handleOpenReviewModal(req, 'APPROVED')}
-                                        className="inline-flex items-center gap-1 rounded-md bg-blue-700 px-2 py-0.5 text-xs font-medium text-white hover:bg-blue-800 transition"
-                                      >
-                                        <Check className="h-3 w-3" />
-                                        <span>Duyệt</span>
-                                      </button>
-                                    )}
-                                    <button
-                                      onClick={() => handleOpenReviewModal(req, 'REJECTED')}
-                                      className="inline-flex items-center gap-1 rounded-md border border-rose-300 bg-white px-2 py-0.5 text-xs font-medium text-rose-700 hover:bg-rose-50 transition"
-                                    >
-                                      <X className="h-3 w-3" />
-                                      <span>Từ chối</span>
-                                    </button>
-                                  </>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </div>
+          <UnitRequestsTab
+            unitRequests={unitRequests}
+            pendingRequestsCount={pendingRequestsCount}
+            setRequestStatusFilter={setRequestStatusFilter}
+            requestStatusFilter={requestStatusFilter}
+            loadingRequests={loadingRequests}
+            requestsError={requestsError}
+            filteredRequests={filteredRequests}
+            parseChanges={parseChanges}
+            handleOpenRequestDetail={handleOpenRequestDetail}
+            isRequestTccbExclusive={isRequestTccbExclusive}
+            handleOpenReviewModal={handleOpenReviewModal}
+          />
         )}
 
         {/* ==================== 6. TAB 3: ĐÁNH GIÁ & XẾP LOẠI VIÊN CHỨC ==================== */}
@@ -1246,91 +752,15 @@ export default function UnitManagerHome() {
 
       {/* ==================== 8. MODAL: XÉT DUYỆT / TỪ CHỐI YÊU CẦU ==================== */}
       {reviewModalOpen && selectedRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
-          <div className="relative w-full max-w-lg overflow-hidden rounded-md bg-white shadow-xl border border-slate-200">
-            {/* Header */}
-            <div className={`flex items-center justify-between border-b px-6 py-4 ${
-              reviewAction === 'APPROVED' ? 'bg-emerald-50/80 border-emerald-100' : 'bg-rose-50/80 border-rose-100'
-            }`}>
-              <div className="flex items-center gap-2.5">
-                <div className={`flex h-9 w-9 items-center justify-center rounded-md text-white font-bold ${
-                  reviewAction === 'APPROVED' ? 'bg-emerald-600' : 'bg-rose-600'
-                }`}>
-                  {reviewAction === 'APPROVED' ? <Check className="h-5 w-5 stroke-[3]" /> : <X className="h-5 w-5 stroke-[3]" />}
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900">
-                    {reviewAction === 'APPROVED' ? 'Phê duyệt đề nghị cập nhật hồ sơ' : 'Từ chối đề nghị cập nhật'}
-                  </h3>
-                  <p className="text-xs text-slate-500">Mã yêu cầu: #{selectedRequest.requestId}</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setReviewModalOpen(false)}
-                className="rounded-md p-1.5 text-slate-400 hover:bg-white hover:text-slate-600"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Form review */}
-            <form onSubmit={handleSubmitReview} className="p-6 space-y-4">
-              <div className="bg-slate-50 p-3.5 rounded-md border border-slate-200/80 space-y-2 text-xs">
-                <p><span className="font-semibold text-slate-600">Cán bộ đề nghị:</span> <span className="font-bold text-slate-900 text-sm">{selectedRequest.requesterName}</span></p>
-                <p><span className="font-semibold text-slate-600">Tiêu đề:</span> <span className="font-medium text-slate-800">{selectedRequest.requestTitle}</span></p>
-                {selectedRequest.requestDescription && (
-                  <p><span className="font-semibold text-slate-600">Giải trình:</span> <span className="italic text-slate-700">"{selectedRequest.requestDescription}"</span></p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {reviewAction === 'APPROVED' ? 'Ý kiến phê duyệt của Trưởng đơn vị:' : 'Lý do từ chối (bắt buộc để gửi cán bộ): *'}
-                </label>
-                <textarea
-                  rows={3}
-                  required={reviewAction === 'REJECTED'}
-                  value={reviewComment}
-                  onChange={(e) => setReviewComment(e.target.value)}
-                  placeholder={
-                    reviewAction === 'APPROVED'
-                      ? 'Nhập ý kiến thẩm định (VD: Đã đối chiếu văn bằng gốc hợp lệ, đồng ý cập nhật)...'
-                      : 'Nêu rõ lý do từ chối (VD: Bản scan văn bằng bị mờ, cần bổ sung bản công chứng)...'
-                  }
-                  className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/10"
-                />
-              </div>
-
-              {reviewAction === 'APPROVED' && (
-                <div className="flex items-start gap-2 p-2.5 rounded-md bg-emerald-50 text-emerald-800 text-xs border border-emerald-200">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
-                  <span>Sau khi phê duyệt, dữ liệu mới sẽ được cập nhật trực tiếp vào hồ sơ lý lịch.</span>
-                </div>
-              )}
-
-              {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setReviewModalOpen(false)}
-                  className="rounded-md border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-                >
-                  Hủy bỏ
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingReview}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-bold text-white shadow-xs transition disabled:opacity-50 ${
-                    reviewAction === 'APPROVED' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'
-                  }`}
-                >
-                  {submittingReview && <RefreshCw className="h-3.5 w-3.5 animate-spin" />}
-                  <span>{reviewAction === 'APPROVED' ? 'Xác nhận phê duyệt' : 'Xác nhận từ chối'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <ReviewRequestModal
+          reviewAction={reviewAction}
+          selectedRequest={selectedRequest}
+          setReviewModalOpen={setReviewModalOpen}
+          handleSubmitReview={handleSubmitReview}
+          reviewComment={reviewComment}
+          setReviewComment={setReviewComment}
+          submittingReview={submittingReview}
+        />
       )}
 
       {/* ==================== 9. MODAL: SƠ YẾU LÝ LỊCH VIÊN CHỨC (MẪU 2C-BNV / HS01) ==================== */}
@@ -1345,345 +775,33 @@ export default function UnitManagerHome() {
 
       {/* ==================== 8B. MODAL: MỞ / KHÓA CỔNG CHỈNH SỬA HỒ SƠ CÓ THỜI HẠN ==================== */}
       {unlockModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="w-full max-w-lg rounded-md bg-white p-6 shadow-2xl border border-slate-100">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-              <div className="flex items-center gap-2.5">
-                <div className={`p-2 rounded-md ${
-                  unlockTargetMode === 'SINGLE' && selectedStaffForUnlock?.isEditWindowActive
-                    ? 'bg-amber-100 text-amber-700'
-                    : unlockTargetMode === 'ALL_UNIT'
-                    ? 'bg-blue-100 text-blue-700'
-                    : 'bg-blue-100 text-blue-700'
-                }`}>
-                  {unlockTargetMode === 'SINGLE' && selectedStaffForUnlock?.isEditWindowActive ? (
-                    <Lock className="h-5 w-5" />
-                  ) : (
-                    <Unlock className="h-5 w-5" />
-                  )}
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">
-                    {unlockTargetMode === 'SINGLE'
-                      ? (selectedStaffForUnlock?.isEditWindowActive ? 'Quản lý cổng chỉnh sửa hồ sơ' : 'Mở cổng chỉnh sửa hồ sơ có thời hạn')
-                      : unlockTargetMode === 'SELECTED'
-                      ? `Mở cổng chỉnh sửa (${selectedStaffIds.length} cán bộ đã chọn)`
-                      : `Mở cổng chỉnh sửa TOÀN BỘ ĐƠN VỊ`}
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    {unlockTargetMode === 'SINGLE'
-                      ? `Cán bộ: ${selectedStaffForUnlock?.fullName || '---'} (${selectedStaffForUnlock?.staffCode || '---'})`
-                      : unlockTargetMode === 'SELECTED'
-                      ? `Áp dụng cho ${selectedStaffIds.length} cán bộ đang được chọn trong danh sách`
-                      : `Áp dụng cho toàn bộ ${totalElements} cán bộ thuộc ${unitInfo?.unitName || user?.unitName || 'đơn vị'}`}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setUnlockModalOpen(false)}
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="mt-4 space-y-4">
-              {unlockTargetMode === 'SINGLE' && selectedStaffForUnlock?.isEditWindowActive ? (
-                <div className="rounded-md border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-900">
-                  <div className="flex items-center gap-2 font-bold text-amber-950">
-                    <Clock className="h-4 w-4 text-amber-600 animate-spin" />
-                    Cổng chỉnh sửa hiện đang MỞ
-                  </div>
-                  <p className="mt-1">
-                    Thời hạn đến: <strong>{formatDateTime(selectedStaffForUnlock.editWindowUntil)}</strong>
-                    {selectedStaffForUnlock.remainingDays > 0 ? ` (Còn ${selectedStaffForUnlock.remainingDays} ngày)` : ` (Còn ${selectedStaffForUnlock.remainingHours || 0} giờ)`}.
-                  </p>
-                  {selectedStaffForUnlock.editUnlockReason && (
-                    <p className="mt-0.5 text-slate-600">Lý do: &quot;{selectedStaffForUnlock.editUnlockReason}&quot;</p>
-                  )}
-                  <p className="mt-2 text-xs text-amber-800">
-                    Bạn có thể gia hạn thêm thời gian hoặc chủ động KHÓA NGAY bên dưới.
-                  </p>
-                </div>
-              ) : unlockTargetMode === 'ALL_UNIT' ? (
-                <div className="rounded-md border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-900">
-                  <div className="flex items-center gap-2 font-bold text-amber-950">
-                    <Building2 className="h-4 w-4 text-amber-700" />
-                    Chế độ áp dụng toàn bộ đơn vị
-                  </div>
-                  <p className="mt-1">
-                    Hệ thống sẽ mở cổng chỉnh sửa cho <strong>cán bộ</strong> trong {unitInfo?.unitName || user?.unitName}, trừ hồ sơ của chính bạn. Cán bộ sẽ có thể tự bổ sung lý lịch, cập nhật văn bằng và thông tin trong thời hạn quy định.
-                  </p>
-                </div>
-              ) : unlockTargetMode === 'SELECTED' ? (
-                <div className="rounded-md border border-blue-200 bg-blue-50/80 p-3.5 text-xs text-blue-900">
-                  <div className="flex items-center gap-2 font-bold text-blue-950">
-                    <CheckSquare className="h-4 w-4 text-blue-700" />
-                    Chế độ áp dụng cho cán bộ đã chọn ({selectedStaffIds.length} người)
-                  </div>
-                  <p className="mt-1">
-                    Chỉ những cán bộ đang được tích chọn mới được mở cổng chỉnh sửa hồ sơ.
-                  </p>
-                </div>
-              ) : (
-                <div className="rounded-md border border-blue-100 bg-blue-50/60 p-3 text-xs text-blue-800">
-                  Hồ sơ sau khi được duyệt sẽ khóa chỉnh sửa để đảm bảo tính pháp lý. Khi mở quyền này, cán bộ có thể trực tiếp cập nhật, bổ sung các thông tin trong hồ sơ. Sau khi hết thời hạn, hệ thống sẽ tự động khóa lại.
-                </div>
-              )}
-
-              {/* Chọn số ngày hoặc thời hạn */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Thời hạn mở quyền chỉnh sửa
-                </label>
-                <div className="grid grid-cols-4 gap-2 mb-2">
-                  {[3, 7, 14, 30].map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => setUnlockDays(d)}
-                      className={`py-2 text-xs font-semibold rounded-md border transition ${
-                        unlockDays === d
-                          ? 'border-blue-600 bg-blue-50 text-blue-700 ring-2 ring-blue-500/20'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      {d} ngày
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Lý do mở quyền */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Lý do mở quyền chỉnh sửa
-                </label>
-                <input
-                  type="text"
-                  value={unlockReason}
-                  onChange={(e) => setUnlockReason(e.target.value)}
-                  placeholder="Ví dụ: Cập nhật bằng cấp, rà soát hồ sơ theo yêu cầu..."
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-
-            <div className="mt-6 flex items-center justify-between gap-3 pt-4 border-t border-slate-100">
-              {unlockTargetMode === 'SINGLE' && selectedStaffForUnlock?.isEditWindowActive ? (
-                <button
-                  type="button"
-                  disabled={submittingUnlock}
-                  onClick={handleLockNow}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition"
-                >
-                  <Lock className="h-4 w-4" />
-                  {submittingUnlock ? 'Đang khóa...' : 'Khóa cổng ngay'}
-                </button>
-              ) : unlockTargetMode === 'ALL_UNIT' ? (
-                <button
-                  type="button"
-                  disabled={submittingUnlock}
-                  onClick={handleLockNow}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition"
-                  title="Khóa ngay quyền sửa của toàn bộ đơn vị"
-                >
-                  <Lock className="h-4 w-4" />
-                  {submittingUnlock ? 'Đang khóa...' : 'Khóa toàn đơn vị'}
-                </button>
-              ) : <div />}
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={submittingUnlock}
-                  onClick={() => setUnlockModalOpen(false)}
-                  className="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
-                >
-                  Đóng
-                </button>
-                <button
-                  type="button"
-                  disabled={submittingUnlock}
-                  onClick={handleConfirmUnlock}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 shadow-sm transition"
-                >
-                  <Unlock className="h-4 w-4" />
-                  {submittingUnlock
-                    ? 'Đang xử lý...'
-                    : unlockTargetMode === 'SINGLE'
-                    ? (selectedStaffForUnlock?.isEditWindowActive ? 'Cập nhật thời hạn' : `Mở quyền (${unlockDays} ngày)`)
-                    : `Xác nhận mở (${unlockDays} ngày)`}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <UnlockProfileModal
+          unlockTargetMode={unlockTargetMode}
+          selectedStaffForUnlock={selectedStaffForUnlock}
+          selectedStaffIds={selectedStaffIds}
+          totalElements={totalElements}
+          unitInfo={unitInfo}
+          user={user}
+          setUnlockModalOpen={setUnlockModalOpen}
+          setUnlockDays={setUnlockDays}
+          unlockDays={unlockDays}
+          unlockReason={unlockReason}
+          setUnlockReason={setUnlockReason}
+          submittingUnlock={submittingUnlock}
+          handleLockNow={handleLockNow}
+          handleConfirmUnlock={handleConfirmUnlock}
+        />
       )}
 
       {/* ==================== 10. MODAL: XEM CHI TIẾT YÊU CẦU BỔ SUNG LÝ LỊCH ==================== */}
       {requestDetailModalOpen && detailRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45">
-          <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-md bg-white shadow-2xl border border-slate-200">
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/90 px-6 py-4 shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-md bg-blue-600 text-white shadow-xs">
-                  <FileCheck className="h-5 w-5" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900">
-                      Chi Tiết Đề Nghị Bổ Sung Lý Lịch #{detailRequest.requestId}
-                    </h3>
-                    {detailRequest.requestStatus === 'PENDING' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800 border border-amber-200">
-                        Chờ duyệt
-                      </span>
-                    ) : detailRequest.requestStatus === 'APPROVED' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-200">
-                        Đã duyệt
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-800 border border-rose-200">
-                        Từ chối
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Cán bộ đề nghị: <strong className="text-slate-700">{detailRequest.requesterName || `CB${String(detailRequest.employeeId || '').padStart(3, '0')}`}</strong>
-                    {detailRequest.createdAt && ` • Gửi lúc ${formatDateTime(detailRequest.createdAt)}`}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setRequestDetailModalOpen(false)}
-                className="rounded-md p-1.5 text-slate-400 hover:bg-slate-200/60 hover:text-slate-600 transition"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {/* Body */}
-            <div className="p-6 overflow-y-auto space-y-5 text-sm">
-              {/* Tiêu đề & Giải trình đầy đủ */}
-              <div className="rounded-md border border-slate-200/80 bg-slate-50/70 p-4 space-y-2">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Nội dung đề xuất
-                </div>
-                <h4 className="font-bold text-slate-900 text-sm sm:text-base">
-                  {detailRequest.requestTitle || 'Đề nghị bổ sung thông tin lý lịch'}
-                </h4>
-                <div className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-white p-3 rounded-md border border-slate-200/70">
-                  {detailRequest.requestDescription || 'Không có mô tả giải trình bổ sung.'}
-                </div>
-              </div>
-
-              {/* Đối chiếu thay đổi đầy đủ (Full Visual Diff) */}
-              <div className="space-y-2.5">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Bảng đối chiếu dữ liệu chi tiết (Hiện tại → Đề xuất mới)
-                </div>
-
-                {parseAllChanges(detailRequest.requestedChanges).length === 0 ? (
-                  <div className="rounded-md border border-slate-200 p-4 text-xs text-slate-500 text-center">
-                    Không có dữ liệu đối chiếu trường cụ thể.
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    {parseAllChanges(detailRequest.requestedChanges).map((diff, i) => (
-                      <div key={i} className="rounded-md border border-slate-200 overflow-hidden bg-white">
-                        <div className="bg-blue-50/70 px-3.5 py-2 border-b border-blue-100 text-xs font-bold text-blue-800 uppercase tracking-wide">
-                          Mục thay đổi: {diff.field}
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
-                          <div className="p-3.5 bg-slate-50/50">
-                            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                              Giá trị hiện tại trong hồ sơ
-                            </span>
-                            <p className="text-xs sm:text-sm text-slate-600 line-through break-words whitespace-pre-wrap">
-                              {diff.currentValue}
-                            </p>
-                          </div>
-                          <div className="p-3.5 bg-emerald-50/30">
-                            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 block mb-1">
-                              Thông tin đề xuất cập nhật mới
-                            </span>
-                            <p className="text-xs sm:text-sm font-semibold text-emerald-800 break-words whitespace-pre-wrap">
-                              {diff.requestedValue}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Kết quả thẩm định (nếu đã duyệt / từ chối) */}
-              {detailRequest.requestStatus !== 'PENDING' && (
-                <div className={`rounded-md border p-4 space-y-1.5 text-xs ${
-                  detailRequest.requestStatus === 'APPROVED'
-                    ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
-                    : 'bg-rose-50/70 border-rose-200 text-rose-900'
-                }`}>
-                  <div className="font-bold uppercase tracking-wider text-xs">
-                    Thông tin xử lý / Thẩm định
-                  </div>
-                  <p>
-                    Người xử lý: <strong>{detailRequest.reviewerName || 'Trưởng đơn vị'}</strong>
-                    {detailRequest.reviewedAt && ` • Ngày ${formatDateTime(detailRequest.reviewedAt)}`}
-                  </p>
-                  {detailRequest.reviewComment && (
-                    <p className="italic pt-1">Ý kiến: "{detailRequest.reviewComment}"</p>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Footer */}
-            <div className="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-4 shrink-0">
-              <button
-                type="button"
-                onClick={() => setRequestDetailModalOpen(false)}
-                className="rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
-              >
-                Đóng lại
-              </button>
-
-              {detailRequest.requestStatus === 'PENDING' && (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenReviewModal(detailRequest, 'REJECTED')}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-white px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
-                  >
-                    <X className="h-4 w-4" />
-                    <span>Từ chối</span>
-                  </button>
-                  {isRequestTccbExclusive(detailRequest) ? (
-                    <span
-                      title="Thay đổi Lương, Chức vụ, CCCD, Khen thưởng/Kỷ luật hoặc Tuyển dụng thuộc thẩm quyền phê duyệt của Phòng TCCB"
-                      className="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800"
-                    >
-                      Thuộc thẩm quyền duyệt của TCCB
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleOpenReviewModal(detailRequest, 'APPROVED')}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition"
-                    >
-                      <Check className="h-4 w-4 stroke-[3]" />
-                      <span>Phê duyệt cập nhật</span>
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+        <RequestDetailModal
+          detailRequest={detailRequest}
+          setRequestDetailModalOpen={setRequestDetailModalOpen}
+          parseAllChanges={parseAllChanges}
+          handleOpenReviewModal={handleOpenReviewModal}
+          isRequestTccbExclusive={isRequestTccbExclusive}
+        />
       )}
     </div>
   );

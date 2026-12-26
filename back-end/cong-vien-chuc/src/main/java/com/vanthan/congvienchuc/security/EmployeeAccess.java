@@ -1,6 +1,6 @@
 package com.vanthan.congvienchuc.security;
 
-import com.vanthan.congvienchuc.dto.EmployeeProfileRequest;
+import com.vanthan.congvienchuc.dto.request.EmployeeProfileRequest;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.ProfileStatus;
 import com.vanthan.congvienchuc.entity.User;

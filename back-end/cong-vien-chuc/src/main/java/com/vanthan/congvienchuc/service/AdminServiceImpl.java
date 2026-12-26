@@ -1,15 +1,15 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.AdminDashboardStatsDTO;
-import com.vanthan.congvienchuc.dto.CreateUnitRequest;
-import com.vanthan.congvienchuc.dto.CreateUserRequest;
-import com.vanthan.congvienchuc.dto.LinkableProfileDTO;
-import com.vanthan.congvienchuc.dto.ResetPasswordRequest;
-import com.vanthan.congvienchuc.dto.RoleDTO;
-import com.vanthan.congvienchuc.dto.UnitDTO;
-import com.vanthan.congvienchuc.dto.UpdateUnitRequest;
-import com.vanthan.congvienchuc.dto.UpdateUserRequest;
-import com.vanthan.congvienchuc.dto.UserSummaryDTO;
+import com.vanthan.congvienchuc.dto.response.AdminDashboardStatsDTO;
+import com.vanthan.congvienchuc.dto.request.CreateUnitRequest;
+import com.vanthan.congvienchuc.dto.request.CreateUserRequest;
+import com.vanthan.congvienchuc.dto.response.LinkableProfileDTO;
+import com.vanthan.congvienchuc.dto.request.ResetPasswordRequest;
+import com.vanthan.congvienchuc.dto.response.RoleDTO;
+import com.vanthan.congvienchuc.dto.response.UnitDTO;
+import com.vanthan.congvienchuc.dto.request.UpdateUnitRequest;
+import com.vanthan.congvienchuc.dto.request.UpdateUserRequest;
+import com.vanthan.congvienchuc.dto.response.UserSummaryDTO;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.ProfileStatus;
 import com.vanthan.congvienchuc.entity.Role;

@@ -1,6 +1,6 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.AuditLogDTO;
+import com.vanthan.congvienchuc.dto.response.AuditLogDTO;
 import com.vanthan.congvienchuc.entity.AuditLog;
 import java.util.List;
 import java.util.Optional;

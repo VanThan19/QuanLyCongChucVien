@@ -1,6 +1,6 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.ReminderDTO;
+import com.vanthan.congvienchuc.dto.response.ReminderDTO;
 import com.vanthan.congvienchuc.security.CustomUserDetails;
 import com.vanthan.congvienchuc.security.EmployeeAccess;
 import java.time.LocalDate;

@@ -7,8 +7,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.vanthan.congvienchuc.dto.ForeignLanguageDTO;
-import com.vanthan.congvienchuc.dto.ForeignLanguageRequest;
+import com.vanthan.congvienchuc.dto.response.ForeignLanguageDTO;
+import com.vanthan.congvienchuc.dto.request.ForeignLanguageRequest;
 import com.vanthan.congvienchuc.entity.ForeignLanguage;
 import com.vanthan.congvienchuc.exception.ForbiddenException;
 import com.vanthan.congvienchuc.exception.ResourceNotFoundException;

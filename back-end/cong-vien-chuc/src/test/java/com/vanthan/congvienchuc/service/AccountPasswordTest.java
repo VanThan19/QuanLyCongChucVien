@@ -9,9 +9,9 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.vanthan.congvienchuc.dto.ChangePasswordRequest;
-import com.vanthan.congvienchuc.dto.CreateUserRequest;
-import com.vanthan.congvienchuc.dto.ResetPasswordRequest;
+import com.vanthan.congvienchuc.dto.request.ChangePasswordRequest;
+import com.vanthan.congvienchuc.dto.request.CreateUserRequest;
+import com.vanthan.congvienchuc.dto.request.ResetPasswordRequest;
 import com.vanthan.congvienchuc.entity.Role;
 import com.vanthan.congvienchuc.entity.User;
 import com.vanthan.congvienchuc.repository.EmployeeProfileRepository;

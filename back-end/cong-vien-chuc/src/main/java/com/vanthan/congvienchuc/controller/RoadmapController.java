@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.DataIssueDTO;
-import com.vanthan.congvienchuc.dto.RoadmapDTO;
+import com.vanthan.congvienchuc.dto.response.DataIssueDTO;
+import com.vanthan.congvienchuc.dto.response.RoadmapDTO;
 import com.vanthan.congvienchuc.service.DataCheckService;
 import com.vanthan.congvienchuc.service.RoadmapService;
 import io.swagger.v3.oas.annotations.Operation;

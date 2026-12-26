@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.ForeignLanguageDTO;
-import com.vanthan.congvienchuc.dto.ForeignLanguageRequest;
+import com.vanthan.congvienchuc.dto.response.ForeignLanguageDTO;
+import com.vanthan.congvienchuc.dto.request.ForeignLanguageRequest;
 import com.vanthan.congvienchuc.service.ForeignLanguageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

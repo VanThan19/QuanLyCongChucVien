@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.vanthan.congvienchuc.dto.EmployeeProfileDTO;
-import com.vanthan.congvienchuc.dto.StaffRecordDTO;
+import com.vanthan.congvienchuc.dto.response.EmployeeProfileDTO;
+import com.vanthan.congvienchuc.dto.response.StaffRecordDTO;
 import com.vanthan.congvienchuc.exception.ForbiddenException;
 import com.vanthan.congvienchuc.security.EmployeeAccess;
 import java.util.Collections;

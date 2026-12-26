@@ -66,7 +66,7 @@ const PATH_RULES = [
   { prefix: '/ho-so-ca-nhan', role: 'EMPLOYEE' },
 ]
 
-export function normalizeRoleCode(code) {
+function normalizeRoleCode(code) {
   let key = String(code ?? '')
     .trim()
     .toUpperCase()
@@ -106,13 +106,13 @@ export function rolesForCodes(codes) {
   return ROLES.filter((role) => allowed.has(role.code))
 }
 
-export function roleRequiredForPath(pathname) {
+function roleRequiredForPath(pathname) {
   const path = pathname || '/'
   const match = PATH_RULES.find((rule) => path === rule.prefix || path.startsWith(`${rule.prefix}/`))
   return match?.role ?? null
 }
 
-export function canAccessPath(user, pathname) {
+function canAccessPath(user, pathname) {
   const required = roleRequiredForPath(pathname)
   if (!required) return false
   return resolveRoles(user).includes(required)

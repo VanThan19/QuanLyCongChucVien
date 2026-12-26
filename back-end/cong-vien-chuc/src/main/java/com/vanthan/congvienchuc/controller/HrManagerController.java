@@ -1,11 +1,11 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.AllUnitsEvaluationSummaryDTO;
-import com.vanthan.congvienchuc.dto.HrDashboardStatsDTO;
-import com.vanthan.congvienchuc.dto.HrEvaluationNoteRequest;
-import com.vanthan.congvienchuc.dto.HrUnitEvaluationDetailDTO;
-import com.vanthan.congvienchuc.dto.SaveStaffEvaluationRequest;
-import com.vanthan.congvienchuc.dto.TransferEmployeeRequest;
+import com.vanthan.congvienchuc.dto.response.AllUnitsEvaluationSummaryDTO;
+import com.vanthan.congvienchuc.dto.response.HrDashboardStatsDTO;
+import com.vanthan.congvienchuc.dto.request.HrEvaluationNoteRequest;
+import com.vanthan.congvienchuc.dto.response.HrUnitEvaluationDetailDTO;
+import com.vanthan.congvienchuc.dto.request.SaveStaffEvaluationRequest;
+import com.vanthan.congvienchuc.dto.request.TransferEmployeeRequest;
 import com.vanthan.congvienchuc.service.HrManagerService;
 import com.vanthan.congvienchuc.service.StaffEvaluationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,9 +21,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import com.vanthan.congvienchuc.dto.RetiringSoonEmployeeDTO;
-import com.vanthan.congvienchuc.dto.SeparateEmployeeRequest;
-import com.vanthan.congvienchuc.dto.SeparatedEmployeeDTO;
+import com.vanthan.congvienchuc.dto.response.RetiringSoonEmployeeDTO;
+import com.vanthan.congvienchuc.dto.request.SeparateEmployeeRequest;
+import com.vanthan.congvienchuc.dto.response.SeparatedEmployeeDTO;
 import java.util.List;
 import java.util.Map;
 

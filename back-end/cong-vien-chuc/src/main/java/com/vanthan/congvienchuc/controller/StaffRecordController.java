@@ -1,6 +1,6 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.StaffRecordDTO;
+import com.vanthan.congvienchuc.dto.response.StaffRecordDTO;
 import com.vanthan.congvienchuc.service.StaffRecordService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

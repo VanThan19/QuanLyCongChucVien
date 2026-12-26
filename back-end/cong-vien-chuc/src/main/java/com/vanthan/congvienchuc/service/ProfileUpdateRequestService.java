@@ -1,8 +1,8 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.CreateProfileUpdateRequest;
-import com.vanthan.congvienchuc.dto.ProfileUpdateRequestDTO;
-import com.vanthan.congvienchuc.dto.ReviewProfileUpdateRequest;
+import com.vanthan.congvienchuc.dto.request.CreateProfileUpdateRequest;
+import com.vanthan.congvienchuc.dto.response.ProfileUpdateRequestDTO;
+import com.vanthan.congvienchuc.dto.request.ReviewProfileUpdateRequest;
 import com.vanthan.congvienchuc.entity.RequestStatus;
 import java.util.List;
 

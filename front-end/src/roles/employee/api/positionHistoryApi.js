@@ -6,7 +6,7 @@ import { ApiError } from '@/shared/auth/authApi'
  * FE: position, organization, fromDate, toDate, decisionNumber, decisionDate, notes
  * BE: positionTitle, unitName, fromDate, toDate, decisionNumber, decisionDate, notes
  */
-export function toPositionHistoryRequest(draft) {
+function toPositionHistoryRequest(draft) {
   return {
     positionTitle: draft.position ? draft.position.trim() : null,
     unitName: draft.organization ? draft.organization.trim() : null,
@@ -21,7 +21,7 @@ export function toPositionHistoryRequest(draft) {
 /**
  * Chuyển DTO trả về từ BE → object state của form FE
  */
-export function fromPositionHistoryDTO(dto) {
+function fromPositionHistoryDTO(dto) {
   return {
     id: dto.positionHistoryId,
     position: dto.positionTitle || '',

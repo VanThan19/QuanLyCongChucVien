@@ -1,6 +1,6 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.StaffRecordDTO;
+import com.vanthan.congvienchuc.dto.response.StaffRecordDTO;
 
 public interface StaffRecordService {
 

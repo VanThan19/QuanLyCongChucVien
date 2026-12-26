@@ -7,8 +7,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.vanthan.congvienchuc.dto.WorkHistoryDTO;
-import com.vanthan.congvienchuc.dto.WorkHistoryRequest;
+import com.vanthan.congvienchuc.dto.response.WorkHistoryDTO;
+import com.vanthan.congvienchuc.dto.request.WorkHistoryRequest;
 import com.vanthan.congvienchuc.entity.WorkHistory;
 import com.vanthan.congvienchuc.exception.ForbiddenException;
 import com.vanthan.congvienchuc.exception.ResourceNotFoundException;

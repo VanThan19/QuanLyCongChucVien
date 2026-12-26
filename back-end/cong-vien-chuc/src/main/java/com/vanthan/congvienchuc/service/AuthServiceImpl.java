@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.LoginRequest;
-import com.vanthan.congvienchuc.dto.LoginResponse;
+import com.vanthan.congvienchuc.dto.request.LoginRequest;
+import com.vanthan.congvienchuc.dto.response.LoginResponse;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.Role;
 import com.vanthan.congvienchuc.entity.User;
@@ -20,8 +20,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.vanthan.congvienchuc.dto.ChangePasswordRequest;
-import com.vanthan.congvienchuc.dto.UserSummaryDTO;
+import com.vanthan.congvienchuc.dto.request.ChangePasswordRequest;
+import com.vanthan.congvienchuc.dto.response.UserSummaryDTO;
 import com.vanthan.congvienchuc.entity.Unit;
 import com.vanthan.congvienchuc.repository.UnitRepository;
 import com.vanthan.congvienchuc.security.HybridPasswordEncoder;

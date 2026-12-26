@@ -1,9 +1,9 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.BatchSaveEvaluationsRequest;
-import com.vanthan.congvienchuc.dto.EvaluationSummaryDTO;
-import com.vanthan.congvienchuc.dto.SaveStaffEvaluationRequest;
-import com.vanthan.congvienchuc.dto.StaffEvaluationDTO;
+import com.vanthan.congvienchuc.dto.request.BatchSaveEvaluationsRequest;
+import com.vanthan.congvienchuc.dto.response.EvaluationSummaryDTO;
+import com.vanthan.congvienchuc.dto.request.SaveStaffEvaluationRequest;
+import com.vanthan.congvienchuc.dto.response.StaffEvaluationDTO;
 import com.vanthan.congvienchuc.entity.DisciplineAndReward;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.EvaluationClassification;

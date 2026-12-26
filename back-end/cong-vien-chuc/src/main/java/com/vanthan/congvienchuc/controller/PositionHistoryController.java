@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.PositionHistoryDTO;
-import com.vanthan.congvienchuc.dto.PositionHistoryRequest;
+import com.vanthan.congvienchuc.dto.response.PositionHistoryDTO;
+import com.vanthan.congvienchuc.dto.request.PositionHistoryRequest;
 import com.vanthan.congvienchuc.service.PositionHistoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

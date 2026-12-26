@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.RoadmapDTO;
-import com.vanthan.congvienchuc.dto.RoadmapDTO.Milestone;
+import com.vanthan.congvienchuc.dto.response.RoadmapDTO;
+import com.vanthan.congvienchuc.dto.response.RoadmapDTO.Milestone;
 import com.vanthan.congvienchuc.entity.Contract;
 import com.vanthan.congvienchuc.entity.DisciplineAndReward;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;

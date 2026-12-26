@@ -7,7 +7,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.vanthan.congvienchuc.dto.ProfileAttachmentDTO;
+import com.vanthan.congvienchuc.dto.response.ProfileAttachmentDTO;
 import com.vanthan.congvienchuc.entity.ProfileAttachment;
 import com.vanthan.congvienchuc.entity.User;
 import com.vanthan.congvienchuc.exception.ForbiddenException;

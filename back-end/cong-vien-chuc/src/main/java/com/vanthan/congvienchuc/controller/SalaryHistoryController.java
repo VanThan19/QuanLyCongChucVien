@@ -1,8 +1,8 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.PayRiseWarningDTO;
-import com.vanthan.congvienchuc.dto.SalaryHistoryDTO;
-import com.vanthan.congvienchuc.dto.SaveSalaryHistoryRequest;
+import com.vanthan.congvienchuc.dto.response.PayRiseWarningDTO;
+import com.vanthan.congvienchuc.dto.response.SalaryHistoryDTO;
+import com.vanthan.congvienchuc.dto.request.SaveSalaryHistoryRequest;
 import com.vanthan.congvienchuc.service.SalaryHistoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

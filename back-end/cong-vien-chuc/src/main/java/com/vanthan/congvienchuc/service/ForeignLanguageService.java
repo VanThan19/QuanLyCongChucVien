@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.ForeignLanguageDTO;
-import com.vanthan.congvienchuc.dto.ForeignLanguageRequest;
+import com.vanthan.congvienchuc.dto.response.ForeignLanguageDTO;
+import com.vanthan.congvienchuc.dto.request.ForeignLanguageRequest;
 import java.util.List;
 
 public interface ForeignLanguageService {

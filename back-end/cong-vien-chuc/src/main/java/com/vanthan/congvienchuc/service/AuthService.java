@@ -1,9 +1,9 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.LoginRequest;
-import com.vanthan.congvienchuc.dto.LoginResponse;
-import com.vanthan.congvienchuc.dto.ChangePasswordRequest;
-import com.vanthan.congvienchuc.dto.UserSummaryDTO;
+import com.vanthan.congvienchuc.dto.request.LoginRequest;
+import com.vanthan.congvienchuc.dto.response.LoginResponse;
+import com.vanthan.congvienchuc.dto.request.ChangePasswordRequest;
+import com.vanthan.congvienchuc.dto.response.UserSummaryDTO;
 
 public interface AuthService {
 

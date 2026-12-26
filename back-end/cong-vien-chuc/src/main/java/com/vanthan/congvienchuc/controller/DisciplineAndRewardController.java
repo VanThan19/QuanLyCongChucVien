@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.DisciplineAndRewardDTO;
-import com.vanthan.congvienchuc.dto.SaveDisciplineAndRewardRequest;
+import com.vanthan.congvienchuc.dto.response.DisciplineAndRewardDTO;
+import com.vanthan.congvienchuc.dto.request.SaveDisciplineAndRewardRequest;
 import com.vanthan.congvienchuc.service.DisciplineAndRewardService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

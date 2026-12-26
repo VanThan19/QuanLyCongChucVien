@@ -1,8 +1,8 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.ContractDTO;
-import com.vanthan.congvienchuc.dto.ContractExpiringWarningDTO;
-import com.vanthan.congvienchuc.dto.SaveContractRequest;
+import com.vanthan.congvienchuc.dto.response.ContractDTO;
+import com.vanthan.congvienchuc.dto.response.ContractExpiringWarningDTO;
+import com.vanthan.congvienchuc.dto.request.SaveContractRequest;
 import com.vanthan.congvienchuc.entity.Contract;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.StaffCategory;

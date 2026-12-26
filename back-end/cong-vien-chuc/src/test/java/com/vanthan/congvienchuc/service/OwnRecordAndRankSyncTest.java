@@ -11,9 +11,9 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import com.vanthan.congvienchuc.dto.SaveContractRequest;
-import com.vanthan.congvienchuc.dto.SaveDisciplineAndRewardRequest;
-import com.vanthan.congvienchuc.dto.SaveSalaryHistoryRequest;
+import com.vanthan.congvienchuc.dto.request.SaveContractRequest;
+import com.vanthan.congvienchuc.dto.request.SaveDisciplineAndRewardRequest;
+import com.vanthan.congvienchuc.dto.request.SaveSalaryHistoryRequest;
 import com.vanthan.congvienchuc.entity.Contract;
 import com.vanthan.congvienchuc.entity.DisciplineAndReward;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;

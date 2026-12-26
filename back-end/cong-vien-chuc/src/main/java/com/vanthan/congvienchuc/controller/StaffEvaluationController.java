@@ -1,9 +1,9 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.BatchSaveEvaluationsRequest;
-import com.vanthan.congvienchuc.dto.EvaluationSummaryDTO;
-import com.vanthan.congvienchuc.dto.SaveStaffEvaluationRequest;
-import com.vanthan.congvienchuc.dto.StaffEvaluationDTO;
+import com.vanthan.congvienchuc.dto.request.BatchSaveEvaluationsRequest;
+import com.vanthan.congvienchuc.dto.response.EvaluationSummaryDTO;
+import com.vanthan.congvienchuc.dto.request.SaveStaffEvaluationRequest;
+import com.vanthan.congvienchuc.dto.response.StaffEvaluationDTO;
 import com.vanthan.congvienchuc.service.StaffEvaluationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

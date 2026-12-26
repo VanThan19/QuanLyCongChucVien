@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.AiCertificateParseResult;
-import com.vanthan.congvienchuc.dto.AiUnitReportDTO;
+import com.vanthan.congvienchuc.dto.response.AiCertificateParseResult;
+import com.vanthan.congvienchuc.dto.response.AiUnitReportDTO;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface AiAssistantService {

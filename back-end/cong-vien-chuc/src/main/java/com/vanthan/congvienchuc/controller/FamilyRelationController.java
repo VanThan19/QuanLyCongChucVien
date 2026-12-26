@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.FamilyRelationDTO;
-import com.vanthan.congvienchuc.dto.FamilyRelationRequest;
+import com.vanthan.congvienchuc.dto.response.FamilyRelationDTO;
+import com.vanthan.congvienchuc.dto.request.FamilyRelationRequest;
 import com.vanthan.congvienchuc.service.FamilyRelationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

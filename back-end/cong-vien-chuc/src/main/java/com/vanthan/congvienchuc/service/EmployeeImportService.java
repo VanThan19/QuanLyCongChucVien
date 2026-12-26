@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.EmployeeImportResult;
-import com.vanthan.congvienchuc.dto.EmployeeProfileRequest;
+import com.vanthan.congvienchuc.dto.response.EmployeeImportResult;
+import com.vanthan.congvienchuc.dto.request.EmployeeProfileRequest;
 import com.vanthan.congvienchuc.entity.StaffCategory;
 import com.vanthan.congvienchuc.entity.Unit;
 import com.vanthan.congvienchuc.exception.BadRequestException;

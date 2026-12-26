@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.TrainingHistoryDTO;
-import com.vanthan.congvienchuc.dto.TrainingHistoryRequest;
+import com.vanthan.congvienchuc.dto.response.TrainingHistoryDTO;
+import com.vanthan.congvienchuc.dto.request.TrainingHistoryRequest;
 import com.vanthan.congvienchuc.entity.TrainingHistory;
 import com.vanthan.congvienchuc.exception.ForbiddenException;
 import com.vanthan.congvienchuc.exception.ResourceNotFoundException;

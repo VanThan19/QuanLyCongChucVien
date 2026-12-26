@@ -155,20 +155,3 @@ export async function fetchPortraitBlob(id, token, signal) {
 export function submitProfile(id, token, signal) {
   return apiRequest("/api/employees/" + id + "/submit", { method: 'PUT', token, signal })
 }
-
-export function unlockProfileEdit(id, data, token, signal) {
-  return apiRequest("/api/employees/" + id + "/unlock-edit", {
-    method: 'PUT',
-    token,
-    body: data,
-    signal,
-  })
-}
-
-export function lockProfileEdit(id, token, signal) {
-  return apiRequest("/api/employees/" + id + "/lock-edit", {
-    method: 'PUT',
-    token,
-    signal,
-  })
-}

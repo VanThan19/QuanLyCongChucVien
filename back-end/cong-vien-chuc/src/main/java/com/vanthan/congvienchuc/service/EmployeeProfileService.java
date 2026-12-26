@@ -1,14 +1,14 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.EmployeeProfileDTO;
-import com.vanthan.congvienchuc.dto.EmployeeProfileRequest;
+import com.vanthan.congvienchuc.dto.response.EmployeeProfileDTO;
+import com.vanthan.congvienchuc.dto.request.EmployeeProfileRequest;
 import com.vanthan.congvienchuc.entity.ProfileStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import com.vanthan.congvienchuc.dto.BulkActionResponse;
-import com.vanthan.congvienchuc.dto.BulkLockProfileEditRequest;
-import com.vanthan.congvienchuc.dto.BulkUnlockProfileEditRequest;
-import com.vanthan.congvienchuc.dto.UnlockProfileEditRequest;
+import com.vanthan.congvienchuc.dto.response.BulkActionResponse;
+import com.vanthan.congvienchuc.dto.request.BulkLockProfileEditRequest;
+import com.vanthan.congvienchuc.dto.request.BulkUnlockProfileEditRequest;
+import com.vanthan.congvienchuc.dto.request.UnlockProfileEditRequest;
 import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 

@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.AppointmentDTO;
-import com.vanthan.congvienchuc.dto.AppointmentDecisionRequest;
+import com.vanthan.congvienchuc.dto.response.AppointmentDTO;
+import com.vanthan.congvienchuc.dto.request.AppointmentDecisionRequest;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.PositionHistory;
 import com.vanthan.congvienchuc.entity.ProfileStatus;

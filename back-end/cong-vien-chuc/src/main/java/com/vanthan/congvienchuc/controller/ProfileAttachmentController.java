@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.AttachmentFileDTO;
-import com.vanthan.congvienchuc.dto.ProfileAttachmentDTO;
+import com.vanthan.congvienchuc.dto.response.AttachmentFileDTO;
+import com.vanthan.congvienchuc.dto.response.ProfileAttachmentDTO;
 import com.vanthan.congvienchuc.service.ProfileAttachmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

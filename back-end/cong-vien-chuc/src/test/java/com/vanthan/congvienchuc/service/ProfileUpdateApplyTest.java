@@ -14,8 +14,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.vanthan.congvienchuc.dto.CreateProfileUpdateRequest;
-import com.vanthan.congvienchuc.dto.ReviewProfileUpdateRequest;
+import com.vanthan.congvienchuc.dto.request.CreateProfileUpdateRequest;
+import com.vanthan.congvienchuc.dto.request.ReviewProfileUpdateRequest;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.FamilyRelation;
 import com.vanthan.congvienchuc.entity.FamilyRelationSide;

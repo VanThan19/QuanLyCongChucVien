@@ -6,7 +6,7 @@ import { ApiError } from '@/shared/auth/authApi'
  * FE: language, level, issuer, year (string)
  * BE: language, level, issuer, year (number)
  */
-export function toForeignLanguageRequest(draft) {
+function toForeignLanguageRequest(draft) {
   return {
     language: draft.language?.trim() || null,
     level: draft.level || null,
@@ -18,7 +18,7 @@ export function toForeignLanguageRequest(draft) {
 /**
  * Chuyển DTO trả về từ BE → object state của form FE
  */
-export function fromForeignLanguageDTO(dto) {
+function fromForeignLanguageDTO(dto) {
   return {
     id: dto.languageId,
     language: dto.language || '',

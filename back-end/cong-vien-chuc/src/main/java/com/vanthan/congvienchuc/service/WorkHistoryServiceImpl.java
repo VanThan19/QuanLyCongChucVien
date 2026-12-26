@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.WorkHistoryDTO;
-import com.vanthan.congvienchuc.dto.WorkHistoryRequest;
+import com.vanthan.congvienchuc.dto.response.WorkHistoryDTO;
+import com.vanthan.congvienchuc.dto.request.WorkHistoryRequest;
 import com.vanthan.congvienchuc.entity.WorkHistory;
 import com.vanthan.congvienchuc.exception.ForbiddenException;
 import com.vanthan.congvienchuc.exception.ResourceNotFoundException;

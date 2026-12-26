@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.AttachmentFileDTO;
-import com.vanthan.congvienchuc.dto.ProfileAttachmentDTO;
+import com.vanthan.congvienchuc.dto.response.AttachmentFileDTO;
+import com.vanthan.congvienchuc.dto.response.ProfileAttachmentDTO;
 import java.util.List;
 import org.springframework.web.multipart.MultipartFile;
 

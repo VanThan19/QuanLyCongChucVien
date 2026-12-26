@@ -41,8 +41,8 @@ class AppointmentServiceTest {
         EmployeeProfile e = leader(LocalDate.of(2021, 9, 1), LocalDate.of(1980, 1, 1));
         when(profiles.findActiveByIdForUpdate(1)).thenReturn(java.util.Optional.of(e));
 
-        service.record(1, new com.vanthan.congvienchuc.dto.AppointmentDecisionRequest(
-                com.vanthan.congvienchuc.dto.AppointmentDecisionRequest.Kind.REAPPOINT, "Trưởng khoa", "01/QĐ", null,
+        service.record(1, new com.vanthan.congvienchuc.dto.request.AppointmentDecisionRequest(
+                com.vanthan.congvienchuc.dto.request.AppointmentDecisionRequest.Kind.REAPPOINT, "Trưởng khoa", "01/QĐ", null,
                 LocalDate.of(2026, 9, 1), LocalDate.of(2031, 9, 1)));
 
         assertEquals(LocalDate.of(2026, 9, 1), e.getAppointmentDate());

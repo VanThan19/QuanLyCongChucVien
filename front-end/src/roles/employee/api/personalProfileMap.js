@@ -92,7 +92,7 @@ export function toFormProfile(dto) {
 const PORTRAIT_LIMIT = 500
 
 /** Ảnh chọn từ máy là data URL, chỉ để xem trước. API chỉ nhận đường dẫn tối đa 500 ký tự. */
-export function isLocalPortraitPreview(value) {
+function isLocalPortraitPreview(value) {
   if (value == null) return false
   const text = String(value).trim()
   if (!text) return false

@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.TrainingHistoryDTO;
-import com.vanthan.congvienchuc.dto.TrainingHistoryRequest;
+import com.vanthan.congvienchuc.dto.response.TrainingHistoryDTO;
+import com.vanthan.congvienchuc.dto.request.TrainingHistoryRequest;
 import java.util.List;
 
 public interface TrainingHistoryService {

@@ -4,7 +4,7 @@ import { ApiError } from '@/shared/auth/authApi'
 /**
  * Chuyển DTO trả về từ BE → object state của FE
  */
-export function fromAttachmentDTO(dto) {
+function fromAttachmentDTO(dto) {
   return {
     id: dto.attachmentId,
     name: dto.originalFileName || dto.fileName || '',

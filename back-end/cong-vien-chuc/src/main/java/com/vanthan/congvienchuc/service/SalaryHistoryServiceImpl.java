@@ -1,8 +1,8 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.PayRiseWarningDTO;
-import com.vanthan.congvienchuc.dto.SalaryHistoryDTO;
-import com.vanthan.congvienchuc.dto.SaveSalaryHistoryRequest;
+import com.vanthan.congvienchuc.dto.response.PayRiseWarningDTO;
+import com.vanthan.congvienchuc.dto.response.SalaryHistoryDTO;
+import com.vanthan.congvienchuc.dto.request.SaveSalaryHistoryRequest;
 import com.vanthan.congvienchuc.entity.DisciplineAndReward;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.EvaluationClassification;

@@ -1,7 +1,7 @@
 import { apiRequest } from '@/shared/api/http'
 import { ApiError } from '@/shared/auth/authApi'
 
-export function toFamilyRelationRequest(draft) {
+function toFamilyRelationRequest(draft) {
   const year = draft.birthYear ? Number(draft.birthYear) : null
   return {
     relationship: draft.relation ? draft.relation.trim() : null,
@@ -15,7 +15,7 @@ export function toFamilyRelationRequest(draft) {
   }
 }
 
-export function fromFamilyRelationDTO(dto) {
+function fromFamilyRelationDTO(dto) {
   return {
     id: dto.relationId,
     groupId: dto.side === 'SPOUSE' ? 'spouse' : 'self',

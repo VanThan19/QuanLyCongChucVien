@@ -8,5 +8,4 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ContractRepository extends JpaRepository<Contract, Integer> {
     List<Contract> findByEmployeeIdOrderByEffectiveDateDesc(Integer employeeId);
-    List<Contract> findByStatusOrderByEffectiveDateDesc(String status);
 }

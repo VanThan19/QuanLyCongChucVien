@@ -1,12 +1,12 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.AllUnitsEvaluationSummaryDTO;
-import com.vanthan.congvienchuc.dto.HrDashboardStatsDTO;
-import com.vanthan.congvienchuc.dto.HrUnitEvaluationDetailDTO;
-import com.vanthan.congvienchuc.dto.TransferEmployeeRequest;
-import com.vanthan.congvienchuc.dto.RetiringSoonEmployeeDTO;
-import com.vanthan.congvienchuc.dto.SeparateEmployeeRequest;
-import com.vanthan.congvienchuc.dto.SeparatedEmployeeDTO;
+import com.vanthan.congvienchuc.dto.response.AllUnitsEvaluationSummaryDTO;
+import com.vanthan.congvienchuc.dto.response.HrDashboardStatsDTO;
+import com.vanthan.congvienchuc.dto.response.HrUnitEvaluationDetailDTO;
+import com.vanthan.congvienchuc.dto.request.TransferEmployeeRequest;
+import com.vanthan.congvienchuc.dto.response.RetiringSoonEmployeeDTO;
+import com.vanthan.congvienchuc.dto.request.SeparateEmployeeRequest;
+import com.vanthan.congvienchuc.dto.response.SeparatedEmployeeDTO;
 import java.util.List;
 
 public interface HrManagerService {

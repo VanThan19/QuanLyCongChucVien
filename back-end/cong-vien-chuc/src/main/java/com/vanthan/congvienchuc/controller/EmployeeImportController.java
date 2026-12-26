@@ -1,6 +1,6 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.EmployeeImportResult;
+import com.vanthan.congvienchuc.dto.response.EmployeeImportResult;
 import com.vanthan.congvienchuc.exception.BadRequestException;
 import com.vanthan.congvienchuc.service.EmployeeImportService;
 import io.swagger.v3.oas.annotations.Operation;

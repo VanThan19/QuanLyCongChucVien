@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.dto.WorkHistoryDTO;
-import com.vanthan.congvienchuc.dto.WorkHistoryRequest;
+import com.vanthan.congvienchuc.dto.response.WorkHistoryDTO;
+import com.vanthan.congvienchuc.dto.request.WorkHistoryRequest;
 import com.vanthan.congvienchuc.service.WorkHistoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

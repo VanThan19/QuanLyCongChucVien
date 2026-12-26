@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.service;
 
-import com.vanthan.congvienchuc.dto.DisciplineAndRewardDTO;
-import com.vanthan.congvienchuc.dto.SaveDisciplineAndRewardRequest;
+import com.vanthan.congvienchuc.dto.response.DisciplineAndRewardDTO;
+import com.vanthan.congvienchuc.dto.request.SaveDisciplineAndRewardRequest;
 import java.util.List;
 
 public interface DisciplineAndRewardService {
