@@ -1,12 +1,13 @@
 import { staffCategoryLabel } from '@/shared/data/staffCategory'
 import { downloadCsv } from '@/shared/utils/csv'
 import { fetchEmployees } from '../api/hrManagerApi'
+import { profileStatus } from '@/shared/data/profileStatus'
 
 const PAGE_SIZE = 500
 
 const HEADERS = [
-  'STT', 'Mã Cán Bộ', 'Họ và Tên', 'Giới Tính', 'Ngày Sinh', 'Đơn Vị Công Tác', 'Chức Vụ Hiện Tại',
-  'Loại Cán Bộ', 'Ngạch', 'Học Vị Cao Nhất', 'Số CCCD', 'Trạng Thái Hồ Sơ',
+  'STT', 'Mã cán bộ', 'Họ và tên', 'Giới tính', 'Ngày sinh', 'Đơn vị công tác', 'Chức vụ hiện tại',
+  'Loại cán bộ', 'Ngạch', 'Học vị cao nhất', 'Số CCCD', 'Trạng thái hồ sơ',
 ]
 
 /**
@@ -36,7 +37,7 @@ export async function exportStaffList({ filters = {}, match = () => true, fileNa
     emp.civilServiceRank,
     emp.highestQualification,
     emp.identityNumber ? `'${emp.identityNumber}` : '',
-    emp.profileStatus === 'APPROVED' ? 'Đã chuẩn hóa' : 'Đang cập nhật',
+    profileStatus(emp.profileStatus).label,
   ]))
   return matched.length
 }

@@ -202,7 +202,7 @@ export default function AdminHome() {
       showToast('Không có dữ liệu tài khoản để xuất', 'error')
       return
     }
-    const headers = ['STT', 'Tên Đăng Nhập', 'Họ và Tên', 'Đơn Vị', 'Email', 'Số Điện Thoại', 'Các Vai Trò', 'Trạng Thái']
+    const headers = ['STT', 'Tên đăng nhập', 'Họ và tên', 'Đơn vị', 'Email', 'Số điện thoại', 'Các vai trò', 'Trạng thái']
     const rows = users.map((u, idx) => [
       idx + 1,
       u.username,
@@ -413,12 +413,12 @@ export default function AdminHome() {
                   <table className={TABLE_CLASSES.table}>
                     <thead>
                       <tr className={TABLE_CLASSES.theadRow}>
-                        <th className={TABLE_CLASSES.th}>Tài Khoản / Cán Bộ</th>
-                        <th className={TABLE_CLASSES.th}>Đơn Vị Công Tác</th>
-                        <th className={TABLE_CLASSES.th}>Liên Hệ</th>
-                        <th className={TABLE_CLASSES.th}>Vai Trò</th>
-                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng Thái</th>
-                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao Tác</th>
+                        <th className={TABLE_CLASSES.th}>Tài khoản / cán bộ</th>
+                        <th className={TABLE_CLASSES.th}>Đơn vị công tác</th>
+                        <th className={TABLE_CLASSES.th}>Liên hệ</th>
+                        <th className={TABLE_CLASSES.th}>Vai trò</th>
+                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng thái</th>
+                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao tác</th>
                       </tr>
                     </thead>
                     <tbody className={TABLE_CLASSES.tbody}>
@@ -521,7 +521,7 @@ export default function AdminHome() {
             <div className="border border-gray-200 bg-white px-3.5 py-2.5 flex items-center justify-between gap-2">
               <div>
                 <h3 className="font-semibold text-gray-900 text-[13px]">
-                  Danh Mục Cơ Cấu Tổ Chức Đơn Vị Trực Thuộc
+                  Danh mục cơ cấu tổ chức đơn vị trực thuộc
                 </h3>
               </div>
 
@@ -555,11 +555,11 @@ export default function AdminHome() {
                     <thead>
                       <tr className={TABLE_CLASSES.theadRow}>
                         <th className={`${TABLE_CLASSES.th} w-14 text-center`}>ID</th>
-                        <th className={TABLE_CLASSES.th}>Mã Đơn Vị</th>
-                        <th className={TABLE_CLASSES.th}>Tên Đơn Vị / Bộ Phận</th>
-                        <th className={TABLE_CLASSES.th}>Mô Tả Chức Năng</th>
-                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng Thái</th>
-                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao Tác</th>
+                        <th className={TABLE_CLASSES.th}>Mã đơn vị</th>
+                        <th className={TABLE_CLASSES.th}>Tên đơn vị / bộ phận</th>
+                        <th className={TABLE_CLASSES.th}>Mô tả chức năng</th>
+                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng thái</th>
+                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao tác</th>
                       </tr>
                     </thead>
                     <tbody className={TABLE_CLASSES.tbody}>
@@ -618,7 +618,7 @@ export default function AdminHome() {
             <div className={TABLE_CLASSES.wrapper}>
               <div className="px-4 py-2 border-b border-gray-200 flex items-center justify-between">
                 <h3 className="font-semibold text-gray-900 text-[13px]">
-                  Phân Bổ Tài Khoản Theo Nhóm Quyền
+                  Phân bổ tài khoản theo nhóm quyền
                 </h3>
                 <button
                   onClick={() => {
@@ -635,10 +635,10 @@ export default function AdminHome() {
                 <table className={TABLE_CLASSES.table}>
                   <thead>
                     <tr className={TABLE_CLASSES.theadRow}>
-                      <th className={TABLE_CLASSES.th}>Tên Nhóm Vai Trò</th>
-                      <th className={`${TABLE_CLASSES.th} text-right`}>Tổng Tài Khoản</th>
-                      <th className={`${TABLE_CLASSES.th} text-right`}>Đang Hoạt Động</th>
-                      <th className={`${TABLE_CLASSES.thLast} text-right`}>Đang Khóa</th>
+                      <th className={TABLE_CLASSES.th}>Tên nhóm vai trò</th>
+                      <th className={`${TABLE_CLASSES.th} text-right`}>Tổng tài khoản</th>
+                      <th className={`${TABLE_CLASSES.th} text-right`}>Đang hoạt động</th>
+                      <th className={`${TABLE_CLASSES.thLast} text-right`}>Đang khóa</th>
                     </tr>
                   </thead>
                   <tbody className={TABLE_CLASSES.tbody}>

@@ -147,7 +147,7 @@ export default function UnitAiReportTab() {
               title="Xuất văn bản báo cáo hành chính ra file Word"
             >
               <FileDown className="h-4 w-4" />
-              <span>Xuất Báo Cáo Word (.doc)</span>
+              <span>Xuất báo cáo Word (.doc)</span>
             </button>
 
             <button
@@ -157,7 +157,7 @@ export default function UnitAiReportTab() {
               className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-95 disabled:opacity-50 transition"
             >
               <Printer className="h-4 w-4 text-slate-500" />
-              <span>In Báo Cáo</span>
+              <span>In báo cáo</span>
             </button>
 
             <button
@@ -198,7 +198,7 @@ export default function UnitAiReportTab() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-4">
             <div className="rounded-md border border-slate-200 bg-white p-4 shadow-xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500">Trình Độ Tiến Sĩ</span>
+                <span className="text-xs font-semibold text-slate-500">Trình độ tiến sĩ</span>
               </div>
               <div className="mt-2 flex items-baseline gap-2">
                 <span className="text-2xl font-black text-slate-900">{reportData.doctorCount}</span>
@@ -208,7 +208,7 @@ export default function UnitAiReportTab() {
 
             <div className="rounded-md border border-slate-200 bg-white p-4 shadow-xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500">Trình Độ Thạc Sĩ</span>
+                <span className="text-xs font-semibold text-slate-500">Trình độ thạc sĩ</span>
               </div>
               <div className="mt-2 flex items-baseline gap-2">
                 <span className="text-2xl font-black text-slate-900">{reportData.masterCount}</span>
@@ -218,7 +218,7 @@ export default function UnitAiReportTab() {
 
             <div className="rounded-md border border-slate-200 bg-white p-4 shadow-xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-500">Tỷ Lệ Đảng Viên</span>
+                <span className="text-xs font-semibold text-slate-500">Tỷ lệ Đảng viên</span>
               </div>
               <div className="mt-2 flex items-baseline gap-2">
                 <span className="text-2xl font-black text-slate-900">{reportData.partyMemberCount}</span>
@@ -228,7 +228,7 @@ export default function UnitAiReportTab() {
 
             <div className="rounded-md border border-amber-200 bg-amber-50/40 p-4 shadow-xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-amber-800">Dự Báo Nghỉ Hưu (1-3 năm)</span>
+                <span className="text-xs font-semibold text-amber-800">Dự báo nghỉ hưu (1-3 năm)</span>
               </div>
               <div className="mt-2 flex items-baseline gap-2">
                 <span className="text-2xl font-black text-amber-900">{reportData.retiringSoonCount}</span>
@@ -258,7 +258,7 @@ export default function UnitAiReportTab() {
                   <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
                     <tr>
                       <th className="py-2.5 px-4">Mã CB</th>
-                      <th className="py-2.5 px-4">Họ và Tên</th>
+                      <th className="py-2.5 px-4">Họ và tên</th>
                       <th className="py-2.5 px-4">Chức vụ hiện tại</th>
                       <th className="py-2.5 px-4">Năm sinh</th>
                       <th className="py-2.5 px-4">Ngày nghỉ hưu</th>
@@ -293,7 +293,7 @@ export default function UnitAiReportTab() {
             <div className="rounded-md border border-emerald-200 bg-white p-5 shadow-xs space-y-3">
               <div className="flex items-center gap-2 border-b border-emerald-100 pb-2.5 text-emerald-800">
                 <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                <h3 className="text-xs font-bold uppercase tracking-wider">Điểm Mạnh Nổi Bật</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider">Điểm mạnh nổi bật</h3>
               </div>
               <ul className="space-y-2 text-xs text-slate-700">
                 {reportData.strengths?.map((item, idx) => (
@@ -309,7 +309,7 @@ export default function UnitAiReportTab() {
             <div className="rounded-md border border-rose-200 bg-white p-5 shadow-xs space-y-3">
               <div className="flex items-center gap-2 border-b border-rose-100 pb-2.5 text-rose-800">
                 <AlertTriangle className="h-5 w-5 text-rose-600" />
-                <h3 className="text-xs font-bold uppercase tracking-wider">Thách Thức & Rủi Ro</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider">Thách thức & rủi ro</h3>
               </div>
               <ul className="space-y-2 text-xs text-slate-700">
                 {reportData.risksAndChallenges?.map((item, idx) => (
@@ -325,7 +325,7 @@ export default function UnitAiReportTab() {
             <div className="rounded-md border border-blue-200 bg-white p-5 shadow-xs space-y-3">
               <div className="flex items-center gap-2 border-b border-blue-100 pb-2.5 text-blue-800">
                 <TrendingUp className="h-5 w-5 text-blue-600" />
-                <h3 className="text-xs font-bold uppercase tracking-wider">Khuyến Nghị Hành Động</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider">Khuyến nghị hành động</h3>
               </div>
               <ul className="space-y-2 text-xs text-slate-700">
                 {reportData.strategicRecommendations?.map((item, idx) => (
@@ -345,7 +345,7 @@ export default function UnitAiReportTab() {
               <div className="flex items-center gap-2.5">
                 <FileText className="h-5 w-5 text-blue-600" />
                 <h3 className="text-sm font-bold text-slate-900">
-                  Văn Bản Báo Cáo Tổng Kết Đơn Vị
+                  Văn bản báo cáo tổng kết đơn vị
                 </h3>
               </div>
               <button

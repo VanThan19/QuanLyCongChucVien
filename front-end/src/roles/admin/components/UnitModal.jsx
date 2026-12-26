@@ -152,7 +152,7 @@ export default function UnitModal({ isOpen, onClose, unit, token, onSuccess }) {
               type="text"
               value={formData.unitName}
               onChange={(e) => setFormData({ ...formData, unitName: e.target.value })}
-              placeholder="VD: Khoa Công Nghệ Thông Tin & Truyền Thông"
+              placeholder="VD: khoa công nghệ thông tin & truyền thông"
               className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
             />
           </div>
@@ -182,7 +182,7 @@ export default function UnitModal({ isOpen, onClose, unit, token, onSuccess }) {
               disabled={submitting}
               className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-xs transition disabled:opacity-50"
             >
-              {submitting ? 'Đang lưu...' : isEditing ? 'Lưu Thay Đổi' : 'Tạo Đơn Vị'}
+              {submitting ? 'Đang lưu...' : isEditing ? 'Lưu thay đổi' : 'Tạo đơn vị'}
             </button>
           </div>
         </form>

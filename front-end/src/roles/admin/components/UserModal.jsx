@@ -390,7 +390,7 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
               disabled={submitting}
               className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-xs transition flex items-center gap-2 disabled:opacity-50"
             >
-              {submitting ? 'Đang lưu...' : isEditing ? 'Lưu Thay Đổi' : 'Tạo Tài Khoản'}
+              {submitting ? 'Đang lưu...' : isEditing ? 'Lưu thay đổi' : 'Tạo tài khoản'}
             </button>
           </div>
         </form>

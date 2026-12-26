@@ -104,7 +104,7 @@ export default function SalaryAndEvaluationPage() {
 
   const tabs = [
     { id: 'SALARY', label: `Quá trình lương (${countOf('SALARY', salaries)})` },
-    { id: 'EVALUATIONS', label: `Đánh giá Thi đua (${countOf('EVALUATIONS', evaluations)})` },
+    { id: 'EVALUATIONS', label: `Đánh giá thi đua (${countOf('EVALUATIONS', evaluations)})` },
     { id: 'CONTRACTS', label: `Hợp đồng làm việc (${countOf('CONTRACTS', contracts)})` },
     { id: 'DISCIPLINE', label: `Khen thưởng & Kỷ luật (${countOf('DISCIPLINE', disciplineRewards)})` },
   ]
@@ -112,7 +112,7 @@ export default function SalaryAndEvaluationPage() {
   return (
     <div className="min-h-screen bg-gray-50/50">
       <EnterpriseHeader
-        title="Lương, Hợp đồng & Kết quả Thi đua"
+        title="Lương, hợp đồng & kết quả thi đua"
         actions={
           <button
             type="button"
@@ -301,7 +301,7 @@ export default function SalaryAndEvaluationPage() {
                           <td className={`${TABLE_CLASSES.td} text-center font-mono text-xs text-gray-700 tabular-nums`}>
                             {c.expirationDate ? formatDate(c.expirationDate) : 'Vô thời hạn'}
                           </td>
-                          <td className={`${TABLE_CLASSES.tdLast} text-xs text-gray-700`}>{c.signerName || 'Thủ trưởng Cơ quan'}</td>
+                          <td className={`${TABLE_CLASSES.tdLast} text-xs text-gray-700`}>{c.signerName || 'Thủ trưởng cơ quan'}</td>
                         </tr>
                       ))}
                     </tbody>

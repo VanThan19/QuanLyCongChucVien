@@ -61,19 +61,19 @@ export function exportEvaluationsToCsv(evaluations, summary, year) {
   const BOM = '\uFEFF';
   const headers = [
     'STT',
-    'Mã Cán Bộ',
-    'Họ và Tên',
-    'Giới Tính',
-    'Chức Vụ Hiện Tại',
+    'Mã cán bộ',
+    'Họ và tên',
+    'Giới tính',
+    'Chức vụ hiện tại',
     'Ngạch',
-    'Học Vị / Chuyên Môn',
-    'Năm Đánh Giá',
-    'Điểm Tiêu Chí Chung',
-    'Điểm Kết Quả Nhiệm Vụ',
-    'Kết Quả Xếp Loại',
-    'Ghi Chú / Đề Xuất Khen Thưởng',
-    'Trạng Thái',
-    'Người Đánh Giá',
+    'Học vị / chuyên môn',
+    'Năm đánh giá',
+    'Điểm tiêu chí chung',
+    'Điểm kết quả nhiệm vụ',
+    'Kết quả xếp loại',
+    'Ghi chú / đề xuất khen thưởng',
+    'Trạng thái',
+    'Người đánh giá',
   ];
 
   const rows = evaluations.map((item, index) => [

@@ -37,36 +37,15 @@ import ProfileFormSection from '../components/ProfileFormSection'
 import { personalProfileSections } from '../data/personalProfileForm'
 import { formatDateTime } from '@/shared/utils/date'
 import { confirmDialog } from '@/shared/utils/confirmDialog'
+import { profileStatus } from '@/shared/data/profileStatus'
 
 function ProfileStatusBadge({ status }) {
-  switch (status) {
-    case 'PENDING':
-      return (
-        <span className="inline-block rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0 text-xs font-medium text-amber-800 leading-5">
-          Đang chờ thẩm tra
-        </span>
-      )
-    case 'APPROVED':
-    case 'ACTIVE':
-      return (
-        <span className="inline-block rounded-md border border-gray-800 bg-gray-800 px-1.5 py-0 text-xs font-medium text-white leading-5">
-          Đã duyệt chính thức
-        </span>
-      )
-    case 'REJECTED':
-      return (
-        <span className="inline-block rounded-md border border-rose-300 bg-rose-50 px-1.5 py-0 text-xs font-medium text-rose-700 leading-5">
-          Bị từ chối thẩm tra
-        </span>
-      )
-    case 'DRAFT':
-    default:
-      return (
-        <span className="inline-block rounded-md border border-gray-300 bg-gray-100 px-1.5 py-0 text-xs font-medium text-gray-700 leading-5">
-          Hồ sơ bản nháp
-        </span>
-      )
-  }
+  const { label, cls } = profileStatus(status)
+  return (
+    <span className={`inline-block rounded-md border px-1.5 py-0 text-xs font-medium leading-5 ${cls}`}>
+      {label}
+    </span>
+  )
 }
 
 function validate(draft) {

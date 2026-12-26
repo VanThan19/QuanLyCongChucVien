@@ -24,6 +24,7 @@ import {
 } from '../api/unitEmployeeApi';
 import { formatDateTime, formatDay } from '@/shared/utils/date'
 import { confirmDialog } from '@/shared/utils/confirmDialog'
+import { profileStatus } from '@/shared/data/profileStatus'
 
 const getInitials = (fullName = '') => {
   if (!fullName) return 'CB';
@@ -54,15 +55,6 @@ const isTccbExclusiveField = (field) => {
     f.includes('bhxh') ||
     f.includes('vào đảng')
   );
-};
-
-const PROFILE_STATUS_LABELS = {
-  DRAFT: 'Bản nháp',
-  PENDING: 'Chờ duyệt',
-  REJECTED: 'Bị trả lại',
-  APPROVED: 'Đã duyệt',
-  ACTIVE: 'Đã duyệt',
-  INACTIVE: 'Ngừng hoạt động',
 };
 
 export default function UnitManagerHome() {
@@ -158,7 +150,7 @@ export default function UnitManagerHome() {
           setUnitInfo({
             unitId: effectiveUnitId,
             unitCode: `DV${String(effectiveUnitId).padStart(2, '0')}`,
-            unitName: user?.unitName || `Đơn Vị ${effectiveUnitId}`,
+            unitName: user?.unitName || `Đơn vị ${effectiveUnitId}`,
             description: 'Quản lý danh sách, hồ sơ trích ngang, bổ nhiệm và theo dõi cán bộ thuộc đơn vị.'
           });
         }
@@ -895,12 +887,12 @@ export default function UnitManagerHome() {
                           />
                         </th>
                         <th className="px-2.5 py-2 w-11 text-center border-r border-gray-200">STT</th>
-                        <th className={TABLE_CLASSES.th}>Cán Bộ / Nhân Sự</th>
-                        <th className={TABLE_CLASSES.th}>Chức Vụ &amp; Ngạch</th>
-                        <th className={TABLE_CLASSES.th}>Trình Độ &amp; Chuyên Môn</th>
-                        <th className={TABLE_CLASSES.th}>CCCD Định Danh</th>
-                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng Thái</th>
-                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao Tác</th>
+                        <th className={TABLE_CLASSES.th}>Cán bộ / nhân sự</th>
+                        <th className={TABLE_CLASSES.th}>Chức vụ &amp; ngạch</th>
+                        <th className={TABLE_CLASSES.th}>Trình độ &amp; chuyên môn</th>
+                        <th className={TABLE_CLASSES.th}>CCCD định danh</th>
+                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng thái</th>
+                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao tác</th>
                       </tr>
                     </thead>
                     <tbody className={TABLE_CLASSES.tbody}>
@@ -988,7 +980,7 @@ export default function UnitManagerHome() {
                                 </button>
                               ) : (
                                 <span className="inline-block px-1.5 py-0 rounded-md bg-gray-100 text-xs font-medium text-gray-700 border border-gray-300 leading-5">
-                                  {PROFILE_STATUS_LABELS[staff.status] || PROFILE_STATUS_LABELS.DRAFT}
+                                  {profileStatus(staff.status).label}
                                 </span>
                               )}
                             </td>
@@ -1106,11 +1098,11 @@ export default function UnitManagerHome() {
                     <thead>
                       <tr className={TABLE_CLASSES.theadRow}>
                         <th className={`${TABLE_CLASSES.th} w-14 text-center`}>Mã YC</th>
-                        <th className={TABLE_CLASSES.th}>Cán Bộ Đề Nghị</th>
-                        <th className={TABLE_CLASSES.th}>Nội Dung Đề Xuất</th>
-                        <th className={TABLE_CLASSES.th}>Đối Chiếu (Cũ → Mới)</th>
-                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng Thái</th>
-                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao Tác</th>
+                        <th className={TABLE_CLASSES.th}>Cán bộ đề nghị</th>
+                        <th className={TABLE_CLASSES.th}>Nội dung đề xuất</th>
+                        <th className={TABLE_CLASSES.th}>Đối chiếu (cũ → Mới)</th>
+                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng thái</th>
+                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao tác</th>
                       </tr>
                     </thead>
                     <tbody className={TABLE_CLASSES.tbody}>
@@ -1268,7 +1260,7 @@ export default function UnitManagerHome() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">
-                    {reviewAction === 'APPROVED' ? 'Phê Duyệt Đề Nghị Cập Nhật Hồ Sơ' : 'Từ Chối Đề Nghị Cập Nhật'}
+                    {reviewAction === 'APPROVED' ? 'Phê duyệt đề nghị cập nhật hồ sơ' : 'Từ chối đề nghị cập nhật'}
                   </h3>
                   <p className="text-xs text-slate-500">Mã yêu cầu: #{selectedRequest.requestId}</p>
                 </div>
@@ -1333,7 +1325,7 @@ export default function UnitManagerHome() {
                   }`}
                 >
                   {submittingReview && <RefreshCw className="h-3.5 w-3.5 animate-spin" />}
-                  <span>{reviewAction === 'APPROVED' ? 'Xác Nhận Phê Duyệt' : 'Xác Nhận Từ Chối'}</span>
+                  <span>{reviewAction === 'APPROVED' ? 'Xác nhận phê duyệt' : 'Xác nhận từ chối'}</span>
                 </button>
               </div>
             </form>

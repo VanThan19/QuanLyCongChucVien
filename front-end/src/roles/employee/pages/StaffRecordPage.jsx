@@ -9,6 +9,7 @@ import { getStaffRecord } from '../api/staffRecordApi'
 import StaffRecordDocument from '../components/StaffRecordDocument'
 import { exportStaffRecordToWord } from '../utils/exportStaffRecordWord'
 import { DocumentSkeleton } from '@/shared/components/Skeleton'
+import { profileStatus } from '@/shared/data/profileStatus'
 
 const quickSections = [
   { id: 'sec-personal', label: '01. Bản thân & Tuyển dụng' },
@@ -156,23 +157,9 @@ export default function StaffRecordPage() {
               <span>{recordData?.profile?.birthName || user?.fullName || 'Hồ sơ cá nhân'}</span>
               <span>•</span>
               <span
-                className={`inline-block rounded-md px-1.5 py-0 text-xs font-medium border leading-4 ${
-                  recordData?.profile?.profileStatus === 'APPROVED'
-                    ? 'bg-gray-800 text-white border-gray-800'
-                    : recordData?.profile?.profileStatus === 'PENDING'
-                    ? 'bg-amber-50 text-amber-800 border-amber-300'
-                    : recordData?.profile?.profileStatus === 'REJECTED'
-                    ? 'bg-rose-50 text-rose-700 border-rose-300'
-                    : 'bg-gray-100 text-gray-700 border-gray-300'
-                }`}
+                className={`inline-block rounded-md px-1.5 py-0 text-xs font-medium border leading-4 ${profileStatus(recordData?.profile?.profileStatus).cls}`}
               >
-                {recordData?.profile?.profileStatus === 'APPROVED'
-                  ? 'Đã phê duyệt'
-                  : recordData?.profile?.profileStatus === 'PENDING'
-                  ? 'Đang chờ xác nhận'
-                  : recordData?.profile?.profileStatus === 'REJECTED'
-                  ? 'Cần bổ sung'
-                  : 'Bản nháp'}
+                {profileStatus(recordData?.profile?.profileStatus).label}
               </span>
             </span>
           }

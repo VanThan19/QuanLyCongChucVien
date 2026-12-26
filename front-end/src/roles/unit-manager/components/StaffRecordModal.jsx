@@ -229,7 +229,7 @@ export default function StaffRecordModal({
               title="Xuất hồ sơ sang file Microsoft Word chuẩn Mẫu 2C-BNV"
             >
               <FileDown className="h-4 w-4" />
-              <span className="hidden sm:inline">Xuất File Word (.doc)</span>
+              <span className="hidden sm:inline">Xuất file Word (.doc)</span>
               <span className="sm:hidden">Word</span>
             </button>
 

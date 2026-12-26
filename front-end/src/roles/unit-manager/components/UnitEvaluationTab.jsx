@@ -477,7 +477,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
             <div className="flex items-center gap-2 flex-wrap">
               <Award className="h-4 w-4 text-gray-500" />
               <h2 className="text-[13px] font-semibold text-gray-900">
-                Đánh Giá &amp; Xếp Loại Cán Bộ ({summary?.scored ? 'thang 100 điểm, NĐ 233/2026 và NĐ 335/2025' : 'Nghị định 90/2020/NĐ-CP'})
+                Đánh giá &amp; xếp loại cán bộ ({summary?.scored ? 'thang 100 điểm, NĐ 233/2026 và NĐ 335/2025' : 'Nghị định 90/2020/NĐ-CP'})
               </h2>
               <div className="flex items-center gap-1">
                 <span className="text-xs text-gray-500">Năm:</span>
@@ -823,12 +823,12 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
               <thead>
                 <tr className={TABLE_CLASSES.theadRow}>
                   <th className="px-2.5 py-2 w-12 text-center border-r border-gray-200">STT</th>
-                  <th className={TABLE_CLASSES.th}>Cán Bộ</th>
-                  <th className={TABLE_CLASSES.th}>Chức Vụ / Học Vị</th>
+                  <th className={TABLE_CLASSES.th}>Cán bộ</th>
+                  <th className={TABLE_CLASSES.th}>Chức vụ / học vị</th>
                   {summary?.scored && <th className={TABLE_CLASSES.th}>Điểm (chung 30 + nhiệm vụ 70)</th>}
-                  <th className={TABLE_CLASSES.th}>Xếp Loại</th>
-                  <th className={TABLE_CLASSES.th}>Nhận Xét / Đề Xuất</th>
-                  <th className={`${TABLE_CLASSES.thLast} w-24 text-center`}>Trạng Thái</th>
+                  <th className={TABLE_CLASSES.th}>Xếp loại</th>
+                  <th className={TABLE_CLASSES.th}>Nhận xét / đề xuất</th>
+                  <th className={`${TABLE_CLASSES.thLast} w-24 text-center`}>Trạng thái</th>
                 </tr>
               </thead>
               <tbody className={TABLE_CLASSES.tbody}>
@@ -944,11 +944,12 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
                         <input
                           type="text"
                           value={currentNote}
+                          title={currentNote}
                           disabled={rowLocked}
                           readOnly={rowLocked}
                           onChange={(e) => !rowLocked && handleNoteChange(item.employeeId, e.target.value)}
                           placeholder={rowLocked ? '(Không có ghi chú)' : 'Ghi chú thành tích...'}
-                          className={`w-full rounded-md border px-2 py-1 text-xs transition ${
+                          className={`w-full min-w-[220px] rounded-md border px-2 py-1 text-xs transition ${
                             rowLocked
                               ? 'border-transparent bg-transparent text-gray-700 cursor-default focus:outline-none'
                               : 'border-gray-300 bg-white text-gray-800 focus:border-blue-700 focus:outline-none'
@@ -1017,7 +1018,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">
-                    Xác Nhận Nộp Kết Quả Đánh Giá Năm {selectedYear}
+                    Xác nhận nộp kết quả đánh giá năm {selectedYear}
                   </h3>
                   <p className="text-xs text-slate-500">
                     Gửi biên bản họp xét thi đua lên Phòng Tổ chức Cán bộ
@@ -1055,7 +1056,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
               <div className="rounded-md bg-blue-50/80 p-3.5 border border-blue-200/80 text-xs text-blue-800">
                 <p className="font-semibold mb-1">Quy định thẩm định:</p>
                 <p>
-                  Sau khi nộp, Phòng Tổ chức Cán bộ và Hội đồng Thi đua - Khen thưởng Cấp Cơ Quan sẽ thẩm định dựa trên biên bản họp đơn vị và tổng hợp trình Thủ trưởng Cơ Quan phê duyệt chính thức.
+                  Sau khi nộp, Phòng Tổ chức Cán bộ và Hội đồng Thi đua - Khen thưởng cấp cơ quan sẽ thẩm định dựa trên biên bản họp đơn vị và tổng hợp trình Thủ trưởng cơ quan phê duyệt chính thức.
                 </p>
               </div>
 
@@ -1066,7 +1067,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
                   disabled={submitting}
                   className="rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
                 >
-                  Hủy Bỏ
+                  Hủy bỏ
                 </button>
                 <button
                   type="button"
@@ -1074,7 +1075,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
                   disabled={submitting}
                   className="rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 shadow-xs active:scale-95 transition"
                 >
-                  {submitting ? 'Đang gửi...' : 'Xác Nhận Gửi Lên Phòng TCCB'}
+                  {submitting ? 'Đang gửi...' : 'Xác nhận gửi lên phòng TCCB'}
                 </button>
               </div>
             </div>

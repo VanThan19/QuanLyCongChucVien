@@ -98,7 +98,7 @@ export default function ResetPasswordModal({ isOpen, onClose, user, token, onSuc
               disabled={submitting}
               className="px-5 py-2 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-md shadow-xs transition disabled:opacity-50"
             >
-              {submitting ? 'Đang xử lý...' : 'Xác Nhận Cấp Lại'}
+              {submitting ? 'Đang xử lý...' : 'Xác nhận cấp lại'}
             </button>
           </div>
         </form>

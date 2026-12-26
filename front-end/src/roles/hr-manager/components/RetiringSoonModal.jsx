@@ -59,17 +59,17 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
     if (!filteredList.length) return
     const headers = [
       'STT',
-      'Mã Cán Bộ',
-      'Họ và Tên',
-      'Giới Tính',
-      'Ngày Sinh',
-      'Tuổi Hiện Tại',
-      'Đơn Vị Công Tác',
-      'Chức Vụ Hiện Tại',
-      'Học Vị',
-      'Tuổi Nghỉ Hưu',
-      'Ngày Nghỉ Hưu',
-      'Thời Gian Còn Lại'
+      'Mã cán bộ',
+      'Họ và tên',
+      'Giới tính',
+      'Ngày sinh',
+      'Tuổi hiện tại',
+      'Đơn vị công tác',
+      'Chức vụ hiện tại',
+      'Học vị',
+      'Tuổi nghỉ hưu',
+      'Ngày nghỉ hưu',
+      'Thời gian còn lại'
     ]
     const rows = filteredList.map((item, idx) => [
       idx + 1,
@@ -110,7 +110,7 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
               <Calendar className="w-5 h-5 text-amber-100" />
             </div>
             <div>
-              <h3 className="text-base font-bold">Kế Hoạch & Quy Hoạch Cán Bộ Cận Nghỉ Hưu Toàn Cơ Quan</h3>
+              <h3 className="text-base font-bold">Kế hoạch & quy hoạch cán bộ cận nghỉ hưu toàn cơ quan</h3>
               <p className="text-xs text-amber-100">
                 Cán bộ còn ≤ 3 năm công tác hoặc đã quá tuổi. Tuổi nghỉ hưu tăng dần theo tháng sinh (NĐ 135/2020/NĐ-CP)
               </p>
@@ -185,7 +185,7 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-md shadow-xs transition disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Xuất Excel Danh Sách</span>
+            <span>Xuất Excel danh sách</span>
           </button>
         </div>
 
@@ -206,14 +206,14 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
             <table className="w-full text-left border-collapse text-xs">
               <thead className="sticky top-0 bg-slate-100 border-b border-slate-200 text-slate-600 font-semibold uppercase">
                 <tr>
-                  <th className="py-3 px-4">Cán Bộ</th>
-                  <th className="py-3 px-4">Đơn Vị</th>
-                  <th className="py-3 px-4">Chức Vụ / Học Vị</th>
-                  <th className="py-3 px-4 text-center">Năm Sinh / Tuổi</th>
-                  <th className="py-3 px-4 text-center">Tuổi Nghỉ Hưu</th>
-                  <th className="py-3 px-4 text-center">Ngày Nghỉ Hưu</th>
-                  <th className="py-3 px-4 text-center">Thời Gian Còn Lại</th>
-                  <th className="py-3 px-4 text-center">Đề Xuất Quy Hoạch</th>
+                  <th className="py-3 px-4">Cán bộ</th>
+                  <th className="py-3 px-4">Đơn vị</th>
+                  <th className="py-3 px-4">Chức vụ / học vị</th>
+                  <th className="py-3 px-4 text-center">Năm sinh / tuổi</th>
+                  <th className="py-3 px-4 text-center">Tuổi nghỉ hưu</th>
+                  <th className="py-3 px-4 text-center">Ngày nghỉ hưu</th>
+                  <th className="py-3 px-4 text-center">Thời gian còn lại</th>
+                  <th className="py-3 px-4 text-center">Đề xuất quy hoạch</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

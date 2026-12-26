@@ -19,6 +19,7 @@ import { getDigitalFiles } from '../api/digitalFileApi'
 import { profileSections } from '../data/profileSections'
 import PortraitImage from '../components/PortraitImage'
 import ProfileLockBanner from '../components/ProfileLockBanner'
+import { profileStatus } from '@/shared/data/profileStatus'
 
 const REQUIRED_FIELDS = [
   { key: 'birthName', label: 'Họ và tên khai sinh' },
@@ -151,7 +152,7 @@ export default function PersonalProfile() {
   return (
     <div className="min-h-screen bg-[#F1F5F9] pb-12 font-sans text-gray-800 antialiased">
       <EnterpriseHeader
-        title="Hồ Sơ Cá Nhân &amp; Sơ Yếu Lý Lịch"
+        title="Hồ sơ cá nhân &amp; sơ yếu lý lịch"
         subtitle={`Cán bộ: ${profile?.birthName || user?.fullName || 'Đồng chí cán bộ'} (@${user?.username || 'cbvc'})`}
         actions={
           <>
@@ -216,13 +217,7 @@ export default function PersonalProfile() {
                           : 'border-gray-300 bg-gray-100 text-gray-700'
                       }`}
                     >
-                      {status === 'APPROVED'
-                        ? 'Đã phê duyệt'
-                        : status === 'PENDING'
-                        ? 'Đang thẩm tra'
-                        : status === 'REJECTED'
-                        ? 'Bị trả lại'
-                        : 'Bản nháp'}
+                      {profileStatus(status).label}
                     </span>
                   </div>
                   <p className="mt-0.5 text-xs text-gray-600">

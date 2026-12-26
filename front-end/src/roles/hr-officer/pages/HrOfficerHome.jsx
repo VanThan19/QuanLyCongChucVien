@@ -40,6 +40,7 @@ import DisciplineRewardsTab from '../components/DisciplineRewardsTab'
 import AuditTrailTab from '../components/AuditTrailTab'
 import { formatDay } from '@/shared/utils/date'
 import { confirmDialog } from '@/shared/utils/confirmDialog'
+import { profileStatus } from '@/shared/data/profileStatus'
 
 const getInitials = (fullName = '') => {
   if (!fullName) return 'CB'
@@ -89,12 +90,6 @@ const PAY_RISE_WARNING_CLASS = {
 
 const OWN_RECORD_NOTE = 'Hồ sơ của chính bạn, do người khác của Phòng TCCB xử lý'
 
-const PROFILE_STATUS_BADGE = {
-  APPROVED: { label: 'Đã chuẩn hóa', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
-  PENDING: { label: 'Chờ thẩm tra', cls: 'bg-amber-50 text-amber-800 border-amber-300' },
-  REJECTED: { label: 'Yêu cầu sửa', cls: 'bg-rose-50 text-rose-700 border-rose-300' },
-  DRAFT: { label: 'Bản nháp', cls: 'bg-gray-100 text-gray-700 border-gray-300' },
-}
 
 const TAB_TITLES = {
   DIRECTORY: 'Danh bạ cán bộ',
@@ -753,9 +748,9 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
       return
     }
     const headers = [
-      'STT', 'Mã CB', 'Họ và Tên', 'Đơn Vị', 'Loại Cán Bộ', 'Mã Ngạch', 'Tên Ngạch',
-      'Chu Kỳ (Năm)', 'Bậc Hiện Tại', 'Hệ Số Hiện Tại', 'Ngày Hưởng',
-      'Đến Hạn Dự Kiến', 'Trạng Thái', 'Dự Kiến Nâng', 'Ghi Chú Kỷ Luật'
+      'STT', 'Mã CB', 'Họ và tên', 'Đơn vị', 'Loại cán bộ', 'Mã ngạch', 'Tên ngạch',
+      'Chu kỳ (năm)', 'Bậc hiện tại', 'Hệ số hiện tại', 'Ngày hưởng',
+      'Đến hạn dự kiến', 'Trạng thái', 'Dự kiến nâng', 'Ghi chú kỷ luật'
     ]
     const rows = filteredPayRises.map((item, idx) => [
       idx + 1,
@@ -891,7 +886,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     }}
                     className="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 focus:outline-none focus:border-blue-700"
                   >
-                    <option value="">-- Tất cả 10 Đơn vị --</option>
+                    <option value="">-- Tất cả 10 đơn vị --</option>
                     {units.map((u) => (
                       <option key={u.unitId} value={u.unitId}>
                         {u.unitCode} - {u.unitName}
@@ -949,8 +944,8 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                   { key: 'CHUA_PHAN_LOAI', label: 'Chưa phân loại' },
                   { key: 'GIANG_VIEN', label: 'Giảng viên' },
                   { key: 'CHUYEN_VIEN', label: 'Chuyên viên' },
-                  { key: 'NU', label: 'Cán bộ Nữ' },
-                  { key: 'NAM', label: 'Cán bộ Nam' },
+                  { key: 'NU', label: 'Cán bộ nữ' },
+                  { key: 'NAM', label: 'Cán bộ nam' },
                   { key: 'DANG_VIEN', label: 'Đảng viên' },
                 ].map((chip) => (
                   <button
@@ -988,20 +983,20 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     <thead>
                       <tr className={TABLE_CLASSES.theadRow}>
                         <th className="px-2.5 py-2 w-11 text-center border-r border-gray-200">STT</th>
-                        <th className={TABLE_CLASSES.th}>Cán Bộ / Nhân Sự</th>
-                        <th className={TABLE_CLASSES.th}>Đơn Vị Công Tác</th>
-                        <th className={TABLE_CLASSES.th}>Chức Vụ &amp; Ngạch</th>
-                        <th className={TABLE_CLASSES.th}>Học Vị &amp; Chuyên Ngành</th>
-                        <th className={TABLE_CLASSES.th}>CCCD Định Danh</th>
-                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng Thái</th>
-                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao Tác</th>
+                        <th className={TABLE_CLASSES.th}>Cán bộ / nhân sự</th>
+                        <th className={TABLE_CLASSES.th}>Đơn vị công tác</th>
+                        <th className={TABLE_CLASSES.th}>Chức vụ &amp; ngạch</th>
+                        <th className={TABLE_CLASSES.th}>Học vị &amp; chuyên ngành</th>
+                        <th className={TABLE_CLASSES.th}>CCCD định danh</th>
+                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng thái</th>
+                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao tác</th>
                       </tr>
                     </thead>
                     <tbody className={TABLE_CLASSES.tbody}>
                       {filteredEmployees.map((staff, idx) => {
                         const stt = page * size + idx + 1
                         const initials = getInitials(staff.birthName)
-                        const badgeInfo = PROFILE_STATUS_BADGE[staff.profileStatus] || PROFILE_STATUS_BADGE.DRAFT
+                        const badgeInfo = profileStatus(staff.profileStatus)
                         const isPending2C = staff.profileStatus === 'PENDING'
                         const isBusy2C = processingProfileActionId === staff.employeeId
                         const own = isOwnRecord(staff.employeeId)
@@ -1224,12 +1219,12 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     <thead>
                       <tr className={TABLE_CLASSES.theadRow}>
                         <th className="px-2.5 py-2 w-11 text-center border-r border-gray-200">STT</th>
-                        <th className={TABLE_CLASSES.th}>Cán Bộ Đề Nghị</th>
-                        <th className={TABLE_CLASSES.th}>Đơn Vị Trực Thuộc</th>
-                        <th className={TABLE_CLASSES.th}>Mục Bổ Sung / Thay Đổi</th>
-                        <th className={`${TABLE_CLASSES.th} text-center`}>Ngày Gửi</th>
-                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng Thái</th>
-                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao Tác</th>
+                        <th className={TABLE_CLASSES.th}>Cán bộ đề nghị</th>
+                        <th className={TABLE_CLASSES.th}>Đơn vị trực thuộc</th>
+                        <th className={TABLE_CLASSES.th}>Mục bổ sung / thay đổi</th>
+                        <th className={`${TABLE_CLASSES.th} text-center`}>Ngày gửi</th>
+                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng thái</th>
+                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao tác</th>
                       </tr>
                     </thead>
                     <tbody className={TABLE_CLASSES.tbody}>
@@ -1301,7 +1296,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
             <div className="border border-gray-200 bg-white px-3.5 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2">
               <div>
                 <h3 className="text-[13px] font-semibold text-gray-900">
-                  Kế Hoạch &amp; Cảnh Báo Nâng Bậc Lương Định Kỳ (NĐ 204/2004/NĐ-CP)
+                  Kế hoạch &amp; cảnh báo nâng bậc lương định kỳ (NĐ 204/2004/NĐ-CP)
                 </h3>
                 <p className="text-xs text-gray-500">
                   Theo dõi chu kỳ 36 tháng (ngạch A1–A3) / 24 tháng (ngạch B–C), kiểm tra kịch khung bậc và tạm hoãn do kỷ luật (TT 08/2013/TT-BNV)
@@ -1439,14 +1434,14 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                       <thead>
                         <tr className={TABLE_CLASSES.theadRow}>
                           <th className="px-2.5 py-2 w-11 text-center border-r border-gray-200">STT</th>
-                          <th className={TABLE_CLASSES.th}>Cán Bộ / Nhân Sự</th>
-                          <th className={TABLE_CLASSES.th}>Đơn Vị Công Tác</th>
-                          <th className={TABLE_CLASSES.th}>Ngạch &amp; Bậc Hiện Tại</th>
-                          <th className={`${TABLE_CLASSES.th} text-center`}>Ngày Hưởng</th>
-                          <th className={`${TABLE_CLASSES.th} text-center`}>Đến Hạn Dự Kiến</th>
-                          <th className={`${TABLE_CLASSES.th} text-center`}>Trạng Thái</th>
-                          <th className={`${TABLE_CLASSES.th} text-center`}>Dự Kiến Nâng</th>
-                          <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao Tác</th>
+                          <th className={TABLE_CLASSES.th}>Cán bộ / nhân sự</th>
+                          <th className={TABLE_CLASSES.th}>Đơn vị công tác</th>
+                          <th className={TABLE_CLASSES.th}>Ngạch &amp; bậc hiện tại</th>
+                          <th className={`${TABLE_CLASSES.th} text-center`}>Ngày hưởng</th>
+                          <th className={`${TABLE_CLASSES.th} text-center`}>Đến hạn dự kiến</th>
+                          <th className={`${TABLE_CLASSES.th} text-center`}>Trạng thái</th>
+                          <th className={`${TABLE_CLASSES.th} text-center`}>Dự kiến nâng</th>
+                          <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao tác</th>
                         </tr>
                       </thead>
                       <tbody className={TABLE_CLASSES.tbody}>
@@ -1608,7 +1603,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                   <Award className="w-5 h-5" />
                 </span>
                 <h3 className="font-bold text-slate-900 text-base">
-                  {editingSalaryId ? 'Chỉnh Sửa Mốc Lương Đã Lưu' : 'Ban Hành Quyết Định Nâng Bậc Lương'}
+                  {editingSalaryId ? 'Chỉnh sửa mốc lương đã lưu' : 'Ban hành quyết định nâng bậc lương'}
                 </h3>
               </div>
               <button
@@ -1761,7 +1756,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                   disabled={submittingPayRise}
                   className="px-4 py-2 rounded-md bg-blue-600 text-xs font-semibold text-white hover:bg-blue-700 active:scale-95 transition"
                 >
-                  {submittingPayRise ? 'Đang lưu...' : (editingSalaryId ? 'Cập Nhật Mốc Lương' : 'Lưu Quyết Định Nâng Bậc')}
+                  {submittingPayRise ? 'Đang lưu...' : (editingSalaryId ? 'Cập nhật mốc lương' : 'Lưu quyết định nâng bậc')}
                 </button>
               </div>
             </form>
@@ -1776,7 +1771,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 gap-3">
               <div>
                 <h3 className="font-bold text-slate-900 text-base">
-                  Lịch Sử Diễn Biến Ngạch Bậc Lương
+                  Lịch sử diễn biến ngạch bậc lương
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Cán bộ: <strong className="text-slate-800">{selectedEmpForSalary?.fullName}</strong> ({selectedEmpForSalary?.employeeCode})
@@ -1816,13 +1811,13 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
                       <tr className="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">
-                        <th className="py-2.5 px-3">Bậc Lương</th>
-                        <th className="py-2.5 px-3">Hệ Số</th>
-                        <th className="py-2.5 px-3">Phụ Cấp</th>
-                        <th className="py-2.5 px-3">Ngày Hưởng</th>
-                        <th className="py-2.5 px-3">Số Quyết Định</th>
-                        <th className="py-2.5 px-3">Trạng Thái</th>
-                        <th className="py-2.5 px-3 text-right">Thao Tác</th>
+                        <th className="py-2.5 px-3">Bậc lương</th>
+                        <th className="py-2.5 px-3">Hệ số</th>
+                        <th className="py-2.5 px-3">Phụ cấp</th>
+                        <th className="py-2.5 px-3">Ngày hưởng</th>
+                        <th className="py-2.5 px-3">Số quyết định</th>
+                        <th className="py-2.5 px-3">Trạng thái</th>
+                        <th className="py-2.5 px-3 text-right">Thao tác</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -1891,7 +1886,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
           <div className="w-full max-w-md rounded-md bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-base">
-                {reviewAction === 'APPROVED' ? 'Thẩm Tra Phê Duyệt Hồ Sơ' : 'Từ Chối Đề Nghị Bổ Sung'}
+                {reviewAction === 'APPROVED' ? 'Thẩm tra phê duyệt hồ sơ' : 'Từ chối đề nghị bổ sung'}
               </h3>
               <button onClick={() => setReviewModalOpen(false)} className="text-slate-400 hover:text-slate-600">
                 <X className="w-5 h-5" />
@@ -1933,7 +1928,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                   reviewAction === 'APPROVED' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-rose-600 hover:bg-rose-700'
                 }`}
               >
-                {submittingReview ? 'Đang lưu...' : reviewAction === 'APPROVED' ? 'Xác nhận Phê Duyệt' : 'Xác nhận Từ Chối'}
+                {submittingReview ? 'Đang lưu...' : reviewAction === 'APPROVED' ? 'Xác nhận phê duyệt' : 'Xác nhận từ chối'}
               </button>
             </div>
           </div>
@@ -1959,7 +1954,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-base font-bold text-slate-900">
-                  {editingStaff ? 'Cập Nhật Hồ Sơ Cán Bộ' : 'Thêm Mới Hồ Sơ Cán Bộ'}
+                  {editingStaff ? 'Cập nhật hồ sơ cán bộ' : 'Thêm mới hồ sơ cán bộ'}
                 </h3>
               </div>
               <button
@@ -2166,7 +2161,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                 <div>
                   <span className="block font-semibold text-slate-700 mb-1">Trạng thái hồ sơ</span>
                   <p className="py-2 text-slate-900">
-                    {(PROFILE_STATUS_BADGE[editingStaff?.profileStatus] || PROFILE_STATUS_BADGE.DRAFT).label}
+                    {profileStatus(editingStaff?.profileStatus).label}
                   </p>
                 </div>
 
@@ -2212,7 +2207,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                   disabled={submittingStaffForm}
                   className="rounded-md bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
                 >
-                  {submittingStaffForm ? 'Đang lưu...' : (editingStaff ? 'Lưu Thay Đổi' : 'Tạo Hồ Sơ')}
+                  {submittingStaffForm ? 'Đang lưu...' : (editingStaff ? 'Lưu thay đổi' : 'Tạo hồ sơ')}
                 </button>
               </div>
             </form>
@@ -2224,7 +2219,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
       {rejectTargetStaff && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div className="w-full max-w-md rounded-md bg-white p-6 shadow-2xl">
-            <h3 className="text-base font-bold text-slate-900">Trả Lại Hồ Sơ 2C Để Bổ Sung</h3>
+            <h3 className="text-base font-bold text-slate-900">Trả lại hồ sơ 2C để bổ sung</h3>
             <p className="mt-1 text-xs text-slate-600">
               Cán bộ: <strong>{rejectTargetStaff.birthName}</strong> ({rejectTargetStaff.employeeCode})
             </p>

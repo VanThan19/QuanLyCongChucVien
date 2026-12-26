@@ -18,7 +18,7 @@ export async function fetchHrAllUnitsEvaluations(year, token, signal) {
 }
 
 /**
- * 3. Phê duyệt kết quả thi đua Cấp Cơ Quan cho 1 đơn vị
+ * 3. Phê duyệt kết quả thi đua cấp cơ quan cho 1 đơn vị
  * POST /api/hr-manager/evaluations/approve-unit?unitId=...&year=...
  */
 export async function approveUnitEvaluation(unitId, year, token, signal) {
@@ -32,7 +32,7 @@ export async function approveUnitEvaluation(unitId, year, token, signal) {
 }
 
 /**
- * 4. Phê duyệt Cấp Cơ Quan đồng loạt cho tất cả các đơn vị hợp lệ (không vượt trần 20%)
+ * 4. Phê duyệt cấp cơ quan đồng loạt cho tất cả các đơn vị hợp lệ (không vượt trần 20%)
  * POST /api/hr-manager/evaluations/approve-all?year=...
  */
 export async function approveAllUnitsEvaluation(year, token, signal) {

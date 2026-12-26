@@ -25,7 +25,7 @@ function emptyContract() {
     effectiveDate: today,
     expirationDate: '',
     positionTitle: 'Giảng viên',
-    signerName: 'Thủ trưởng Cơ Quan',
+    signerName: 'Thủ trưởng cơ quan',
     signerPosition: 'Thủ trưởng cơ quan',
     notes: 'Ký mới hợp đồng làm việc',
   }
@@ -257,15 +257,15 @@ export default function ContractsTab({ token, showToast, units }) {
             <table className={TABLE_CLASSES.table}>
               <thead>
                 <tr className={TABLE_CLASSES.theadRow}>
-                  <th className={TABLE_CLASSES.th}>Số Hợp Đồng</th>
-                  <th className={TABLE_CLASSES.th}>Cán Bộ</th>
-                  <th className={TABLE_CLASSES.th}>Đơn Vị Trực Thuộc</th>
-                  <th className={TABLE_CLASSES.th}>Loại Hợp Đồng</th>
-                  <th className={`${TABLE_CLASSES.th} text-center`}>Ngày Hiệu Lực</th>
-                  <th className={`${TABLE_CLASSES.th} text-center`}>Ngày Hết Hạn</th>
-                  <th className={`${TABLE_CLASSES.th} text-center`}>Tình Trạng</th>
-                  <th className={TABLE_CLASSES.th}>Người Ký</th>
-                  <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao Tác</th>
+                  <th className={TABLE_CLASSES.th}>Số hợp đồng</th>
+                  <th className={TABLE_CLASSES.th}>Cán bộ</th>
+                  <th className={TABLE_CLASSES.th}>Đơn vị trực thuộc</th>
+                  <th className={TABLE_CLASSES.th}>Loại hợp đồng</th>
+                  <th className={`${TABLE_CLASSES.th} text-center`}>Ngày hiệu lực</th>
+                  <th className={`${TABLE_CLASSES.th} text-center`}>Ngày hết hạn</th>
+                  <th className={`${TABLE_CLASSES.th} text-center`}>Tình trạng</th>
+                  <th className={TABLE_CLASSES.th}>Người ký</th>
+                  <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao tác</th>
                 </tr>
               </thead>
               <tbody className={TABLE_CLASSES.tbody}>
@@ -322,7 +322,7 @@ export default function ContractsTab({ token, showToast, units }) {
                         {formatDate(c.expirationDate) || 'Không thời hạn'}
                       </td>
                       <td className={`${TABLE_CLASSES.td} text-center`}>{badge}</td>
-                      <td className={`${TABLE_CLASSES.td} text-xs text-gray-600`}>{c.signerName || 'Thủ trưởng Cơ Quan'}</td>
+                      <td className={`${TABLE_CLASSES.td} text-xs text-gray-600`}>{c.signerName || 'Thủ trưởng cơ quan'}</td>
                       <td className={`${TABLE_CLASSES.tdLast} whitespace-nowrap text-center text-xs`}>
                         <button
                           type="button"
@@ -355,7 +355,7 @@ export default function ContractsTab({ token, showToast, units }) {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <FileText className="w-5 h-5 text-blue-600" />
-                <span>{editing ? 'Sửa Hợp Đồng' : 'Ký Hợp Đồng Làm Việc / Lao Động Mới'}</span>
+                <span>{editing ? 'Sửa hợp đồng' : 'Ký hợp đồng làm việc / lao động mới'}</span>
               </h3>
               <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">
                 <X className="w-5 h-5" />
@@ -364,7 +364,7 @@ export default function ContractsTab({ token, showToast, units }) {
 
             <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Cán Bộ *</label>
+                <label className="block font-bold text-slate-700 mb-1">Cán bộ *</label>
                 <EmployeePicker value={employee} onChange={setEmployee} token={token} units={units} />
                 {isCivilServant ? (
                   <p role="alert" className="mt-1.5 font-medium text-amber-700">
@@ -375,7 +375,7 @@ export default function ContractsTab({ token, showToast, units }) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Số Hợp Đồng *</label>
+                  <label className="block font-bold text-slate-700 mb-1">Số hợp đồng *</label>
                   <input
                     type="text"
                     required
@@ -386,7 +386,7 @@ export default function ContractsTab({ token, showToast, units }) {
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Loại Hợp Đồng *</label>
+                  <label className="block font-bold text-slate-700 mb-1">Loại hợp đồng *</label>
                   <select
                     value={formData.contractType}
                     onChange={(e) => setFormData({ ...formData, contractType: e.target.value })}
@@ -404,7 +404,7 @@ export default function ContractsTab({ token, showToast, units }) {
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Ngày Ký *</label>
+                  <label className="block font-semibold text-slate-700 mb-1">Ngày ký *</label>
                   <input
                     type="date"
                     required
@@ -414,7 +414,7 @@ export default function ContractsTab({ token, showToast, units }) {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Ngày Có Hiệu Lực *</label>
+                  <label className="block font-semibold text-slate-700 mb-1">Ngày có hiệu lực *</label>
                   <input
                     type="date"
                     required
@@ -447,7 +447,7 @@ export default function ContractsTab({ token, showToast, units }) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Vị Trí / Chức Danh</label>
+                  <label className="block font-semibold text-slate-700 mb-1">Vị trí / chức danh</label>
                   <input
                     type="text"
                     value={formData.positionTitle}
@@ -456,7 +456,7 @@ export default function ContractsTab({ token, showToast, units }) {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Đại Diện Người Ký</label>
+                  <label className="block font-semibold text-slate-700 mb-1">Đại diện người ký</label>
                   <input
                     type="text"
                     value={formData.signerName}
@@ -467,7 +467,7 @@ export default function ContractsTab({ token, showToast, units }) {
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Ghi Chú</label>
+                <label className="block font-semibold text-slate-700 mb-1">Ghi chú</label>
                 <textarea
                   rows="2"
                   value={formData.notes}
@@ -482,14 +482,14 @@ export default function ContractsTab({ token, showToast, units }) {
                   onClick={() => setShowModal(false)}
                   className="px-4 py-2 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold"
                 >
-                  Hủy Bỏ
+                  Hủy bỏ
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || isCivilServant}
                   className="px-5 py-2 rounded-md bg-blue-700 text-white hover:bg-blue-800 font-bold shadow-xs disabled:opacity-50"
                 >
-                  {submitting ? 'Đang lưu...' : 'Lưu Hợp Đồng'}
+                  {submitting ? 'Đang lưu...' : 'Lưu hợp đồng'}
                 </button>
               </div>
             </form>

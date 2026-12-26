@@ -58,10 +58,10 @@ export default function AppMasterLayout() {
       case 'ADMIN':
         return [
           {
-            label: 'Quản Trị Hệ Thống',
+            label: 'Quản trị hệ thống',
             items: [
               { label: 'Tài khoản & Phân quyền', to: '/admin', icon: Users, hash: '#users' },
-              { label: 'Cơ cấu 10 Đơn vị', to: '/admin', icon: Building2, hash: '#units' },
+              { label: 'Cơ cấu 10 đơn vị', to: '/admin', icon: Building2, hash: '#units' },
               { label: 'Thống kê hệ thống', to: '/admin', icon: BarChart3, hash: '#stats' },
             ],
           },
@@ -69,13 +69,13 @@ export default function AppMasterLayout() {
       case 'HR_MANAGER':
         return [
           {
-            label: 'Quản Trị Cấp Cơ Quan',
+            label: 'Quản trị cấp cơ quan',
             items: [
               { label: 'Việc cần xử lý', to: '/hr-manager/viec-can-lam', icon: ListChecks },
-              { label: 'Tổng quan & 10 Đơn vị', to: '/hr-manager', icon: Building2, hash: '#overview' },
+              { label: 'Tổng quan & 10 đơn vị', to: '/hr-manager', icon: Building2, hash: '#overview' },
               { label: 'Danh bạ & Điều chuyển', to: '/hr-manager', icon: Users, hash: '#employees' },
               { label: 'Hội đồng Thi đua', to: '/hr-manager', icon: Award, hash: '#evaluations' },
-              { label: 'Thẩm định Bổ sung Lý lịch', to: '/hr-manager', icon: FileText, hash: '#requests' },
+              { label: 'Thẩm định bổ sung lý lịch', to: '/hr-manager', icon: FileText, hash: '#requests' },
               { label: 'Nhắc việc đến hạn', to: '/hr-manager/nhac-viec', icon: Calendar },
               { label: 'Nhập cán bộ từ Excel', to: '/hr-manager/nhap-excel', icon: FileText },
               { label: 'Soát mâu thuẫn hồ sơ', to: '/hr-manager/soat-ho-so', icon: FileCheck },
@@ -84,7 +84,7 @@ export default function AppMasterLayout() {
             ],
           },
           {
-            label: 'Nghiệp Vụ Nhân Sự',
+            label: 'Nghiệp vụ nhân sự',
             items: [
               { label: 'Hồ sơ & Duyệt 2C', to: '/hr-manager/nghiep-vu', icon: FileCheck, hash: '#directory' },
               { label: 'Nâng bậc lương', to: '/hr-manager/nghiep-vu', icon: Calendar, hash: '#salary' },
@@ -97,12 +97,12 @@ export default function AppMasterLayout() {
       case 'BOARD':
         return [
           {
-            label: 'Ban Giám Hiệu',
+            label: 'Ban Giám hiệu',
             items: [
               { label: 'Việc cần xử lý', to: '/board/viec-can-lam', icon: ListChecks },
-              { label: 'Tổng quan & 10 Đơn vị', to: '/board', icon: Building2, hash: '#overview' },
-              { label: 'Danh bạ Cán bộ', to: '/board', icon: Users, hash: '#employees' },
-              { label: 'Phê duyệt Đánh giá', to: '/board', icon: Award, hash: '#evaluations' },
+              { label: 'Tổng quan & 10 đơn vị', to: '/board', icon: Building2, hash: '#overview' },
+              { label: 'Danh bạ cán bộ', to: '/board', icon: Users, hash: '#employees' },
+              { label: 'Phê duyệt đánh giá', to: '/board', icon: Award, hash: '#evaluations' },
               { label: 'Nhắc việc đến hạn', to: '/board/nhac-viec', icon: Calendar },
               { label: 'Hỏi đáp quy định', to: '/board/hoi-dap', icon: Sparkles },
             ],
@@ -111,12 +111,12 @@ export default function AppMasterLayout() {
       case 'UNIT_MANAGER':
         return [
           {
-            label: 'Quản Lý Cấp Đơn Vị',
+            label: 'Quản lý cấp đơn vị',
             items: [
               { label: 'Việc cần xử lý', to: '/unit-manager/viec-can-lam', icon: ListChecks },
               { label: 'Danh sách Cán bộ', to: '/unit-manager', icon: Users, hash: '#staff' },
-              { label: 'Đánh giá Thi đua', to: '/unit-manager', icon: Award, hash: '#evaluations' },
-              { label: 'Xét duyệt Bổ sung Lý lịch', to: '/unit-manager', icon: FileText, hash: '#requests' },
+              { label: 'Đánh giá thi đua', to: '/unit-manager', icon: Award, hash: '#evaluations' },
+              { label: 'Xét duyệt bổ sung lý lịch', to: '/unit-manager', icon: FileText, hash: '#requests' },
               { label: 'Báo cáo & Tổng hợp AI', to: '/unit-manager', icon: Sparkles, hash: '#ai-report' },
               { label: 'Nhắc việc đến hạn', to: '/unit-manager/nhac-viec', icon: Calendar },
               { label: 'Hỏi đáp quy định', to: '/unit-manager/hoi-dap', icon: Sparkles },
@@ -126,11 +126,11 @@ export default function AppMasterLayout() {
       case 'HR_OFFICER':
         return [
           {
-            label: 'Nghiệp Vụ Nhân Sự',
+            label: 'Nghiệp vụ nhân sự',
             items: [
               { label: 'Việc cần xử lý', to: '/hr-officer/viec-can-lam', icon: ListChecks },
-              { label: 'Danh bạ Cán bộ Toàn cơ quan', to: '/hr-officer', icon: Users, hash: '#directory' },
-              { label: 'Rà soát & Thẩm định Lý lịch', to: '/hr-officer', icon: FileCheck, hash: '#verification' },
+              { label: 'Danh bạ cán bộ toàn cơ quan', to: '/hr-officer', icon: Users, hash: '#directory' },
+              { label: 'Rà soát & thẩm định lý lịch', to: '/hr-officer', icon: FileCheck, hash: '#verification' },
               { label: 'Nâng bậc lương', to: '/hr-officer', icon: Calendar, hash: '#salary' },
               { label: 'Hợp đồng lao động', to: '/hr-officer', icon: FileText, hash: '#contracts' },
               { label: 'Khen thưởng - Kỷ luật', to: '/hr-officer', icon: Award, hash: '#discipline-rewards' },

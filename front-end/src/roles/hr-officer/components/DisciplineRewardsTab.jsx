@@ -273,15 +273,15 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
             <table className={TABLE_CLASSES.table}>
               <thead>
                 <tr className={TABLE_CLASSES.theadRow}>
-                  <th className={TABLE_CLASSES.th}>Số Quyết Định</th>
-                  <th className={TABLE_CLASSES.th}>Cán Bộ Tiếp Nhận</th>
+                  <th className={TABLE_CLASSES.th}>Số quyết định</th>
+                  <th className={TABLE_CLASSES.th}>Cán bộ tiếp nhận</th>
                   <th className={`${TABLE_CLASSES.th} text-center`}>Loại QĐ</th>
-                  <th className={TABLE_CLASSES.th}>Hình Thức / Danh Hiệu</th>
-                  <th className={`${TABLE_CLASSES.th} text-center`}>Ngày Ban Hành</th>
-                  <th className={TABLE_CLASSES.th}>Thời Hiệu / Hết Hạn</th>
-                  <th className={TABLE_CLASSES.th}>Lý Do / Hành Vi</th>
-                  <th className={TABLE_CLASSES.th}>Người Ký</th>
-                  <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao Tác</th>
+                  <th className={TABLE_CLASSES.th}>Hình thức / danh hiệu</th>
+                  <th className={`${TABLE_CLASSES.th} text-center`}>Ngày ban hành</th>
+                  <th className={TABLE_CLASSES.th}>Thời hiệu / hết hạn</th>
+                  <th className={TABLE_CLASSES.th}>Lý do / hành vi</th>
+                  <th className={TABLE_CLASSES.th}>Người ký</th>
+                  <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao tác</th>
                 </tr>
               </thead>
               <tbody className={TABLE_CLASSES.tbody}>
@@ -320,7 +320,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                       <td className={`${TABLE_CLASSES.td} max-w-xs truncate text-xs text-gray-600`} title={r.reason}>
                         {r.reason}
                       </td>
-                      <td className={`${TABLE_CLASSES.td} text-xs text-gray-600`}>{r.signerName || 'Thủ trưởng Cơ Quan'}</td>
+                      <td className={`${TABLE_CLASSES.td} text-xs text-gray-600`}>{r.signerName || 'Thủ trưởng cơ quan'}</td>
                       <td className={`${TABLE_CLASSES.tdLast} whitespace-nowrap text-center text-xs`}>
                         <button
                           type="button"
@@ -353,7 +353,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <Award className="w-5 h-5 text-blue-600" />
-                <span>{editing ? 'Sửa Quyết Định' : 'Lập Quyết Định'} Khen Thưởng / Kỷ Luật</span>
+                <span>{editing ? 'Sửa quyết định' : 'Lập quyết định'} khen thưởng / kỷ luật</span>
               </h3>
               <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">
                 <X className="w-5 h-5" />
@@ -362,12 +362,12 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
 
             <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Cán Bộ *</label>
+                <label className="block font-bold text-slate-700 mb-1">Cán bộ *</label>
                 <EmployeePicker value={employee} onChange={setEmployee} token={token} units={units} />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Loại Bản Ghi *</label>
+                <label className="block font-bold text-slate-700 mb-1">Loại bản ghi *</label>
                 <select
                   value={formData.recordType}
                   onChange={(e) => {
@@ -387,7 +387,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Hình Thức / Danh Hiệu *</label>
+                <label className="block font-bold text-slate-700 mb-1">Hình thức / danh hiệu *</label>
                 {formData.recordType === 'REWARD' ? (
                   <select
                     value={formData.category}
@@ -420,7 +420,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Số Quyết Định *</label>
+                  <label className="block font-bold text-slate-700 mb-1">Số quyết định *</label>
                   <input
                     type="text"
                     required
@@ -431,7 +431,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Đại Diện Người Ký</label>
+                  <label className="block font-semibold text-slate-700 mb-1">Đại diện người ký</label>
                   <input
                     type="text"
                     value={formData.signerName}
@@ -443,7 +443,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Ngày Ban Hành *</label>
+                  <label className="block font-semibold text-slate-700 mb-1">Ngày ban hành *</label>
                   <input
                     type="date"
                     required
@@ -453,7 +453,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Ngày Hiệu Lực *</label>
+                  <label className="block font-semibold text-slate-700 mb-1">Ngày hiệu lực *</label>
                   <input
                     type="date"
                     required
@@ -467,7 +467,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Ngày Hết Hiệu Lực</label>
+                  <label className="block font-semibold text-slate-700 mb-1">Ngày hết hiệu lực</label>
                   <input
                     type="date"
                     disabled={formData.recordType === 'REWARD'}
@@ -487,7 +487,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
               ) : null}
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Lý Do / Hành Vi Cụ Thể *</label>
+                <label className="block font-bold text-slate-700 mb-1">Lý do / hành vi cụ thể *</label>
                 <textarea
                   rows="3"
                   required
@@ -504,14 +504,14 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                   onClick={() => setShowModal(false)}
                   className="px-4 py-2 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold"
                 >
-                  Hủy Bỏ
+                  Hủy bỏ
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
                   className="px-5 py-2 rounded-md bg-blue-700 text-white hover:bg-blue-800 font-bold shadow-xs disabled:opacity-50"
                 >
-                  {submitting ? 'Đang lưu...' : editing ? 'Lưu Thay Đổi' : 'Ban Hành Quyết Định'}
+                  {submitting ? 'Đang lưu...' : editing ? 'Lưu thay đổi' : 'Ban hành quyết định'}
                 </button>
               </div>
             </form>

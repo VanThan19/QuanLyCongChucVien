@@ -59,7 +59,7 @@ export default function AuditTrailTab({ token }) {
           <History className="w-4 h-4 text-gray-500 shrink-0" />
           <div>
             <h3 className="text-[13px] font-semibold text-gray-900">
-              Nhật Ký Lưu Vết Hồ Sơ Pháp Lý
+              Nhật ký lưu vết hồ sơ pháp lý
             </h3>
           </div>
         </div>
@@ -108,12 +108,12 @@ export default function AuditTrailTab({ token }) {
             <table className={TABLE_CLASSES.table}>
               <thead>
                 <tr className={TABLE_CLASSES.theadRow}>
-                  <th className={TABLE_CLASSES.th}>Thời Gian</th>
-                  <th className={TABLE_CLASSES.th}>Người Thực Hiện / Duyệt</th>
-                  <th className={TABLE_CLASSES.th}>Hành Động</th>
-                  <th className={TABLE_CLASSES.th}>Thực Thể / Đối Tượng</th>
-                  <th className={TABLE_CLASSES.th}>Dữ Liệu Cũ (Trước Sửa)</th>
-                  <th className={TABLE_CLASSES.thLast}>Dữ Liệu Mới (Sau Duyệt)</th>
+                  <th className={TABLE_CLASSES.th}>Thời gian</th>
+                  <th className={TABLE_CLASSES.th}>Người thực hiện / duyệt</th>
+                  <th className={TABLE_CLASSES.th}>Hành động</th>
+                  <th className={TABLE_CLASSES.th}>Thực thể / đối tượng</th>
+                  <th className={TABLE_CLASSES.th}>Dữ liệu cũ (trước sửa)</th>
+                  <th className={TABLE_CLASSES.thLast}>Dữ liệu mới (sau duyệt)</th>
                 </tr>
               </thead>
               <tbody className={TABLE_CLASSES.tbody}>

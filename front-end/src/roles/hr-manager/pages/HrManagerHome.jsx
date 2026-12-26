@@ -38,6 +38,7 @@ import {
 } from '../api/hrManagerApi'
 import { formatDay } from '@/shared/utils/date'
 import { confirmDialog } from '@/shared/utils/confirmDialog'
+import { profileStatus } from '@/shared/data/profileStatus'
 
 // Avatar viết tắt
 const getInitials = (fullName = '') => {
@@ -63,7 +64,7 @@ const TAB_TITLES = {
 }
 
 export default function HrManagerHome({ board = false }) {
-  const { token, user } = useAuth()
+  const { token } = useAuth()
   const location = useLocation()
 
   // Tabs: OVERVIEW, EMPLOYEES, EVALUATIONS, REQUESTS
@@ -413,7 +414,7 @@ export default function HrManagerHome({ board = false }) {
     }
   }
 
-  // 2. Xuất file Excel Báo cáo Tổng hợp Thi đua 10 Đơn vị Cấp Cơ Quan
+  // 2. Xuất file Excel Báo cáo Tổng hợp Thi đua 10 đơn vị cấp cơ quan
   const handleExportEvaluationReport = () => {
     const unitList = evaluationData?.unitItems || evaluationData?.units || []
     if (unitList.length === 0) {
@@ -423,18 +424,18 @@ export default function HrManagerHome({ board = false }) {
     const headers = [
       'STT',
       'Mã ĐV',
-      'Tên Đơn Vị Trực Thuộc',
-      'Trưởng Đơn Vị',
-      'Tổng Số Cán Bộ',
-      'Đã Hoàn Thành Đánh Giá',
+      'Tên đơn vị trực thuộc',
+      'Trưởng đơn vị',
+      'Tổng số cán bộ',
+      'Đã hoàn thành đánh giá',
       'HTXSNV (Số lượng)',
       'Tỷ lệ HTXSNV (%)',
       'HTTNV',
       'HTNV',
       'KHTNV',
-      'Kiểm Soát Trần (Max 20%)',
-      'Trạng Thái Phê Duyệt Cấp Cơ Quan',
-      'Ghi Chú Phòng TCCB'
+      'Kiểm soát trần (Max 20%)',
+      'Trạng thái phê duyệt cấp cơ quan',
+      'Ghi chú phòng TCCB'
     ]
     const rows = unitList.map((u, idx) => {
       const total = u.totalStaff ?? u.totalEmployees ?? 0
@@ -586,7 +587,7 @@ export default function HrManagerHome({ board = false }) {
               <div className="flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-gray-500" />
                 <h3 className="font-semibold text-gray-900 text-[13px]">
-                  Bảng Cơ Cấu Nhân Sự &amp; Trình Độ 10 Đơn Vị Trực Thuộc
+                  Bảng cơ cấu nhân sự &amp; trình độ 10 đơn vị trực thuộc
                 </h3>
               </div>
               <div className="flex items-center gap-2">
@@ -625,14 +626,14 @@ export default function HrManagerHome({ board = false }) {
                   <thead>
                     <tr className="bg-gray-100 text-gray-700 text-xs font-medium uppercase tracking-wide border-b border-gray-300">
                       <th className="px-3 py-2 w-16 text-center border-r border-gray-200">Mã ĐV</th>
-                      <th className="px-3 py-2 border-r border-gray-200">Tên Đơn Vị Trực Thuộc</th>
-                      <th className="px-3 py-2 border-r border-gray-200">Trưởng Đơn Vị</th>
-                      <th className="px-3 py-2 text-right border-r border-gray-200">Quân Số</th>
-                      <th className="px-3 py-2 text-right border-r border-gray-200">Tiến Sĩ</th>
-                      <th className="px-3 py-2 text-right border-r border-gray-200">Thạc Sĩ</th>
-                      <th className="px-3 py-2 text-right border-r border-gray-200">Đảng Viên</th>
-                      <th className="px-3 py-2 text-right border-r border-gray-200">Nghỉ Hưu (≤3 năm)</th>
-                      <th className="px-3 py-2 text-center">Thao Tác</th>
+                      <th className="px-3 py-2 border-r border-gray-200">Tên đơn vị trực thuộc</th>
+                      <th className="px-3 py-2 border-r border-gray-200">Trưởng đơn vị</th>
+                      <th className="px-3 py-2 text-right border-r border-gray-200">Quân số</th>
+                      <th className="px-3 py-2 text-right border-r border-gray-200">Tiến sĩ</th>
+                      <th className="px-3 py-2 text-right border-r border-gray-200">Thạc sĩ</th>
+                      <th className="px-3 py-2 text-right border-r border-gray-200">Đảng viên</th>
+                      <th className="px-3 py-2 text-right border-r border-gray-200">Nghỉ hưu (≤3 năm)</th>
+                      <th className="px-3 py-2 text-center">Thao tác</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
@@ -830,13 +831,9 @@ export default function HrManagerHome({ board = false }) {
                           </td>
                           <td className="px-3 py-2 text-center border-r border-gray-200">
                             <span
-                              className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border leading-5 ${
-                                emp.profileStatus === 'APPROVED'
-                                  ? 'bg-gray-100 text-gray-700 border-gray-300'
-                                  : 'bg-amber-50 text-amber-800 border-amber-300'
-                              }`}
+                              className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border leading-5 ${profileStatus(emp.profileStatus).cls}`}
                             >
-                              {emp.profileStatus === 'APPROVED' ? 'Đã chuẩn hóa' : 'Đang cập nhật'}
+                              {profileStatus(emp.profileStatus).label}
                             </span>
                           </td>
                           <td className="px-3 py-2 text-center">
@@ -912,7 +909,7 @@ export default function HrManagerHome({ board = false }) {
                 <Award className="w-4 h-4 text-gray-500 shrink-0" />
                 <div>
                   <h3 className="font-semibold text-gray-900 text-[13px]">
-                    Hội Đồng Thi Đua Cấp Cơ Quan — {board ? 'Phê Duyệt' : 'Thẩm Định'} Kết Quả Đánh Giá
+                    Hội đồng thi đua cấp cơ quan — {board ? 'Phê duyệt' : 'Thẩm định'} kết quả đánh giá
                   </h3>
                   <p className="text-xs text-gray-500">
                     {evaluationData?.scored
@@ -944,7 +941,7 @@ export default function HrManagerHome({ board = false }) {
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-md text-xs font-medium transition disabled:opacity-50"
                 >
                   <Download className="w-3.5 h-3.5 text-gray-600" />
-                  <span>Xuất Báo Cáo</span>
+                  <span>Xuất báo cáo</span>
                 </button>
 
                 <button
@@ -985,7 +982,7 @@ export default function HrManagerHome({ board = false }) {
                   <span className="text-gray-600">
                     {(evaluationData.exceedingLimitCount || evaluationData.totalViolatingUnits) > 0
                       ? 'Cần trả về để đơn vị điều chỉnh trước khi duyệt.'
-                      : 'Đơn vị đã nộp có thể tiến hành thẩm định và ký duyệt Cấp Cơ Quan.'}
+                      : 'Đơn vị đã nộp có thể tiến hành thẩm định và ký duyệt cấp cơ quan.'}
                   </span>
                 </div>
               </div>
@@ -1009,17 +1006,17 @@ export default function HrManagerHome({ board = false }) {
                   <table className="w-full text-left border-collapse text-[13px]">
                     <thead>
                       <tr className="bg-gray-100 text-gray-700 text-xs font-medium uppercase tracking-wide border-b border-gray-300">
-                        <th className="px-3 py-2 border-r border-gray-200">Đơn Vị / Trưởng ĐV</th>
+                        <th className="px-3 py-2 border-r border-gray-200">Đơn vị / trưởng ĐV</th>
                         <th className="px-2.5 py-2 text-right border-r border-gray-200">Tổng</th>
-                        <th className="px-2.5 py-2 text-right border-r border-gray-200">Đã Xét</th>
-                        <th className="px-2.5 py-2 text-right bg-gray-200/60 border-r border-gray-200">Xuất Sắc (≤20%)</th>
+                        <th className="px-2.5 py-2 text-right border-r border-gray-200">Đã xét</th>
+                        <th className="px-2.5 py-2 text-right bg-gray-200/60 border-r border-gray-200">Xuất sắc (≤20%)</th>
                         <th className="px-2.5 py-2 text-right border-r border-gray-200">Tốt</th>
-                        <th className="px-2.5 py-2 text-right border-r border-gray-200">Hoàn Thành</th>
+                        <th className="px-2.5 py-2 text-right border-r border-gray-200">Hoàn thành</th>
                         <th className="px-2.5 py-2 text-right border-r border-gray-200">KHT</th>
-                        <th className="px-2.5 py-2 text-right border-r border-gray-200">Chờ Xét</th>
+                        <th className="px-2.5 py-2 text-right border-r border-gray-200">Chờ xét</th>
                         <th className="px-3 py-2 text-center border-r border-gray-200">Trần 20%</th>
-                        <th className="px-3 py-2 text-center border-r border-gray-200">Trạng Thái</th>
-                        <th className="px-3 py-2 text-center">Thao Tác</th>
+                        <th className="px-3 py-2 text-center border-r border-gray-200">Trạng thái</th>
+                        <th className="px-3 py-2 text-center">Thao tác</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
@@ -1150,7 +1147,7 @@ export default function HrManagerHome({ board = false }) {
                                       ? board ? 'Chỉ duyệt được đơn vị Phòng TCCB đã thẩm định' : 'Chỉ thẩm định được đơn vị đang chờ'
                                       : isExceeding
                                       ? 'Đơn vị vượt trần 20%, hãy trả về để chỉnh sửa'
-                                      : 'Phê duyệt chính thức Cấp Cơ Quan'
+                                      : 'Phê duyệt chính thức cấp cơ quan'
                                   }
                                   className={`px-2.5 py-1 rounded-md text-xs font-medium transition ${
                                     isApproved || !isSubmitted || isExceeding
@@ -1238,13 +1235,13 @@ export default function HrManagerHome({ board = false }) {
                   <table className="w-full text-left border-collapse text-[13px]">
                     <thead>
                       <tr className="bg-gray-100 text-gray-700 text-xs font-medium uppercase tracking-wide border-b border-gray-300">
-                        <th className="px-3 py-2 border-r border-gray-200">Cán Bộ Gửi</th>
-                        <th className="px-3 py-2 border-r border-gray-200">Đơn Vị</th>
-                        <th className="px-3 py-2 bg-gray-200/70 border-r border-gray-200">Phần Mục Thay Đổi</th>
-                        <th className="px-3 py-2 border-r border-gray-200">Lý Do / Căn Cứ</th>
-                        <th className="px-3 py-2 text-center border-r border-gray-200">Ngày Gửi</th>
-                        <th className="px-3 py-2 text-center border-r border-gray-200">Trạng Thái</th>
-                        <th className="px-3 py-2 text-center">Thao Tác</th>
+                        <th className="px-3 py-2 border-r border-gray-200">Cán bộ gửi</th>
+                        <th className="px-3 py-2 border-r border-gray-200">Đơn vị</th>
+                        <th className="px-3 py-2 bg-gray-200/70 border-r border-gray-200">Phần mục thay đổi</th>
+                        <th className="px-3 py-2 border-r border-gray-200">Lý do / căn cứ</th>
+                        <th className="px-3 py-2 text-center border-r border-gray-200">Ngày gửi</th>
+                        <th className="px-3 py-2 text-center border-r border-gray-200">Trạng thái</th>
+                        <th className="px-3 py-2 text-center">Thao tác</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
@@ -1472,7 +1469,7 @@ export default function HrManagerHome({ board = false }) {
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-sm sm:text-base font-bold text-slate-900">
-                      {board ? 'Phê Duyệt' : 'Thẩm Định'} Thi Đua Năm {selectedYear} — {evalDetailUnit.unitName}
+                      {board ? 'Phê duyệt' : 'Thẩm định'} thi đua năm {selectedYear} — {evalDetailUnit.unitName}
                     </h3>
                     <span
                       className={`px-2 py-0.5 rounded-md text-xs font-bold border ${
@@ -1548,10 +1545,10 @@ export default function HrManagerHome({ board = false }) {
                       <thead className="sticky top-0 bg-slate-100 border-b border-slate-300 text-slate-700 font-bold uppercase text-xs">
                         <tr className="divide-x divide-slate-200">
                           <th className="py-2 px-3 w-12 text-center">STT</th>
-                          <th className="py-2 px-3">Cán Bộ</th>
-                          <th className="py-2 px-3">Chức Vụ / Ngạch</th>
-                          <th className="py-2 px-3 text-center">Điểm / Xếp Loại</th>
-                          <th className="py-2 px-3">Nhận Xét / Đề Xuất Đơn Vị</th>
+                          <th className="py-2 px-3">Cán bộ</th>
+                          <th className="py-2 px-3">Chức vụ / ngạch</th>
+                          <th className="py-2 px-3 text-center">Điểm / xếp loại</th>
+                          <th className="py-2 px-3">Nhận xét / đề xuất đơn vị</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-200 bg-white">
@@ -1641,7 +1638,7 @@ export default function HrManagerHome({ board = false }) {
                 evalDetailData.items?.some((item) => item.unitLeader && (item.classification || 'UNRATED') === 'UNRATED') && (
                 <p className="text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-md p-3">
                   {board
-                    ? 'Trưởng đơn vị chưa có xếp loại, vui lòng chấm ở cột "Điểm / Xếp Loại".'
+                    ? 'Trưởng đơn vị chưa có xếp loại, vui lòng chấm ở cột "Điểm / xếp loại".'
                     : 'Trưởng đơn vị chưa có xếp loại. Ban Giám hiệu là người xếp loại trưởng đơn vị.'}
                 </p>
               )}
