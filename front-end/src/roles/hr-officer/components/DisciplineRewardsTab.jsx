@@ -14,6 +14,7 @@ import {
   deleteDisciplineAndReward,
 } from '@/shared/api/disciplineRewardApi'
 import { confirmDialog } from '@/shared/utils/confirmDialog'
+import { formatDay } from '@/shared/utils/date'
 
 const REWARD_CATEGORIES = [
   'Giấy khen của Thủ trưởng cơ quan',
@@ -311,7 +312,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                         ) : r.isActiveDiscipline ? (
                           <span className="inline-flex items-center gap-1 font-medium text-rose-700 bg-rose-50 px-1.5 py-0 rounded-md border border-rose-300 leading-5">
                             <AlertTriangle className="w-3 h-3 text-rose-600" />
-                            Đến {r.expirationDate}
+                            Đến {formatDay(r.expirationDate)}
                           </span>
                         ) : (
                           <span className="text-gray-500">Đã hết hiệu lực ({formatDate(r.expirationDate)})</span>

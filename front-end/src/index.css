@@ -28,3 +28,21 @@ td > span[class*='rounded'],
 td button {
   white-space: nowrap;
 }
+
+/* Khi in: bỏ menu, thanh trên và chân trang của ứng dụng */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Điện thoại: bảng cuộn ngang thay vì ép cột, chữ trên nút không xuống dòng */
+@media (max-width: 767px) {
+  main .overflow-x-auto > table {
+    min-width: 900px;
+  }
+
+  main button {
+    white-space: nowrap;
+  }
+}

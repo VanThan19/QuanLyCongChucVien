@@ -114,7 +114,7 @@ export default function AppMasterLayout() {
             label: 'Quản lý cấp đơn vị',
             items: [
               { label: 'Việc cần xử lý', to: '/unit-manager/viec-can-lam', icon: ListChecks },
-              { label: 'Danh sách Cán bộ', to: '/unit-manager', icon: Users, hash: '#staff' },
+              { label: 'Danh sách cán bộ', to: '/unit-manager', icon: Users, hash: '#staff' },
               { label: 'Đánh giá thi đua', to: '/unit-manager', icon: Award, hash: '#evaluations' },
               { label: 'Xét duyệt bổ sung lý lịch', to: '/unit-manager', icon: FileText, hash: '#requests' },
               { label: 'Báo cáo & Tổng hợp AI', to: '/unit-manager', icon: Sparkles, hash: '#ai-report' },
@@ -250,7 +250,7 @@ export default function AppMasterLayout() {
 
       {/* SIDEBAR ASIDE */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:h-screen flex flex-col bg-white border-r border-gray-200 text-gray-700 transition-all duration-200 shrink-0 ${
+        className={`no-print fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:h-screen flex flex-col bg-white border-r border-gray-200 text-gray-700 transition-all duration-200 shrink-0 ${
           sidebarCollapsed ? 'w-16' : 'w-60'
         } ${
           mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
@@ -412,7 +412,7 @@ export default function AppMasterLayout() {
          ========================================================================= */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
         {/* TOPBAR CÔNG VỤ */}
-        <header className="sticky top-0 z-30 h-14 bg-white border-b border-slate-300/80 flex items-center justify-between px-4 sm:px-5">
+        <header className="no-print sticky top-0 z-30 h-14 bg-white border-b border-slate-300/80 flex items-center justify-between px-4 sm:px-5">
           {/* Bên trái: Toggle Sidebar + Breadcrumb + Kỳ công tác */}
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -499,7 +499,7 @@ export default function AppMasterLayout() {
           </div>
 
           {/* FOOTER CÔNG VỤ */}
-          <footer className="mt-8 border-t border-slate-200 bg-white py-4 px-6 text-center text-xs text-slate-500 leading-relaxed">
+          <footer className="no-print mt-8 border-t border-slate-200 bg-white py-4 px-6 text-center text-xs text-slate-500 leading-relaxed">
             <div className="font-semibold text-slate-700">
               HỆ THỐNG QUẢN LÝ HỒ SƠ CÔNG CHỨC, VIÊN CHỨC
             </div>

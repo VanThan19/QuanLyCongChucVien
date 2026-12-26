@@ -91,7 +91,7 @@ public class AuditLogServiceImpl implements AuditLogService {
         Map<Integer, User> userMap = userRepository.findAll().stream()
                 .collect(Collectors.toMap(User::getUserId, u -> u, (a, b) -> a));
 
-        return auditLogRepository.findAllByOrderByCreatedAtDesc(pageable)
+        return auditLogRepository.findAll(pageable)
                 .map(log -> mapToDTO(log, userMap));
     }
 

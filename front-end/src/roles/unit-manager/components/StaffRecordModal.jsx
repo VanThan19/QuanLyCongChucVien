@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   X,
   FileDown,
@@ -17,26 +18,27 @@ import StaffRecordDocument from '@/roles/employee/components/StaffRecordDocument
 import { exportStaffRecordToWord } from '@/roles/employee/utils/exportStaffRecordWord'
 import { DocumentSkeleton } from '@/shared/components/Skeleton'
 
+// Hộp được gắn thẳng vào body: khi in chỉ cần ẩn ứng dụng phía sau, hồ sơ chảy đủ các trang
 const printStyles = `
   @media print {
-    body * {
-      visibility: hidden !important;
-    }
-    .staff-record-print-root,
-    .staff-record-print-root * {
-      visibility: visible !important;
-    }
-    .staff-record-print-root {
-      position: absolute !important;
-      left: 0 !important;
-      top: 0 !important;
-      width: 100% !important;
-      padding: 0 !important;
-      margin: 0 !important;
-      background: white !important;
-    }
+    #root,
     .staff-record-no-print {
       display: none !important;
+    }
+    .staff-record-overlay {
+      position: static !important;
+      display: block !important;
+      background: white !important;
+    }
+    .staff-record-overlay main {
+      overflow: visible !important;
+      padding: 0 !important;
+      background: white !important;
+    }
+    .staff-record-print-root {
+      padding: 0 !important;
+      border: 0 !important;
+      box-shadow: none !important;
     }
     @page {
       size: A4 portrait;
@@ -158,8 +160,8 @@ export default function StaffRecordModal({
 
   if (!isOpen) return null
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-900/60">
+  return createPortal(
+    <div className="staff-record-overlay fixed inset-0 z-50 flex flex-col bg-slate-900/60">
       <style>{printStyles}</style>
 
       {/* Top Navbar / Toolbar */}
@@ -316,6 +318,7 @@ export default function StaffRecordModal({
           ) : null}
         </div>
       </main>
-    </div>
+    </div>,
+    document.body
   )
 }

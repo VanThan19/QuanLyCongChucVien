@@ -812,6 +812,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
               onClick={() => {
                 loadEmployees()
                 if (activeTab === 'VERIFICATION') loadRequests()
+              if (activeTab === 'SALARY') loadPayRises()
               }}
               title="Làm mới dữ liệu"
               className="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 transition"
@@ -1310,14 +1311,6 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                 >
                   <Download className="w-3.5 h-3.5 text-gray-600" />
                   <span>Xuất DS nâng bậc</span>
-                </button>
-                <button
-                  onClick={loadPayRises}
-                  disabled={loadingPayRises}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-gray-300 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50 transition"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${loadingPayRises ? 'animate-spin text-blue-700' : 'text-gray-600'}`} />
-                  <span>Làm mới</span>
                 </button>
               </div>
             </div>

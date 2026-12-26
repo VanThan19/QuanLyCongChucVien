@@ -382,16 +382,6 @@ export default function AdminHome() {
                 <div className="text-xs text-gray-500 tabular-nums">
                   Tổng: <strong className="text-gray-900">{users.length}</strong> tài khoản
                 </div>
-                <button
-                  onClick={() => {
-                    setSelectedUser(null)
-                    setUserModalOpen(true)
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded-md text-xs font-medium transition"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Tạo mới</span>
-                </button>
               </div>
             </div>
 

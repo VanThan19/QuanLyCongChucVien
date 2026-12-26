@@ -3,6 +3,8 @@ const ACTION_LABELS = {
   UPDATE: 'Sửa',
   DELETE: 'Xóa',
   TRANSFER: 'Điều chuyển',
+  SEPARATE: 'Cho nghỉ',
+  BACKUP: 'Sao lưu dữ liệu',
   SUBMIT_PROFILE: 'Nộp hồ sơ',
   APPROVE_PROFILE: 'Duyệt hồ sơ',
   REJECT_PROFILE: 'Trả lại hồ sơ',
@@ -31,6 +33,7 @@ const ENTITY_LABELS = {
   UnitEvaluation: 'Bảng đánh giá đơn vị',
   User: 'Tài khoản',
   Unit: 'Đơn vị',
+  Database: 'Cơ sở dữ liệu',
 }
 
 export const auditActionLabel = (action) => ACTION_LABELS[action] || action || ''

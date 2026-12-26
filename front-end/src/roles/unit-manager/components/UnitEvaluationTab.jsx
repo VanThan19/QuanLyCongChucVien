@@ -284,6 +284,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
       maxExcellentAllowed,
       excellentPercentage: Math.round(excellentPercentage * 10) / 10,
       isExceeding,
+      frozen,
     };
   }, [evaluations, localRatings, summary, hasUnsentSupplement]);
 
@@ -620,7 +621,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
               <span className="inline-flex items-center gap-1 px-1.5 py-0 rounded-md text-xs font-medium bg-rose-100 text-rose-800 border border-rose-300 leading-5">
                 <AlertTriangle className="h-3 w-3" /> Vượt trần 20% (tối đa {realTimeStats.maxExcellentAllowed} người)
               </span>
-            ) : (
+            ) : realTimeStats.frozen ? null : (
               <span className="inline-flex items-center gap-1 px-1.5 py-0 rounded-md text-xs font-medium bg-gray-100 text-gray-700 border border-gray-300 leading-5">
                 <ShieldCheck className="h-3 w-3 text-gray-600" /> Hợp lệ (tối đa {realTimeStats.maxExcellentAllowed} người)
               </span>

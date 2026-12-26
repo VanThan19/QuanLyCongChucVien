@@ -3,6 +3,7 @@ import { X, Calendar, Download, RefreshCw, Search, Building2, AlertTriangle } fr
 import { formatDate } from '@/roles/employee/data/positionHistory'
 import LoadError from '@/shared/components/LoadError'
 import { fetchRetiringSoonEmployees } from '../api/hrManagerApi'
+import { formatDay } from '@/shared/utils/date'
 
 export default function RetiringSoonModal({ isOpen, onClose, token }) {
   const [retiringList, setRetiringList] = useState([])
@@ -76,7 +77,7 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
       item.employeeCode || '',
       `"${item.birthName || ''}"`,
       item.gender || '',
-      item.dateOfBirth || '',
+      item.dateOfBirth ? formatDay(item.dateOfBirth) : '',
       item.currentAge,
       `"${item.unitName || ''}"`,
       `"${item.currentPosition || ''}"`,
@@ -238,7 +239,7 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
                         <div className="text-slate-400 text-xs">{emp.highestQualification || 'Đại học'}</div>
                       </td>
                       <td className="py-3 px-4 text-center">
-                        <span className="font-bold text-slate-800">{emp.dateOfBirth || '—'}</span>
+                        <span className="font-bold text-slate-800">{emp.dateOfBirth ? formatDay(emp.dateOfBirth) : '—'}</span>
                         <div className="text-slate-500 font-semibold">{emp.currentAge} tuổi</div>
                       </td>
                       <td className="py-3 px-4 text-center text-slate-600">

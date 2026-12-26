@@ -979,7 +979,7 @@ export default function UnitManagerHome() {
                                   Mở sửa ({staff.remainingDays > 0 ? `${staff.remainingDays}d` : `${staff.remainingHours || 0}h`})
                                 </button>
                               ) : (
-                                <span className="inline-block px-1.5 py-0 rounded-md bg-gray-100 text-xs font-medium text-gray-700 border border-gray-300 leading-5">
+                                <span className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border leading-5 ${profileStatus(staff.status).cls}`}>
                                   {profileStatus(staff.status).label}
                                 </span>
                               )}
