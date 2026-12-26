@@ -11,7 +11,6 @@ import com.vanthan.congvienchuc.dto.FamilyRelationRequest;
 import com.vanthan.congvienchuc.dto.PositionHistoryRequest;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.FamilyRelation;
-import com.vanthan.congvienchuc.entity.PositionHistory;
 import com.vanthan.congvienchuc.entity.ProfileStatus;
 import com.vanthan.congvienchuc.entity.Role;
 import com.vanthan.congvienchuc.entity.User;

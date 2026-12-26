@@ -5,6 +5,8 @@ import com.vanthan.congvienchuc.dto.EmployeeProfileRequest;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.ProfileStatus;
 import org.springframework.stereotype.Component;
+import java.time.Duration;
+import java.time.LocalDateTime;
 
 /**
  * Chuyển đổi giữa entity và DTO. Chuỗi trống được lưu thành null.
@@ -14,11 +16,11 @@ public class EmployeeProfileMapper {
 
     public EmployeeProfileDTO toDto(EmployeeProfile entity) {
         boolean windowActive = entity.getEditWindowUntil() != null
-                && entity.getEditWindowUntil().isAfter(java.time.LocalDateTime.now());
+                && entity.getEditWindowUntil().isAfter(LocalDateTime.now());
         Long remainingHours = null;
         Long remainingDays = null;
         if (windowActive) {
-            java.time.Duration duration = java.time.Duration.between(java.time.LocalDateTime.now(), entity.getEditWindowUntil());
+            Duration duration = Duration.between(LocalDateTime.now(), entity.getEditWindowUntil());
             remainingHours = Math.max(0, duration.toHours());
             remainingDays = Math.max(0, duration.toDays());
         }

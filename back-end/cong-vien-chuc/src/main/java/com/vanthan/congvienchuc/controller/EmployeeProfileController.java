@@ -31,6 +31,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import com.vanthan.congvienchuc.dto.BulkActionResponse;
+import com.vanthan.congvienchuc.dto.BulkLockProfileEditRequest;
+import com.vanthan.congvienchuc.dto.BulkUnlockProfileEditRequest;
+import com.vanthan.congvienchuc.dto.UnlockProfileEditRequest;
 
 
 @RestController
@@ -93,7 +97,7 @@ public class EmployeeProfileController {
     @Operation(summary = "Mở quyền chỉnh sửa hồ sơ có thời hạn")
     public ResponseEntity<EmployeeProfileDTO> unlockProfileEdit(
             @PathVariable Integer id,
-            @RequestBody(required = false) com.vanthan.congvienchuc.dto.UnlockProfileEditRequest request) {
+            @RequestBody(required = false) UnlockProfileEditRequest request) {
         return ResponseEntity.ok(employeeProfileService.unlockProfileEdit(id, request));
     }
 
@@ -107,16 +111,16 @@ public class EmployeeProfileController {
     @PutMapping("/bulk-unlock-edit")
     @PreAuthorize("hasAnyRole('HR_MANAGER', 'HR_OFFICER', 'UNIT_MANAGER')")
     @Operation(summary = "Mở quyền chỉnh sửa hồ sơ hàng loạt (theo danh sách hoặc theo đơn vị)")
-    public ResponseEntity<com.vanthan.congvienchuc.dto.BulkActionResponse> bulkUnlockProfileEdit(
-            @RequestBody com.vanthan.congvienchuc.dto.BulkUnlockProfileEditRequest request) {
+    public ResponseEntity<BulkActionResponse> bulkUnlockProfileEdit(
+            @RequestBody BulkUnlockProfileEditRequest request) {
         return ResponseEntity.ok(employeeProfileService.bulkUnlockProfileEdit(request));
     }
 
     @PutMapping("/bulk-lock-edit")
     @PreAuthorize("hasAnyRole('HR_MANAGER', 'HR_OFFICER', 'UNIT_MANAGER')")
     @Operation(summary = "Khóa quyền chỉnh sửa hồ sơ hàng loạt (theo danh sách hoặc theo đơn vị)")
-    public ResponseEntity<com.vanthan.congvienchuc.dto.BulkActionResponse> bulkLockProfileEdit(
-            @RequestBody com.vanthan.congvienchuc.dto.BulkLockProfileEditRequest request) {
+    public ResponseEntity<BulkActionResponse> bulkLockProfileEdit(
+            @RequestBody BulkLockProfileEditRequest request) {
         return ResponseEntity.ok(employeeProfileService.bulkLockProfileEdit(request));
     }
 

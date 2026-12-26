@@ -47,6 +47,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
+import com.vanthan.congvienchuc.dto.UnlockProfileEditRequest;
+import com.vanthan.congvienchuc.entity.User;
+import com.vanthan.congvienchuc.repository.UserRepository;
 
 @Service
 @Transactional(readOnly = true)
@@ -74,7 +77,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
     private final EmployeeProfileMapper employeeProfileMapper;
     private final AuditLogService auditLogService;
     private final ProfileEditTracker profileEditTracker;
-    private final com.vanthan.congvienchuc.repository.UserRepository userRepository;
+    private final UserRepository userRepository;
 
     public EmployeeProfileServiceImpl(
             EmployeeProfileRepository employeeProfileRepository,
@@ -83,7 +86,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
             EmployeeProfileMapper employeeProfileMapper,
             AuditLogService auditLogService,
             ProfileEditTracker profileEditTracker,
-            com.vanthan.congvienchuc.repository.UserRepository userRepository) {
+            UserRepository userRepository) {
         this.userRepository = userRepository;
         this.employeeProfileRepository = employeeProfileRepository;
         this.userEmployeeLinkRepository = userEmployeeLinkRepository;
@@ -339,7 +342,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
 
     @Override
     @Transactional
-    public EmployeeProfileDTO unlockProfileEdit(Integer id, com.vanthan.congvienchuc.dto.UnlockProfileEditRequest request) {
+    public EmployeeProfileDTO unlockProfileEdit(Integer id, UnlockProfileEditRequest request) {
         CustomUserDetails currentUser = employeeAccess.requireUser();
         EmployeeProfile entity = findActiveOrThrow(id);
 
@@ -509,7 +512,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
         });
     }
 
-    private Optional<com.vanthan.congvienchuc.entity.User> accountOf(EmployeeProfile profile) {
+    private Optional<User> accountOf(EmployeeProfile profile) {
         return userEmployeeLinkRepository.findByEmployeeId(profile.getEmployeeId())
                 .flatMap(link -> userRepository.findById(link.getUserId()))
                 .or(() -> userRepository.findByUsernameWithRoles(profile.getEmployeeCode()));
@@ -521,7 +524,7 @@ public class EmployeeProfileServiceImpl implements EmployeeProfileService {
      * @return phần ghi thêm vào nhật ký, rỗng nếu không có tài khoản nào bị khóa
      */
     private String unlockAccount(EmployeeProfile profile) {
-        com.vanthan.congvienchuc.entity.User user = accountOf(profile).orElse(null);
+        User user = accountOf(profile).orElse(null);
         if (user == null || user.isActive()) {
             return "";
         }

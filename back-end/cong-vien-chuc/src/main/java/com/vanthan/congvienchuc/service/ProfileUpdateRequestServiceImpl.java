@@ -40,6 +40,7 @@ import java.util.stream.Stream;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.vanthan.congvienchuc.repository.UnitRepository;
 
 @Service
 @Transactional(readOnly = true)
@@ -55,7 +56,7 @@ public class ProfileUpdateRequestServiceImpl implements ProfileUpdateRequestServ
     private final TrainingHistoryRepository trainingHistoryRepository;
     private final ForeignLanguageRepository foreignLanguageRepository;
     private final UserRepository userRepository;
-    private final com.vanthan.congvienchuc.repository.UnitRepository unitRepository;
+    private final UnitRepository unitRepository;
     private final UserEmployeeLinkRepository userEmployeeLinkRepository;
     private final ProfileRecordWriter profileRecordWriter;
     private final EmployeeAccess employeeAccess;
@@ -74,7 +75,7 @@ public class ProfileUpdateRequestServiceImpl implements ProfileUpdateRequestServ
             EmployeeAccess employeeAccess,
             AuditLogService auditLogService,
             PasswordEncoder passwordEncoder,
-            com.vanthan.congvienchuc.repository.UnitRepository unitRepository) {
+            UnitRepository unitRepository) {
         this.unitRepository = unitRepository;
         this.profileUpdateRequestRepository = profileUpdateRequestRepository;
         this.employeeProfileRepository = employeeProfileRepository;

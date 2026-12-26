@@ -258,7 +258,7 @@ public class EmployeeProfile {
     private String leaveType;
 
     @Column(name = "LeaveDate")
-    private java.time.LocalDate leaveDate;
+    private LocalDate leaveDate;
 
     @Column(name = "LeaveDecisionNumber", length = 100)
     private String leaveDecisionNumber;

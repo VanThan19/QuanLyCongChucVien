@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.time.LocalDateTime;
 
 /** JWT kèm thông tin tài khoản và các mã vai trò. */
 @Getter
@@ -27,7 +28,7 @@ public class LoginResponse {
     private Integer unitId;
     private boolean mustChangePassword;
     private List<String> roles;
-    private java.time.LocalDateTime createdAt;
-    private java.time.LocalDateTime lastLoginAt;
+    private LocalDateTime createdAt;
+    private LocalDateTime lastLoginAt;
     private boolean active;
 }

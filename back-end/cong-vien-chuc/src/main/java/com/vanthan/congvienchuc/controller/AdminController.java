@@ -27,6 +27,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import com.vanthan.congvienchuc.service.AuditLogService;
+import com.vanthan.congvienchuc.service.DatabaseBackupService;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -37,15 +40,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminController {
 
     private final AdminService adminService;
-    private final com.vanthan.congvienchuc.service.DatabaseBackupService databaseBackupService;
-    private final com.vanthan.congvienchuc.service.AuditLogService auditLogService;
+    private final DatabaseBackupService databaseBackupService;
+    private final AuditLogService auditLogService;
 
-    @org.springframework.web.bind.annotation.PostMapping("/backup")
+    @PostMapping("/backup")
     @Operation(summary = "Sao lưu CSDL ngay")
-    public ResponseEntity<java.util.Map<String, String>> backup() {
+    public ResponseEntity<Map<String, String>> backup() {
         String path = databaseBackupService.backupNow();
         auditLogService.logByCurrentUser("BACKUP", "Database", "0", null, "Sao lưu CSDL vào " + path);
-        return ResponseEntity.ok(java.util.Map.of("path", path));
+        return ResponseEntity.ok(Map.of("path", path));
     }
 
     @GetMapping("/dashboard-stats")

@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Gom các việc đến hạn (nâng lương, hết hợp đồng, nghỉ hưu) vào một danh sách, gần hạn nhất đứng đầu. */
+/** Gom các việc đến hạn (nâng lương, hết hợp đồng, nghỉ hưu, hết nhiệm kỳ) vào một danh sách, gần hạn nhất đứng đầu. */
 @Service
 @RequiredArgsConstructor
 public class ReminderService {
@@ -21,11 +21,14 @@ public class ReminderService {
     static final int PAY_RISE_MONTHS = 6;
     static final int CONTRACT_DAYS = 90;
     static final int RETIREMENT_MONTHS = 12;
+    /** Quá hạn lâu hơn mức này thường là do chưa nhập quyết định cũ, xem ở trang Bổ nhiệm. */
+    static final int APPOINTMENT_OVERDUE_MONTHS = 12;
 
     private final SalaryHistoryService salaryHistoryService;
     private final ContractService contractService;
     private final HrManagerService hrManagerService;
     private final EmployeeAccess employeeAccess;
+    private final AppointmentService appointmentService;
 
     @Transactional(readOnly = true)
     public List<ReminderDTO> getReminders() {
@@ -67,6 +70,16 @@ public class ReminderService {
                         person.getEmployeeCode(), person.getBirthName(), person.getUnitName(),
                         "Nghỉ hưu (" + person.getRetirementAgeLabel() + ")",
                         person.getRetirementDate(), ChronoUnit.DAYS.between(today, person.getRetirementDate()))));
+
+        if (wholeOrganization) {
+            appointmentService.list().stream()
+                    .filter(a -> a.termEnd() != null
+                            && !a.termEnd().isBefore(today.minusMonths(APPOINTMENT_OVERDUE_MONTHS))
+                            && !a.termEnd().isAfter(today.plusMonths(AppointmentService.WARNING_MONTHS)))
+                    .forEach(a -> reminders.add(new ReminderDTO("APPOINTMENT", a.employeeId(), a.employeeCode(),
+                            a.fullName(), a.unitName(), "Hết nhiệm kỳ " + a.position(), a.termEnd(),
+                            ChronoUnit.DAYS.between(today, a.termEnd()))));
+        }
 
         reminders.sort(Comparator.comparing(ReminderDTO::dueDate).thenComparing(ReminderDTO::employeeCode));
         return reminders;

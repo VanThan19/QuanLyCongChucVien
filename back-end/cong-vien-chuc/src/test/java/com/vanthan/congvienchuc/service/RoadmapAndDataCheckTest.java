@@ -21,7 +21,8 @@ class RoadmapAndDataCheckTest {
 
     private final SalaryHistoryService salary = mock(SalaryHistoryService.class);
     private final RoadmapService roadmap = new RoadmapService(null, null, salary,
-            mock(ContractRepository.class), mock(DisciplineAndRewardRepository.class));
+            mock(ContractRepository.class), mock(DisciplineAndRewardRepository.class),
+            mock(com.vanthan.congvienchuc.repository.PositionHistoryRepository.class));
 
     private static EmployeeProfile employee() {
         EmployeeProfile e = new EmployeeProfile();

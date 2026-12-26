@@ -21,6 +21,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import com.vanthan.congvienchuc.dto.RetiringSoonEmployeeDTO;
+import com.vanthan.congvienchuc.dto.SeparateEmployeeRequest;
+import com.vanthan.congvienchuc.dto.SeparatedEmployeeDTO;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/hr-manager")
@@ -60,9 +65,9 @@ public class HrManagerController {
     @PostMapping("/evaluations/approve-all")
     @PreAuthorize("hasRole('HR_MANAGER')")
     @Operation(summary = "Phê duyệt đồng loạt tất cả các đơn vị hợp lệ (không vi phạm trần 20%)")
-    public ResponseEntity<java.util.Map<String, String>> approveAllUnitsEvaluation(
+    public ResponseEntity<Map<String, String>> approveAllUnitsEvaluation(
             @RequestParam(required = false) Integer year) {
-        return ResponseEntity.ok(java.util.Map.of("message", hrManagerService.approveAllUnitsEvaluation(year)));
+        return ResponseEntity.ok(Map.of("message", hrManagerService.approveAllUnitsEvaluation(year)));
     }
 
     @GetMapping("/evaluations/unit-detail")
@@ -107,9 +112,9 @@ public class HrManagerController {
     @PostMapping("/employees/transfer")
     @PreAuthorize("hasRole('HR_MANAGER')")
     @Operation(summary = "Điều chuyển cán bộ sang đơn vị công tác mới")
-    public ResponseEntity<java.util.Map<String, String>> transferEmployee(
+    public ResponseEntity<Map<String, String>> transferEmployee(
             @Valid @RequestBody TransferEmployeeRequest request) {
-        return ResponseEntity.ok(java.util.Map.of("message", hrManagerService.transferEmployee(request)));
+        return ResponseEntity.ok(Map.of("message", hrManagerService.transferEmployee(request)));
     }
 
     @PostMapping("/evaluations/final-approve")
@@ -123,8 +128,8 @@ public class HrManagerController {
     @PostMapping("/evaluations/final-approve-all")
     @PreAuthorize("hasRole('BOARD')")
     @Operation(summary = "Ban Giám hiệu phê duyệt tất cả đơn vị đủ điều kiện")
-    public ResponseEntity<java.util.Map<String, String>> finalApproveAll(@RequestParam(required = false) Integer year) {
-        return ResponseEntity.ok(java.util.Map.of("message", hrManagerService.finalApproveAll(year)));
+    public ResponseEntity<Map<String, String>> finalApproveAll(@RequestParam(required = false) Integer year) {
+        return ResponseEntity.ok(Map.of("message", hrManagerService.finalApproveAll(year)));
     }
 
     @PostMapping("/evaluations/final-reject")
@@ -141,22 +146,22 @@ public class HrManagerController {
     @PostMapping("/employees/separate")
     @PreAuthorize("hasRole('HR_MANAGER')")
     @Operation(summary = "Ghi nhận nghỉ hưu, thôi việc, chuyển công tác ra ngoài cơ quan và khóa tài khoản")
-    public ResponseEntity<java.util.Map<String, String>> separateEmployee(
-            @Valid @RequestBody com.vanthan.congvienchuc.dto.SeparateEmployeeRequest request) {
-        return ResponseEntity.ok(java.util.Map.of("message", hrManagerService.separateEmployee(request)));
+    public ResponseEntity<Map<String, String>> separateEmployee(
+            @Valid @RequestBody SeparateEmployeeRequest request) {
+        return ResponseEntity.ok(Map.of("message", hrManagerService.separateEmployee(request)));
     }
 
     @GetMapping("/employees/separated")
     @PreAuthorize("hasRole('HR_MANAGER')")
     @Operation(summary = "Danh sách cán bộ đã nghỉ")
-    public ResponseEntity<java.util.List<com.vanthan.congvienchuc.dto.SeparatedEmployeeDTO>> getSeparatedEmployees() {
+    public ResponseEntity<List<SeparatedEmployeeDTO>> getSeparatedEmployees() {
         return ResponseEntity.ok(hrManagerService.getSeparatedEmployees());
     }
 
     @GetMapping("/employees/retiring-soon")
     @PreAuthorize("hasRole('HR_MANAGER')")
     @Operation(summary = "Lấy danh sách cán bộ cận tuổi nghỉ hưu (còn <= 3 năm) toàn cơ quan để quy hoạch kế thừa")
-    public ResponseEntity<java.util.List<com.vanthan.congvienchuc.dto.RetiringSoonEmployeeDTO>> getRetiringSoonEmployees() {
+    public ResponseEntity<List<RetiringSoonEmployeeDTO>> getRetiringSoonEmployees() {
         return ResponseEntity.ok(hrManagerService.getRetiringSoonEmployees());
     }
 }

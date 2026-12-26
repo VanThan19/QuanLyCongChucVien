@@ -4,6 +4,7 @@ import com.vanthan.congvienchuc.dto.PayRiseWarningDTO;
 import com.vanthan.congvienchuc.dto.SalaryHistoryDTO;
 import com.vanthan.congvienchuc.dto.SaveSalaryHistoryRequest;
 import java.util.List;
+import com.vanthan.congvienchuc.entity.EmployeeProfile;
 
 public interface SalaryHistoryService {
 
@@ -18,5 +19,5 @@ public interface SalaryHistoryService {
     List<PayRiseWarningDTO> getUpcomingPayRises(Integer withinMonths);
 
     /** Mốc nâng lương sắp tới, null khi hồ sơ chưa đủ dữ liệu để tính. */
-    PayRiseForecast forecastPayRise(com.vanthan.congvienchuc.entity.EmployeeProfile employee);
+    PayRiseForecast forecastPayRise(EmployeeProfile employee);
 }

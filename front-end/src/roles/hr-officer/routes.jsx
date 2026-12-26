@@ -3,6 +3,7 @@ import RemindersPage from '@/shared/pages/RemindersPage'
 import EmployeeImportPage from '@/shared/pages/EmployeeImportPage'
 import RegulationQaPage from '@/shared/pages/RegulationQaPage'
 import DataCheckPage from '@/shared/pages/DataCheckPage'
+import AppointmentPage from '@/shared/pages/AppointmentPage'
 
 export const hrOfficerRoutes = {
   path: 'hr-officer',
@@ -11,6 +12,7 @@ export const hrOfficerRoutes = {
     { path: 'hoi-dap', element: <RegulationQaPage /> },
     { path: 'nhac-viec', element: <RemindersPage /> },
     { path: 'soat-ho-so', element: <DataCheckPage /> },
+    { path: 'bo-nhiem', element: <AppointmentPage /> },
     { path: 'nhap-excel', element: <EmployeeImportPage /> },
     { path: 'danh-sach-can-bo', element: <HrOfficerHome /> },
   ],

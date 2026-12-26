@@ -17,8 +17,6 @@ import com.vanthan.congvienchuc.repository.ProfileAttachmentRepository;
 import com.vanthan.congvienchuc.repository.UserRepository;
 import com.vanthan.congvienchuc.security.CustomUserDetails;
 import com.vanthan.congvienchuc.security.EmployeeAccess;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.Collections;

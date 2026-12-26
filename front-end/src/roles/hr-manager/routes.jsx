@@ -4,12 +4,14 @@ import RemindersPage from '@/shared/pages/RemindersPage'
 import EmployeeImportPage from '@/shared/pages/EmployeeImportPage'
 import RegulationQaPage from '@/shared/pages/RegulationQaPage'
 import DataCheckPage from '@/shared/pages/DataCheckPage'
+import AppointmentPage from '@/shared/pages/AppointmentPage'
 
 export const hrManagerRoutes = {
   path: 'hr-manager',
   children: [
     { index: true, element: <HrManagerHome /> },
     { path: 'soat-ho-so', element: <DataCheckPage /> },
+    { path: 'bo-nhiem', element: <AppointmentPage /> },
     { path: 'nhap-excel', element: <EmployeeImportPage /> },
     { path: 'hoi-dap', element: <RegulationQaPage /> },
     { path: 'nhac-viec', element: <RemindersPage /> },

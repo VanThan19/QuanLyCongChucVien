@@ -38,3 +38,8 @@ pnpm-debug.log*
 # Maven wrapper
 !.mvn/wrapper/maven-wrapper.jar
 
+
+# Tệp người dùng tải lên và script riêng, không đưa lên git
+uploads/
+create_issues.ps1
+push_to_github.ps1

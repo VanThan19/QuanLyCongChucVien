@@ -119,15 +119,6 @@ export async function updateUnit(unitId, data, token, signal) {
   })
 }
 
-/**
- * Lấy danh mục các vai trò trong hệ thống
- * GET /api/admin/roles
- */
-export async function fetchRoles(token, signal) {
-  return await apiRequest('/api/admin/roles', { token, signal })
-}
-
-
 /** Sao lưu CSDL ngay: POST /api/admin/backup */
 export async function backupDatabase(token) {
   return await apiRequest('/api/admin/backup', { method: 'POST', token })

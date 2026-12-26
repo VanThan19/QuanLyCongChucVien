@@ -10,6 +10,7 @@ import com.vanthan.congvienchuc.exception.BadRequestException;
 import com.vanthan.congvienchuc.repository.ContractRepository;
 import com.vanthan.congvienchuc.repository.DisciplineAndRewardRepository;
 import com.vanthan.congvienchuc.repository.EmployeeProfileRepository;
+import com.vanthan.congvienchuc.repository.PositionHistoryRepository;
 import com.vanthan.congvienchuc.security.EmployeeAccess;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -32,6 +33,7 @@ public class RoadmapService {
     private final SalaryHistoryService salaryHistoryService;
     private final ContractRepository contractRepository;
     private final DisciplineAndRewardRepository disciplineAndRewardRepository;
+    private final PositionHistoryRepository positionHistoryRepository;
 
     /** Tình huống giả định để tính thử mốc nâng lương. */
     public enum Scenario {
@@ -65,6 +67,7 @@ public class RoadmapService {
         addContract(employee, today, milestones);
         addDiscipline(employee, today, milestones);
         addRetirement(employee, today, milestones, missing);
+        addTermEnd(employee, today, milestones);
         milestones.sort(Comparator.comparing(Milestone::date));
         return new RoadmapDTO(milestones, missing);
     }
@@ -118,6 +121,20 @@ public class RoadmapService {
                                         + ", hiệu lực từ " + record.getEffectiveDate().format(DATE) + ".", false));
                     }
                 });
+    }
+
+    private void addTermEnd(EmployeeProfile employee, LocalDate today, List<Milestone> milestones) {
+        if (!AppointmentService.isLeader(employee.getCurrentPosition())) {
+            return;
+        }
+        LocalDate end = AppointmentService.termEnd(employee,
+                positionHistoryRepository.findByEmployeeIdOrderByPositionHistoryIdAsc(employee.getEmployeeId()));
+        if (end != null) {
+            milestones.add(new Milestone("APPOINTMENT", end, end, "Hết nhiệm kỳ " + employee.getCurrentPosition(),
+                    "Bổ nhiệm ngày " + employee.getAppointmentDate().format(DATE)
+                            + ", mỗi nhiệm kỳ không quá " + AppointmentService.TERM_YEARS + " năm.",
+                    end.isBefore(today)));
+        }
     }
 
     private void addRetirement(EmployeeProfile employee, LocalDate today, List<Milestone> milestones,

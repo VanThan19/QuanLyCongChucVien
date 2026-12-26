@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import com.vanthan.congvienchuc.service.RegulationAssistantService;
+import java.util.Map;
+import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
 @RequestMapping("/api/ai")
@@ -24,7 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class AiAssistantController {
 
     private final AiAssistantService aiAssistantService;
-    private final com.vanthan.congvienchuc.service.RegulationAssistantService regulationAssistantService;
+    private final RegulationAssistantService regulationAssistantService;
 
     @PostMapping(value = "/parse-certificate", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('EMPLOYEE', 'UNIT_MANAGER', 'HR_OFFICER', 'HR_MANAGER', 'ADMIN')")
@@ -37,9 +40,9 @@ public class AiAssistantController {
     @PostMapping("/ask")
     @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Hỏi đáp quy định công chức, viên chức")
-    public ResponseEntity<java.util.Map<String, String>> ask(
-            @org.springframework.web.bind.annotation.RequestBody java.util.Map<String, String> body) {
-        return ResponseEntity.ok(java.util.Map.of(
+    public ResponseEntity<Map<String, String>> ask(
+            @RequestBody Map<String, String> body) {
+        return ResponseEntity.ok(Map.of(
                 "answer", regulationAssistantService.answer(body.get("question"))));
     }
 

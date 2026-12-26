@@ -17,18 +17,6 @@ export async function fetchEvaluationSummary(year, token, signal) {
 }
 
 /**
- * Lưu đánh giá cho một cán bộ
- */
-export async function saveSingleEvaluation(data, token, signal) {
-  return await apiRequest('/api/unit-manager/evaluations/single', {
-    method: 'POST',
-    token,
-    signal,
-    body: data,
-  });
-}
-
-/**
  * Lưu hàng loạt danh sách đánh giá
  */
 export async function batchSaveEvaluations(data, token, signal) {

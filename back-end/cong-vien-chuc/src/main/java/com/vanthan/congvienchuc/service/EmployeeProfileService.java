@@ -5,6 +5,12 @@ import com.vanthan.congvienchuc.dto.EmployeeProfileRequest;
 import com.vanthan.congvienchuc.entity.ProfileStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import com.vanthan.congvienchuc.dto.BulkActionResponse;
+import com.vanthan.congvienchuc.dto.BulkLockProfileEditRequest;
+import com.vanthan.congvienchuc.dto.BulkUnlockProfileEditRequest;
+import com.vanthan.congvienchuc.dto.UnlockProfileEditRequest;
+import org.springframework.core.io.Resource;
+import org.springframework.web.multipart.MultipartFile;
 
 public interface EmployeeProfileService {
 
@@ -23,10 +29,10 @@ public interface EmployeeProfileService {
     EmployeeProfileDTO restore(String employeeCode);
 
     /** Tải lên và lưu ảnh chân dung 4x6 cho cán bộ. */
-    EmployeeProfileDTO uploadPortrait(Integer id, org.springframework.web.multipart.MultipartFile file);
+    EmployeeProfileDTO uploadPortrait(Integer id, MultipartFile file);
 
     /** Đọc file ảnh chân dung 4x6 của cán bộ. */
-    org.springframework.core.io.Resource loadPortraitAsResource(Integer id);
+    Resource loadPortraitAsResource(Integer id);
 
     /** Xóa ảnh chân dung của cán bộ. */
     EmployeeProfileDTO deletePortrait(Integer id);
@@ -41,15 +47,15 @@ public interface EmployeeProfileService {
     EmployeeProfileDTO rejectProfile(Integer id, String reason);
 
     /** Mở cổng chỉnh sửa hồ sơ có thời hạn (Trưởng đơn vị hoặc Nhân sự/Admin). */
-    EmployeeProfileDTO unlockProfileEdit(Integer id, com.vanthan.congvienchuc.dto.UnlockProfileEditRequest request);
+    EmployeeProfileDTO unlockProfileEdit(Integer id, UnlockProfileEditRequest request);
 
     /** Khóa cổng chỉnh sửa hồ sơ ngay lập tức. */
     EmployeeProfileDTO lockProfileEdit(Integer id);
 
     /** Mở cổng chỉnh sửa hàng loạt (danh sách ID hoặc toàn bộ đơn vị). */
-    com.vanthan.congvienchuc.dto.BulkActionResponse bulkUnlockProfileEdit(com.vanthan.congvienchuc.dto.BulkUnlockProfileEditRequest request);
+    BulkActionResponse bulkUnlockProfileEdit(BulkUnlockProfileEditRequest request);
 
     /** Khóa cổng chỉnh sửa hàng loạt (danh sách ID hoặc toàn bộ đơn vị). */
-    com.vanthan.congvienchuc.dto.BulkActionResponse bulkLockProfileEdit(com.vanthan.congvienchuc.dto.BulkLockProfileEditRequest request);
+    BulkActionResponse bulkLockProfileEdit(BulkLockProfileEditRequest request);
 }
 

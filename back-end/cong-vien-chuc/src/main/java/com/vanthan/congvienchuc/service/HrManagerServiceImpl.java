@@ -43,6 +43,9 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.vanthan.congvienchuc.dto.RetiringSoonEmployeeDTO;
+import com.vanthan.congvienchuc.dto.SeparateEmployeeRequest;
+import com.vanthan.congvienchuc.dto.SeparatedEmployeeDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -671,7 +674,7 @@ public class HrManagerServiceImpl implements HrManagerService {
 
     @Override
     @Transactional
-    public String separateEmployee(com.vanthan.congvienchuc.dto.SeparateEmployeeRequest request) {
+    public String separateEmployee(SeparateEmployeeRequest request) {
         EmployeeProfile emp = employeeProfileRepository.findActiveById(request.getEmployeeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ cán bộ #" + request.getEmployeeId()));
         CustomUserDetails currentUser = employeeAccess.requireUser();
@@ -714,11 +717,11 @@ public class HrManagerServiceImpl implements HrManagerService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<com.vanthan.congvienchuc.dto.SeparatedEmployeeDTO> getSeparatedEmployees() {
+    public List<SeparatedEmployeeDTO> getSeparatedEmployees() {
         Map<Integer, String> unitNames = unitRepository.findAll().stream()
                 .collect(Collectors.toMap(Unit::getUnitId, Unit::getUnitName, (a, b) -> a));
         return employeeProfileRepository.findByLeaveTypeIsNotNullAndDeletedTrueOrderByLeaveDateDesc().stream()
-                .map(emp -> new com.vanthan.congvienchuc.dto.SeparatedEmployeeDTO(
+                .map(emp -> new SeparatedEmployeeDTO(
                         emp.getEmployeeId(), emp.getEmployeeCode(), emp.getBirthName(), unitNames.get(emp.getUnitId()),
                         emp.getLeaveType(), emp.getLeaveDate(), emp.getLeaveDecisionNumber()))
                 .toList();
@@ -726,7 +729,7 @@ public class HrManagerServiceImpl implements HrManagerService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<com.vanthan.congvienchuc.dto.RetiringSoonEmployeeDTO> getRetiringSoonEmployees() {
+    public List<RetiringSoonEmployeeDTO> getRetiringSoonEmployees() {
         List<Unit> units = unitRepository.findAll();
         Map<Integer, String> unitNameMap = units.stream()
                 .collect(Collectors.toMap(Unit::getUnitId, Unit::getUnitName, (a, b) -> a));
@@ -734,12 +737,12 @@ public class HrManagerServiceImpl implements HrManagerService {
         List<EmployeeProfile> employees = employeeProfileRepository.findAll();
         LocalDate today = LocalDate.now();
 
-        List<com.vanthan.congvienchuc.dto.RetiringSoonEmployeeDTO> result = new ArrayList<>();
+        List<RetiringSoonEmployeeDTO> result = new ArrayList<>();
 
         for (EmployeeProfile emp : employees) {
             RetirementSchedule schedule = RetirementSchedule.dueSoon(emp, today).orElse(null);
             if (schedule != null) {
-                result.add(com.vanthan.congvienchuc.dto.RetiringSoonEmployeeDTO.builder()
+                result.add(RetiringSoonEmployeeDTO.builder()
                         .employeeId(emp.getEmployeeId())
                         .employeeCode(emp.getEmployeeCode())
                         .birthName(emp.getBirthName())
@@ -759,7 +762,7 @@ public class HrManagerServiceImpl implements HrManagerService {
             }
         }
 
-        result.sort(Comparator.comparing(com.vanthan.congvienchuc.dto.RetiringSoonEmployeeDTO::getRetirementDate));
+        result.sort(Comparator.comparing(RetiringSoonEmployeeDTO::getRetirementDate));
 
         return result;
     }

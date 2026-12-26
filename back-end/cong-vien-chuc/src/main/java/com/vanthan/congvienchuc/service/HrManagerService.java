@@ -4,6 +4,10 @@ import com.vanthan.congvienchuc.dto.AllUnitsEvaluationSummaryDTO;
 import com.vanthan.congvienchuc.dto.HrDashboardStatsDTO;
 import com.vanthan.congvienchuc.dto.HrUnitEvaluationDetailDTO;
 import com.vanthan.congvienchuc.dto.TransferEmployeeRequest;
+import com.vanthan.congvienchuc.dto.RetiringSoonEmployeeDTO;
+import com.vanthan.congvienchuc.dto.SeparateEmployeeRequest;
+import com.vanthan.congvienchuc.dto.SeparatedEmployeeDTO;
+import java.util.List;
 
 public interface HrManagerService {
 
@@ -20,9 +24,9 @@ public interface HrManagerService {
     void finalRejectUnit(Integer unitId, Integer year, String reason);
 
     /** Cho nghỉ hưu, thôi việc hoặc chuyển đi: hồ sơ rời danh sách, tài khoản bị khóa. */
-    String separateEmployee(com.vanthan.congvienchuc.dto.SeparateEmployeeRequest request);
+    String separateEmployee(SeparateEmployeeRequest request);
 
-    java.util.List<com.vanthan.congvienchuc.dto.SeparatedEmployeeDTO> getSeparatedEmployees();
+    List<SeparatedEmployeeDTO> getSeparatedEmployees();
 
     /**
      * Lấy bảng tổng hợp kết quả đánh giá thi đua (NĐ 90/2020) của tất cả 10 đơn vị cấp cơ quan.
@@ -64,6 +68,6 @@ public interface HrManagerService {
     /**
      * Danh sách cán bộ cận tuổi nghỉ hưu (còn <= 3 năm) toàn cơ quan.
      */
-    java.util.List<com.vanthan.congvienchuc.dto.RetiringSoonEmployeeDTO> getRetiringSoonEmployees();
+    List<RetiringSoonEmployeeDTO> getRetiringSoonEmployees();
 }
 

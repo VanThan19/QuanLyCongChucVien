@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.vanthan.congvienchuc.dto.ChangePasswordRequest;
+import com.vanthan.congvienchuc.dto.UserSummaryDTO;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -35,15 +39,15 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
-    @org.springframework.web.bind.annotation.GetMapping("/me")
+    @GetMapping("/me")
     @Operation(summary = "Lấy thông tin tài khoản người dùng hiện tại")
-    public ResponseEntity<com.vanthan.congvienchuc.dto.UserSummaryDTO> getCurrentUser() {
+    public ResponseEntity<UserSummaryDTO> getCurrentUser() {
         return ResponseEntity.ok(authService.getCurrentUser());
     }
 
-    @org.springframework.web.bind.annotation.PutMapping("/change-password")
+    @PutMapping("/change-password")
     @Operation(summary = "Đổi mật khẩu người dùng hiện tại, trả về JWT mới thay cho các JWT cũ")
-    public ResponseEntity<LoginResponse> changePassword(@Valid @RequestBody com.vanthan.congvienchuc.dto.ChangePasswordRequest request) {
+    public ResponseEntity<LoginResponse> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
         return ResponseEntity.ok(authService.changePassword(request));
     }
 }

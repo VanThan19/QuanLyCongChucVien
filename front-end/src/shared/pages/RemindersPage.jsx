@@ -8,6 +8,7 @@ const TYPES = [
   { code: 'PAY_RISE', label: 'Nâng lương' },
   { code: 'CONTRACT', label: 'Hợp đồng' },
   { code: 'RETIREMENT', label: 'Nghỉ hưu' },
+  { code: 'APPOINTMENT', label: 'Hết nhiệm kỳ' },
 ]
 
 function formatDate(value) {
@@ -47,7 +48,7 @@ export default function RemindersPage() {
           Nhắc việc đến hạn
         </h1>
         <p className="text-sm text-slate-500">
-          Nâng lương trong 6 tháng tới, hợp đồng hết hạn trong 90 ngày, nghỉ hưu trong 12 tháng tới, gồm cả việc đã quá hạn.
+          Nâng lương trong 6 tháng tới, hợp đồng hết hạn trong 90 ngày, nghỉ hưu trong 12 tháng tới, hết nhiệm kỳ trong 6 tháng tới, gồm cả việc đã quá hạn.
         </p>
       </div>
 

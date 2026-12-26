@@ -15,13 +15,6 @@ export async function fetchContractsByEmployee(employeeId, token, signal) {
 }
 
 /**
- * Lấy chi tiết hợp đồng
- */
-export async function fetchContractById(id, token, signal) {
-  return await apiRequest(`/api/contracts/${id}`, { token, signal });
-}
-
-/**
  * Tạo hợp đồng làm việc mới
  */
 export async function createContract(data, token, signal) {

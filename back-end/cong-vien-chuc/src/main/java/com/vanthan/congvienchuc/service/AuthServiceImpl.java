@@ -20,12 +20,17 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.vanthan.congvienchuc.dto.ChangePasswordRequest;
+import com.vanthan.congvienchuc.dto.UserSummaryDTO;
+import com.vanthan.congvienchuc.entity.Unit;
+import com.vanthan.congvienchuc.repository.UnitRepository;
+import com.vanthan.congvienchuc.security.HybridPasswordEncoder;
 
 @Service
 public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
-    private final com.vanthan.congvienchuc.repository.UnitRepository unitRepository;
+    private final UnitRepository unitRepository;
     private final UserEmployeeLinkRepository userEmployeeLinkRepository;
     private final EmployeeProfileRepository employeeProfileRepository;
     private final PasswordEncoder passwordEncoder;
@@ -33,7 +38,7 @@ public class AuthServiceImpl implements AuthService {
 
     public AuthServiceImpl(
             UserRepository userRepository,
-            com.vanthan.congvienchuc.repository.UnitRepository unitRepository,
+            UnitRepository unitRepository,
             UserEmployeeLinkRepository userEmployeeLinkRepository,
             EmployeeProfileRepository employeeProfileRepository,
             PasswordEncoder passwordEncoder,
@@ -70,7 +75,7 @@ public class AuthServiceImpl implements AuthService {
             throw new AuthException(HttpStatus.UNAUTHORIZED, "Mật khẩu không đúng");
         }
 
-        if (!com.vanthan.congvienchuc.security.HybridPasswordEncoder.isBcryptHash(user.getPasswordHash())) {
+        if (!HybridPasswordEncoder.isBcryptHash(user.getPasswordHash())) {
             user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         }
 
@@ -104,7 +109,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public LoginResponse changePassword(com.vanthan.congvienchuc.dto.ChangePasswordRequest request) {
+    public LoginResponse changePassword(ChangePasswordRequest request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails currentUser)) {
             throw new AuthException(HttpStatus.UNAUTHORIZED, "Bạn chưa đăng nhập hoặc token không hợp lệ");
@@ -133,7 +138,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional(readOnly = true)
-    public com.vanthan.congvienchuc.dto.UserSummaryDTO getCurrentUser() {
+    public UserSummaryDTO getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails currentUser)) {
             throw new AuthException(HttpStatus.UNAUTHORIZED, "Bạn chưa đăng nhập hoặc token không hợp lệ");
@@ -144,7 +149,7 @@ public class AuthServiceImpl implements AuthService {
         String unitName = null;
         if (user.getUnitId() != null) {
             unitName = unitRepository.findById(user.getUnitId())
-                    .map(com.vanthan.congvienchuc.entity.Unit::getUnitName)
+                    .map(Unit::getUnitName)
                     .orElse(null);
         }
 
@@ -157,7 +162,7 @@ public class AuthServiceImpl implements AuthService {
                 .sorted()
                 .toList();
 
-        return com.vanthan.congvienchuc.dto.UserSummaryDTO.builder()
+        return UserSummaryDTO.builder()
                 .userId(user.getUserId())
                 .employeeId(employeeId)
                 .username(user.getUsername())

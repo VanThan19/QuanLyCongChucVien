@@ -10,6 +10,8 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import java.time.LocalDateTime;
+import org.springframework.data.jpa.repository.Modifying;
 
 public interface EmployeeProfileRepository
         extends JpaRepository<EmployeeProfile, Integer>, JpaSpecificationExecutor<EmployeeProfile> {
@@ -52,7 +54,7 @@ public interface EmployeeProfileRepository
 
     List<EmployeeProfile> findByUnitIdAndDeletedFalseOrderByEmployeeIdAsc(Integer unitId);
 
-    @org.springframework.data.jpa.repository.Modifying
+    @Modifying
     @Query("""
             UPDATE EmployeeProfile e
             SET e.editWindowUntil = :until,
@@ -62,11 +64,11 @@ public interface EmployeeProfileRepository
             """)
     int bulkUnlockByIds(
             @Param("ids") List<Integer> ids,
-            @Param("until") java.time.LocalDateTime until,
+            @Param("until") LocalDateTime until,
             @Param("unlockedBy") Integer unlockedBy,
             @Param("reason") String reason);
 
-    @org.springframework.data.jpa.repository.Modifying
+    @Modifying
     @Query("""
             UPDATE EmployeeProfile e
             SET e.editWindowUntil = null,

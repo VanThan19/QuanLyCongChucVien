@@ -16,13 +16,6 @@ export async function fetchDisciplineAndRewardsByEmployee(employeeId, token, sig
 }
 
 /**
- * Lấy danh sách kỷ luật đang còn hiệu lực của cán bộ
- */
-export async function fetchActiveDisciplines(employeeId, token, signal) {
-  return await apiRequest(`/api/discipline-rewards/employee/${employeeId}/active-disciplines`, { token, signal });
-}
-
-/**
  * Tạo quyết định khen thưởng / kỷ luật mới
  */
 export async function createDisciplineAndReward(data, token, signal) {
