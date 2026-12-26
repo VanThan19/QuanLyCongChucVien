@@ -166,7 +166,7 @@ export default function LoginForm({ from }) {
       <button
         type="submit"
         disabled={submitting}
-        className="mt-1 h-11 w-full rounded-md bg-[#163a6b] text-[15px] font-semibold text-white transition-colors hover:bg-[#122e56] focus-visible:ring-2 focus-visible:ring-[#163a6b] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+        className="login-submit mt-1 h-11 w-full rounded-md bg-[#163a6b] text-[15px] font-semibold text-white transition-colors hover:bg-[#122e56] focus-visible:ring-2 focus-visible:ring-[#163a6b] focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-70"
       >
         {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
       </button>
