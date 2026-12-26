@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd back-end\\cong-vien-chuc && .\\mvnw.cmd -o spring-boot:run"],
+      "port": 6969
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd front-end && npm run dev -- --port 5173 --strictPort"],
+      "port": 5173
+    }
+  ]
+}
