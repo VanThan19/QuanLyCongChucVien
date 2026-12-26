@@ -8,5 +8,7 @@ public interface UserEmployeeLinkRepository extends JpaRepository<UserEmployeeLi
 
     Optional<UserEmployeeLink> findByUserId(Integer userId);
 
+    boolean existsByUserId(Integer userId);
+
     Optional<UserEmployeeLink> findByEmployeeId(Integer employeeId);
 }

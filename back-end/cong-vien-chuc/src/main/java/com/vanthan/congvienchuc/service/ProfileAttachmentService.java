@@ -1,9 +1,8 @@
 package com.vanthan.congvienchuc.service;
 
+import com.vanthan.congvienchuc.dto.AttachmentFileDTO;
 import com.vanthan.congvienchuc.dto.ProfileAttachmentDTO;
-import com.vanthan.congvienchuc.entity.ProfileAttachment;
 import java.util.List;
-import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface ProfileAttachmentService {
@@ -28,20 +27,12 @@ public interface ProfileAttachmentService {
     ProfileAttachmentDTO upload(Integer employeeId, MultipartFile file, String category, String description);
 
     /**
-     * Lấy tệp tài nguyên để xem hoặc tải xuống.
+     * Lấy tệp để xem hoặc tải xuống.
      *
      * @param attachmentId mã hồ sơ đính kèm
-     * @return Resource tệp tin
+     * @return nội dung, tên và loại tệp
      */
-    Resource loadFileAsResource(Long attachmentId);
-
-    /**
-     * Lấy thông tin entity của tệp đính kèm.
-     *
-     * @param attachmentId mã hồ sơ đính kèm
-     * @return entity ProfileAttachment
-     */
-    ProfileAttachment getEntity(Long attachmentId);
+    AttachmentFileDTO loadFile(Long attachmentId);
 
     /**
      * Xóa hồ sơ số hóa theo ID (soft delete).

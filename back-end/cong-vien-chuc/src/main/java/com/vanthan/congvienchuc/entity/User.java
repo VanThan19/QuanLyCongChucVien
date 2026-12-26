@@ -44,7 +44,7 @@ public class User {
     @Column(name = "Username", nullable = false, unique = true, length = 100)
     private String username;
 
-    /** Cột vẫn tên PasswordHash. Giá trị lưu là mật khẩu chữ thường. */
+    /** Mật khẩu đã băm BCrypt. Dữ liệu cũ còn chữ thường được băm lại khi đăng nhập. */
     @Column(name = "PasswordHash", nullable = false, length = 255)
     private String passwordHash;
 

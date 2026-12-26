@@ -12,6 +12,12 @@ export const ROLES = [
     path: '/hr-manager',
   },
   {
+    code: 'BOARD',
+    title: 'Ban Giám hiệu',
+    description: 'Phê duyệt kết quả đánh giá, xếp loại trưởng đơn vị, theo dõi toàn cơ quan',
+    path: '/board',
+  },
+  {
     code: 'UNIT_MANAGER',
     title: 'Quản lý đơn vị',
     description: 'Quản lý, xem xét hồ sơ trong đơn vị mình',
@@ -25,7 +31,7 @@ export const ROLES = [
   },
   {
     code: 'EMPLOYEE',
-    title: 'Cán bộ, viên chức',
+    title: 'Cán bộ, công chức, viên chức',
     description: 'Xem hồ sơ cá nhân và gửi yêu cầu cập nhật',
     path: '/employee/ho-so-ca-nhan',
   },
@@ -35,6 +41,7 @@ const ROLE_ALIASES = {
   ADMIN: 'ADMIN',
   HR_MANAGER: 'HR_MANAGER',
   HRMANAGER: 'HR_MANAGER',
+  BOARD: 'BOARD',
   QLNS: 'HR_MANAGER',
   UNIT_MANAGER: 'UNIT_MANAGER',
   UNITMANAGER: 'UNIT_MANAGER',
@@ -52,6 +59,7 @@ const ROLE_ALIASES = {
 const PATH_RULES = [
   { prefix: '/admin', role: 'ADMIN' },
   { prefix: '/hr-manager', role: 'HR_MANAGER' },
+  { prefix: '/board', role: 'BOARD' },
   { prefix: '/unit-manager', role: 'UNIT_MANAGER' },
   { prefix: '/hr-officer', role: 'HR_OFFICER' },
   { prefix: '/employee', role: 'EMPLOYEE' },

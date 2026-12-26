@@ -31,4 +31,6 @@ public class CreateProfileUpdateRequest {
     private String requestedValue;
 
     private String requestedChanges;
+
+    private String verifyPassword;
 }

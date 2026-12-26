@@ -24,7 +24,7 @@ function FieldError({ id, message }) {
 
 export default function LoginForm({ from }) {
   const navigate = useNavigate()
-  const { login } = useAuth()
+  const { login, sessionNotice } = useAuth()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -81,6 +81,10 @@ export default function LoginForm({ from }) {
       {formError ? (
         <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
           {formError}
+        </p>
+      ) : sessionNotice ? (
+        <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800" role="status">
+          {sessionNotice}
         </p>
       ) : null}
 

@@ -1,6 +1,7 @@
 package com.vanthan.congvienchuc.dto;
 
 import com.vanthan.congvienchuc.entity.ProfileStatus;
+import com.vanthan.congvienchuc.entity.StaffCategory;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,6 +23,8 @@ import lombok.Setter;
 public class EmployeeProfileDTO {
 
     private Integer employeeId;
+    /** Mã phiên bản nội dung. Gửi lại khi lưu để hệ thống biết hồ sơ có bị người khác sửa trong lúc đang nhập không. */
+    private String contentVersion;
     private Integer unitId;
     private String employeeCode;
     private String birthName;
@@ -43,6 +46,7 @@ public class EmployeeProfileDTO {
     private String civilServiceRank;
     private LocalDate rankAppointmentDate;
     private String rankCode;
+    private StaffCategory staffCategory;
     private String educationLevel;
     private String highestQualification;
     private String politicalTheory;
@@ -74,6 +78,18 @@ public class EmployeeProfileDTO {
     private String foreignRelativesHistory;
     private String agencyAssessment;
     private ProfileStatus profileStatus;
+
+    /** Thời hạn cho phép cán bộ tự chỉnh sửa hồ sơ */
+    private LocalDateTime editWindowUntil;
+    private Integer editUnlockedBy;
+    private String editUnlockReason;
+
+    /** Lý do Phòng TCCB trả lại hồ sơ, chỉ có khi hồ sơ đang bị trả lại. */
+    private String rejectReason;
+    private Boolean isEditWindowActive;
+    private Long remainingHours;
+    private Long remainingDays;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private Integer createdBy;

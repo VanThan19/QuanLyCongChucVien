@@ -3,12 +3,13 @@ package com.vanthan.congvienchuc.controller;
 import com.vanthan.congvienchuc.dto.AdminDashboardStatsDTO;
 import com.vanthan.congvienchuc.dto.CreateUnitRequest;
 import com.vanthan.congvienchuc.dto.CreateUserRequest;
+import com.vanthan.congvienchuc.dto.LinkableProfileDTO;
 import com.vanthan.congvienchuc.dto.ResetPasswordRequest;
+import com.vanthan.congvienchuc.dto.RoleDTO;
+import com.vanthan.congvienchuc.dto.UnitDTO;
 import com.vanthan.congvienchuc.dto.UpdateUnitRequest;
 import com.vanthan.congvienchuc.dto.UpdateUserRequest;
 import com.vanthan.congvienchuc.dto.UserSummaryDTO;
-import com.vanthan.congvienchuc.entity.Role;
-import com.vanthan.congvienchuc.entity.Unit;
 import com.vanthan.congvienchuc.service.AdminService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,6 +37,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminController {
 
     private final AdminService adminService;
+    private final com.vanthan.congvienchuc.service.DatabaseBackupService databaseBackupService;
+    private final com.vanthan.congvienchuc.service.AuditLogService auditLogService;
+
+    @org.springframework.web.bind.annotation.PostMapping("/backup")
+    @Operation(summary = "Sao lưu CSDL ngay")
+    public ResponseEntity<java.util.Map<String, String>> backup() {
+        String path = databaseBackupService.backupNow();
+        auditLogService.logByCurrentUser("BACKUP", "Database", "0", null, "Sao lưu CSDL vào " + path);
+        return ResponseEntity.ok(java.util.Map.of("path", path));
+    }
 
     @GetMapping("/dashboard-stats")
     @Operation(summary = "Lấy các chỉ số KPI hạ tầng hệ thống")
@@ -88,21 +99,27 @@ public class AdminController {
         return ResponseEntity.ok("Đã thay đổi trạng thái hoạt động của tài khoản thành công!");
     }
 
+    @GetMapping("/linkable-profiles")
+    @Operation(summary = "Tìm hồ sơ cán bộ chưa có tài khoản để nối, theo mã cán bộ hoặc họ tên")
+    public ResponseEntity<List<LinkableProfileDTO>> searchLinkableProfiles(@RequestParam String keyword) {
+        return ResponseEntity.ok(adminService.searchLinkableProfiles(keyword));
+    }
+
     @GetMapping("/units")
     @Operation(summary = "Lấy danh sách tất cả các đơn vị phòng ban (kể cả đã ẩn)")
-    public ResponseEntity<List<Unit>> getAllUnits() {
+    public ResponseEntity<List<UnitDTO>> getAllUnits() {
         return ResponseEntity.ok(adminService.getAllUnits());
     }
 
     @PostMapping("/units")
     @Operation(summary = "Tạo mới một đơn vị / khoa phòng")
-    public ResponseEntity<Unit> createUnit(@Valid @RequestBody CreateUnitRequest request) {
+    public ResponseEntity<UnitDTO> createUnit(@Valid @RequestBody CreateUnitRequest request) {
         return ResponseEntity.ok(adminService.createUnit(request));
     }
 
     @PutMapping("/units/{unitId}")
     @Operation(summary = "Cập nhật thông tin đơn vị / khoa phòng")
-    public ResponseEntity<Unit> updateUnit(
+    public ResponseEntity<UnitDTO> updateUnit(
             @PathVariable Integer unitId,
             @Valid @RequestBody UpdateUnitRequest request) {
         return ResponseEntity.ok(adminService.updateUnit(unitId, request));
@@ -110,7 +127,7 @@ public class AdminController {
 
     @GetMapping("/roles")
     @Operation(summary = "Lấy danh mục các vai trò trong hệ thống")
-    public ResponseEntity<List<Role>> getAllRoles() {
+    public ResponseEntity<List<RoleDTO>> getAllRoles() {
         return ResponseEntity.ok(adminService.getAllRoles());
     }
 }

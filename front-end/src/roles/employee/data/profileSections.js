@@ -54,13 +54,13 @@ export const profileSections = [
   },
   {
     id: 'ly-lich-vien-chuc',
-    title: 'Lý lịch viên chức',
+    title: 'Lý lịch 2C',
     path: '/employee/ho-so-ca-nhan/ly-lich-vien-chuc',
     icon: StaffRecordIcon,
   },
   {
     id: 'bo-sung-ly-lich',
-    title: 'Bổ sung lý lịch viên chức',
+    title: 'Bổ sung lý lịch',
     path: '/employee/ho-so-ca-nhan/bo-sung-ly-lich',
     icon: StaffRecordIcon,
   },

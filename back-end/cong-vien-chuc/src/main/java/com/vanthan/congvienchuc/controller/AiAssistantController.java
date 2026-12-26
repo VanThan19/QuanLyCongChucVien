@@ -30,12 +30,13 @@ public class AiAssistantController {
     @Operation(summary = "Quét & Bóc tách thông tin văn bằng / chứng chỉ bằng AI")
     public ResponseEntity<AiCertificateParseResult> parseCertificate(
             @RequestPart(value = "file", required = false) MultipartFile file,
-            @RequestParam(value = "sampleType", required = false) String sampleType) {
-        return ResponseEntity.ok(aiAssistantService.parseCertificateDocument(file, sampleType));
+            @RequestParam(value = "sampleType", required = false) String sampleType,
+            @RequestParam(value = "ocrText", required = false) String ocrText) {
+        return ResponseEntity.ok(aiAssistantService.parseCertificateDocument(file, sampleType, ocrText));
     }
 
     @GetMapping("/unit-executive-report")
-    @PreAuthorize("hasAnyRole('UNIT_MANAGER', 'HR_MANAGER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('UNIT_MANAGER', 'HR_MANAGER')")
     @Operation(summary = "Trợ lý AI phân tích chiến lược đội ngũ và tự động sinh Báo cáo tổng kết đơn vị")
     public ResponseEntity<AiUnitReportDTO> getUnitExecutiveReport(
             @RequestParam(required = false) Integer year) {

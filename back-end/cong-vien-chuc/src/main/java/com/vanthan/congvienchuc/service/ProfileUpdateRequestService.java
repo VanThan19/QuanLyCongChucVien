@@ -22,7 +22,8 @@ public interface ProfileUpdateRequestService {
      * @param status lọc theo trạng thái (nếu có)
      * @return danh sách yêu cầu
      */
-    List<ProfileUpdateRequestDTO> getAll(RequestStatus status);
+    /** @param unitId lọc theo đơn vị, chỉ Phòng TCCB dùng được. Trưởng đơn vị luôn chỉ thấy đơn vị mình. */
+    List<ProfileUpdateRequestDTO> getAll(RequestStatus status, Integer unitId);
 
     /**
      * Lấy chi tiết một yêu cầu theo ID.

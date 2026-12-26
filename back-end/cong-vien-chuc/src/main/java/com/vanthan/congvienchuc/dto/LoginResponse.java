@@ -19,6 +19,7 @@ public class LoginResponse {
     private String tokenType;
     private long expiresIn;
     private Integer userId;
+    private Integer employeeId;
     private String username;
     private String fullName;
     private String email;
@@ -26,4 +27,7 @@ public class LoginResponse {
     private Integer unitId;
     private boolean mustChangePassword;
     private List<String> roles;
+    private java.time.LocalDateTime createdAt;
+    private java.time.LocalDateTime lastLoginAt;
+    private boolean active;
 }

@@ -21,6 +21,8 @@ public class UpdateUserRequest {
     private String email;
     private String phone;
     private Integer unitId;
+    /** Hồ sơ cán bộ cần nối với tài khoản. */
+    private Integer employeeId;
     private Boolean active;
     private List<String> roleCodes;
 }

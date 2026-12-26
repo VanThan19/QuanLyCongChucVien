@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vanthan.congvienchuc.dto.CreateProfileUpdateRequest;
 import com.vanthan.congvienchuc.dto.ProfileUpdateRequestDTO;
 import com.vanthan.congvienchuc.dto.ReviewProfileUpdateRequest;
+import com.vanthan.congvienchuc.entity.EmployeeProfile;
 import com.vanthan.congvienchuc.entity.ProfileUpdateRequest;
 import com.vanthan.congvienchuc.entity.RequestStatus;
 import com.vanthan.congvienchuc.entity.Role;
@@ -19,6 +20,7 @@ import com.vanthan.congvienchuc.exception.ForbiddenException;
 import com.vanthan.congvienchuc.exception.ResourceNotFoundException;
 import com.vanthan.congvienchuc.repository.EmployeeProfileRepository;
 import com.vanthan.congvienchuc.repository.ProfileUpdateRequestRepository;
+import com.vanthan.congvienchuc.repository.UserEmployeeLinkRepository;
 import com.vanthan.congvienchuc.repository.UserRepository;
 import com.vanthan.congvienchuc.security.CustomUserDetails;
 import com.vanthan.congvienchuc.security.EmployeeAccess;
@@ -47,6 +49,12 @@ class ProfileUpdateRequestServiceImplTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private UserEmployeeLinkRepository userEmployeeLinkRepository;
+
+    @Mock
+    private AuditLogService auditLogService;
 
     @Mock
     private EmployeeAccess employeeAccess;
@@ -129,7 +137,7 @@ class ProfileUpdateRequestServiceImplTest {
     @DisplayName("Cán bộ tạo yêu cầu bổ sung lý lịch thành công khi có quyền")
     void create_Success() {
         when(employeeProfileRepository.existsById(10)).thenReturn(true);
-        when(employeeAccess.canUpdate(10)).thenReturn(true);
+        when(employeeAccess.canRequestUpdate(10)).thenReturn(true);
         when(employeeAccess.requireUser()).thenReturn(requesterDetails);
         when(profileUpdateRequestRepository.save(any(ProfileUpdateRequest.class))).thenReturn(testRequest);
 
@@ -142,10 +150,12 @@ class ProfileUpdateRequestServiceImplTest {
     }
 
     @Test
-    @DisplayName("Nhân sự phê duyệt yêu cầu thành công")
+    @DisplayName("Nhân sự phê duyệt yêu cầu thành công và số điện thoại được đổi trên tài khoản của cán bộ")
     void review_Approve_Success() {
+        when(employeeProfileRepository.findActiveByIdForUpdate(10)).thenReturn(Optional.of(
+                EmployeeProfile.builder().employeeId(10).employeeCode("nguyenvana").birthName("Nguyễn Văn A").build()));
         when(employeeAccess.requireUser()).thenReturn(reviewerDetails);
-        when(profileUpdateRequestRepository.findById(1L)).thenReturn(Optional.of(testRequest));
+        when(profileUpdateRequestRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(testRequest));
         when(profileUpdateRequestRepository.save(any(ProfileUpdateRequest.class))).thenReturn(testRequest);
         when(userRepository.findById(100)).thenReturn(Optional.of(requesterUser));
 
@@ -160,13 +170,14 @@ class ProfileUpdateRequestServiceImplTest {
         assertEquals(RequestStatus.APPROVED, testRequest.getRequestStatus());
         assertEquals(200, testRequest.getReviewedBy());
         assertEquals("Đã duyệt cập nhật", testRequest.getReviewComment());
+        assertEquals("0987654321", requesterUser.getPhone());
     }
 
     @Test
     @DisplayName("Nhân sự từ chối yêu cầu thành công")
     void review_Reject_Success() {
         when(employeeAccess.requireUser()).thenReturn(reviewerDetails);
-        when(profileUpdateRequestRepository.findById(1L)).thenReturn(Optional.of(testRequest));
+        when(profileUpdateRequestRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(testRequest));
         when(profileUpdateRequestRepository.save(any(ProfileUpdateRequest.class))).thenReturn(testRequest);
         when(userRepository.findById(100)).thenReturn(Optional.of(requesterUser));
 
@@ -184,7 +195,7 @@ class ProfileUpdateRequestServiceImplTest {
     @Test
     @DisplayName("Cán bộ hủy yêu cầu đang chờ duyệt thành công")
     void cancel_Success() {
-        when(profileUpdateRequestRepository.findById(1L)).thenReturn(Optional.of(testRequest));
+        when(profileUpdateRequestRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(testRequest));
         when(employeeAccess.requireUser()).thenReturn(requesterDetails);
         when(profileUpdateRequestRepository.save(any(ProfileUpdateRequest.class))).thenReturn(testRequest);
 
@@ -198,9 +209,30 @@ class ProfileUpdateRequestServiceImplTest {
     @DisplayName("Hủy yêu cầu ném ngoại lệ khi yêu cầu đã được duyệt")
     void cancel_AlreadyProcessed() {
         testRequest.setRequestStatus(RequestStatus.APPROVED);
-        when(profileUpdateRequestRepository.findById(1L)).thenReturn(Optional.of(testRequest));
+        when(profileUpdateRequestRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(testRequest));
         when(employeeAccess.requireUser()).thenReturn(requesterDetails);
 
         assertThrows(IllegalStateException.class, () -> profileUpdateRequestService.cancel(1L));
+    }
+
+    @Test
+    @DisplayName("Trưởng phòng TCCB kiêm trưởng đơn vị vẫn thấy và duyệt được yêu cầu của đơn vị khác")
+    void dualRole_keepsWholeAgencyScope() {
+        CustomUserDetails dual = new CustomUserDetails(User.builder().userId(200).username("tranvanb").fullName("Trần Văn B")
+                .unitId(1).active(true).roles(Set.of(
+                        Role.builder().roleId(2).roleCode("HR_MANAGER").roleName("a").active(true).build(),
+                        Role.builder().roleId(3).roleCode("UNIT_MANAGER").roleName("b").active(true).build())).build());
+        when(employeeAccess.requireUser()).thenReturn(dual);
+        when(profileUpdateRequestRepository.findAllByOrderByRequestIdDesc()).thenReturn(List.of(testRequest));
+        when(profileUpdateRequestRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(testRequest));
+        when(profileUpdateRequestRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+
+        assertEquals(1, profileUpdateRequestService.getAll(null, null).size());
+        // Màn hình trưởng đơn vị của người này vẫn lọc theo đơn vị mình
+        assertEquals(0, profileUpdateRequestService.getAll(null, 1).size());
+
+        ReviewProfileUpdateRequest review = new ReviewProfileUpdateRequest();
+        review.setStatus(RequestStatus.REJECTED);
+        assertEquals(RequestStatus.REJECTED, profileUpdateRequestService.review(1L, review).getRequestStatus());
     }
 }

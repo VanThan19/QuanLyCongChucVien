@@ -34,6 +34,12 @@ public class RestSecurityHandlers implements AuthenticationEntryPoint, AccessDen
                 "Bạn không có quyền thực hiện thao tác này");
     }
 
+    /** Đăng nhập bằng mật khẩu được cấp thì phải đổi trước khi làm việc khác. */
+    void requirePasswordChange(HttpServletResponse response) throws IOException {
+        write(response, HttpStatus.FORBIDDEN, "Cần đổi mật khẩu",
+                "Bạn đang dùng mật khẩu do quản trị viên cấp. Hãy đổi mật khẩu trước khi sử dụng hệ thống");
+    }
+
     private void write(HttpServletResponse response, HttpStatus status, String title, String detail)
             throws IOException {
         response.setStatus(status.value());

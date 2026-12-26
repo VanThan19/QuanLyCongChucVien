@@ -1,4 +1,5 @@
-import { ShieldCheck, Phone, Mail, Clock, Lock, AlertCircle } from 'lucide-react'
+import { ShieldCheck, Phone, Mail, Clock, Lock, AlertCircle, Building2 } from 'lucide-react'
+import { ORGANIZATION } from '@/shared/data/organization'
 
 export default function LoginSupport() {
   return (
@@ -13,7 +14,7 @@ export default function LoginSupport() {
         <div className="flex gap-2.5">
           <span className="mt-1 h-1.5 w-1.5 rounded-full shrink-0 bg-blue-600" aria-hidden="true" />
           <p>
-            Đăng nhập bằng tài khoản và mật khẩu công vụ do Nhà trường cấp cho cán bộ, viên chức.
+            Đăng nhập bằng tài khoản và mật khẩu công vụ do Cơ quan cấp cho cán bộ, công chức, viên chức.
           </p>
         </div>
 
@@ -50,14 +51,23 @@ export default function LoginSupport() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <Phone className="h-4 w-4 text-emerald-600 shrink-0" />
-            <span>Hotline nội bộ: <strong className="font-semibold text-slate-900">0292.3832.663</strong> (Phòng TCCB)</span>
+            <Building2 className="h-4 w-4 text-emerald-600 shrink-0" />
+            <span>Nơi hỗ trợ: {ORGANIZATION.supportUnit}, {ORGANIZATION.name}</span>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <Mail className="h-4 w-4 text-indigo-600 shrink-0" />
-            <span>Email hỗ trợ: <strong className="font-semibold text-slate-900">tccb@ctu.edu.vn</strong></span>
-          </div>
+          {ORGANIZATION.supportPhone ? (
+            <div className="flex items-center gap-2.5">
+              <Phone className="h-4 w-4 text-emerald-600 shrink-0" />
+              <span>Điện thoại: <strong className="font-semibold text-slate-900">{ORGANIZATION.supportPhone}</strong></span>
+            </div>
+          ) : null}
+
+          {ORGANIZATION.supportEmail ? (
+            <div className="flex items-center gap-2.5">
+              <Mail className="h-4 w-4 text-indigo-600 shrink-0" />
+              <span>Email: <strong className="font-semibold text-slate-900">{ORGANIZATION.supportEmail}</strong></span>
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -65,7 +75,7 @@ export default function LoginSupport() {
       <div className="mt-5 flex items-start gap-2 text-[11px] text-slate-500 bg-blue-50/60 p-2.5 rounded-lg border border-blue-100">
         <AlertCircle className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
         <p className="leading-snug">
-          Hệ thống được vận hành theo quy chuẩn an toàn thông tin cơ quan nhà nước và Nghị định 115/2020/NĐ-CP.
+          Hồ sơ trong hệ thống là thông tin cá nhân của cán bộ, chỉ dùng cho công tác quản lý nhân sự.
         </p>
       </div>
     </aside>

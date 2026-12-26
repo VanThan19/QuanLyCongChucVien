@@ -18,9 +18,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class FamilyRelationServiceImpl implements FamilyRelationService {
 
+    private static final String SECTION = "Quan hệ gia đình";
+
     private final FamilyRelationRepository familyRelationRepository;
     private final EmployeeProfileRepository employeeProfileRepository;
     private final EmployeeAccess employeeAccess;
+    private final ProfileEditTracker profileEditTracker;
 
     @Override
     public List<FamilyRelationDTO> getByEmployeeId(Integer employeeId) {
@@ -55,6 +58,7 @@ public class FamilyRelationServiceImpl implements FamilyRelationService {
                 .build();
 
         FamilyRelation saved = familyRelationRepository.save(entity);
+        profileEditTracker.sectionChanged(saved.getEmployeeId(), SECTION, null, describe(saved));
         return toDto(saved);
     }
 
@@ -68,6 +72,7 @@ public class FamilyRelationServiceImpl implements FamilyRelationService {
             throw new ForbiddenException("Bạn chỉ được cập nhật quan hệ gia đình của chính mình");
         }
 
+        String before = describe(entity);
         entity.setRelationship(trimToNull(request.getRelationship()));
         entity.setFullName(trimToNull(request.getFullName()));
         entity.setYearOfBirth(request.getYearOfBirth());
@@ -78,6 +83,7 @@ public class FamilyRelationServiceImpl implements FamilyRelationService {
         entity.setSide(request.getSide());
 
         FamilyRelation saved = familyRelationRepository.save(entity);
+        profileEditTracker.sectionChanged(saved.getEmployeeId(), SECTION, before, describe(saved));
         return toDto(saved);
     }
 
@@ -92,6 +98,12 @@ public class FamilyRelationServiceImpl implements FamilyRelationService {
         }
 
         familyRelationRepository.delete(entity);
+        profileEditTracker.sectionChanged(entity.getEmployeeId(), SECTION, describe(entity), null);
+    }
+
+    private String describe(FamilyRelation record) {
+        return AuditText.of(null, "", record.getRelationship(), "", record.getFullName(), "sinh năm", record.getYearOfBirth(), "nghề nghiệp", record.getOccupation(),
+                "nơi làm việc", record.getWorkplace(), "nơi ở", record.getAddress(), "chi tiết", record.getDetails());
     }
 
     private void ensureEmployeeExists(Integer employeeId) {

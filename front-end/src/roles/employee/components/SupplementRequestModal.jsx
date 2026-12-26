@@ -1,24 +1,49 @@
 import { useEffect, useId, useState } from 'react'
-import { FilePlus2, Loader2, X } from 'lucide-react'
-
-const fieldOptions = [
-  'Thông tin cá nhân',
-  'Thông tin liên hệ',
-  'Quá trình đào tạo',
-  'Quá trình công tác',
-  'Quan hệ gia đình',
-  'Lịch sử chức vụ',
-  'Thông tin khác',
-]
+import { AlertTriangle, FilePlus2, Loader2, X } from 'lucide-react'
+import {
+  findProfileField,
+  profileFieldGroups,
+  recordGroups,
+  validateRecord,
+} from '../data/supplementFields'
 
 const controlClass =
   'mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed'
+
+function FieldControl({ id, field, value, data, disabled, hasError, onChange }) {
+  const className = `${controlClass} ${hasError ? 'border-rose-400' : ''}`
+  const common = { id, value, disabled, onChange: (event) => onChange(event.target.value), className }
+
+  if (field.type === 'select') {
+    const options = typeof field.options === 'function' ? field.options(data) : field.options
+    return (
+      <select {...common}>
+        <option value="">Chọn</option>
+        {options.map((option) => {
+          const item = typeof option === 'string' ? { value: option, label: option } : option
+          return (
+            <option key={item.value} value={item.value}>
+              {item.label}
+            </option>
+          )
+        })}
+      </select>
+    )
+  }
+  if (field.type === 'textarea') {
+    return <textarea {...common} rows={3} maxLength={field.maxLength} className={`${className} resize-y`} />
+  }
+  return (
+    <input {...common} type={field.type || 'text'} maxLength={field.maxLength} min={field.min} max={field.max} />
+  )
+}
 
 export default function SupplementRequestModal({
   isOpen,
   onClose,
   onSubmit,
   submitting = false,
+  submitError = '',
   initialValues = null,
 }) {
   const titleId = useId()
@@ -27,6 +52,7 @@ export default function SupplementRequestModal({
     currentValue: '',
     requestedValue: '',
     reason: '',
+    data: {},
   })
   const [errors, setErrors] = useState({})
 
@@ -37,6 +63,7 @@ export default function SupplementRequestModal({
         currentValue: initialValues?.currentValue || '',
         requestedValue: initialValues?.requestedValue || '',
         reason: initialValues?.reason || '',
+        data: initialValues?.data || {},
       })
       setErrors({})
     }
@@ -54,9 +81,26 @@ export default function SupplementRequestModal({
 
   if (!isOpen) return null
 
+  const recordFields = recordGroups[form.field] ?? null
+  const profileField = findProfileField(form.field)
+
   function updateForm(event) {
     const { name, value } = event.target
     setForm((current) => ({ ...current, [name]: value }))
+    setErrors((current) => ({ ...current, [name]: '' }))
+  }
+
+  function changeField(event) {
+    setForm((current) => ({ ...current, field: event.target.value, currentValue: '', requestedValue: '', data: {} }))
+    setErrors({})
+  }
+
+  function updateRecord(name, value) {
+    setForm((current) => {
+      const data = { ...current.data, [name]: value }
+      if (name === 'side') data.relationship = ''
+      return { ...current, data }
+    })
     setErrors((current) => ({ ...current, [name]: '' }))
   }
 
@@ -64,9 +108,11 @@ export default function SupplementRequestModal({
     event.preventDefault()
     if (submitting) return
 
-    const nextErrors = {}
-    if (!form.field) nextErrors.field = 'Vui lòng chọn nhóm thông tin.'
-    if (!form.requestedValue.trim()) nextErrors.requestedValue = 'Nhập nội dung đề nghị cập nhật.'
+    const nextErrors = recordFields ? validateRecord(form.field, form.data) : {}
+    if (!form.field) nextErrors.field = 'Vui lòng chọn mục cần cập nhật.'
+    if (profileField && !form.requestedValue.trim()) {
+      nextErrors.requestedValue = 'Nhập nội dung đề nghị cập nhật.'
+    }
     if (!form.reason.trim()) nextErrors.reason = 'Vui lòng nêu lý do bổ sung.'
 
     if (Object.keys(nextErrors).length > 0) {
@@ -79,12 +125,19 @@ export default function SupplementRequestModal({
       currentValue: form.currentValue.trim(),
       requestedValue: form.requestedValue.trim(),
       reason: form.reason.trim(),
+      data: recordFields
+        ? Object.fromEntries(
+            recordFields
+              .map((field) => [field.name, String(form.data[field.name] ?? '').trim()])
+              .filter(([, value]) => value),
+          )
+        : null,
     })
   }
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-xs"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !submitting) onClose()
       }}
@@ -121,62 +174,118 @@ export default function SupplementRequestModal({
         </header>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4 px-5 py-5 sm:px-6">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-sm font-medium text-slate-700">
-                Nhóm thông tin <span className="text-rose-600">*</span>
-              </label>
-              <select
-                name="field"
-                disabled={submitting}
-                value={form.field}
-                onChange={updateForm}
-                className={`${controlClass} ${errors.field ? 'border-rose-400' : ''}`}
-              >
-                <option value="">Chọn nhóm thông tin</option>
-                {fieldOptions.map((field) => (
-                  <option key={field} value={field}>
-                    {field}
-                  </option>
-                ))}
-              </select>
-              {errors.field ? (
-                <span className="mt-1 block text-xs text-rose-600">{errors.field}</span>
-              ) : null}
-            </div>
+          {submitError ? (
+            <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+              {submitError}
+            </p>
+          ) : null}
 
-            <div>
-              <label className="block text-sm font-medium text-slate-700">
-                Thông tin hiện tại (nếu có)
-              </label>
-              <input
-                name="currentValue"
-                disabled={submitting}
-                value={form.currentValue}
-                onChange={updateForm}
-                placeholder="VD: Chức danh cũ, địa chỉ cũ..."
-                className={controlClass}
-              />
-            </div>
-          </div>
+          {initialValues?.sampleData ? (
+            <p className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                Các ô dưới đây đang điền sẵn <strong>dữ liệu mẫu</strong>, không phải nội dung văn bằng của bạn. Hãy
+                sửa lại theo bản gốc trước khi gửi.
+              </span>
+            </p>
+          ) : null}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700">
-              Nội dung đề nghị cập nhật <span className="text-rose-600">*</span>
+            <label htmlFor={`${titleId}-field`} className="block text-sm font-medium text-slate-700">
+              Mục cần cập nhật <span className="text-rose-600">*</span>
             </label>
-            <textarea
-              name="requestedValue"
+            <select
+              id={`${titleId}-field`}
+              name="field"
               disabled={submitting}
-              value={form.requestedValue}
-              onChange={updateForm}
-              rows={3}
-              placeholder="Nhập nội dung mới hoặc thông tin cần bổ sung..."
-              className={`${controlClass} resize-y ${errors.requestedValue ? 'border-rose-400' : ''}`}
-            />
-            {errors.requestedValue ? (
-              <span className="mt-1 block text-xs text-rose-600">{errors.requestedValue}</span>
-            ) : null}
+              value={form.field}
+              onChange={changeField}
+              className={`${controlClass} ${errors.field ? 'border-rose-400' : ''}`}
+            >
+              <option value="">Chọn mục cần cập nhật</option>
+              <optgroup label="Thêm một dòng vào hồ sơ">
+                {Object.keys(recordGroups).map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </optgroup>
+              {profileFieldGroups.map((group) => (
+                <optgroup key={group.title} label={group.title}>
+                  {group.fields.map((field) => (
+                    <option key={field.name} value={field.name}>
+                      {field.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            {errors.field ? <span className="mt-1 block text-xs text-rose-600">{errors.field}</span> : null}
+            <span className="mt-1 block text-xs text-slate-500">
+              Muốn đổi email hoặc số điện thoại, vào trang Thông tin tài khoản.
+            </span>
           </div>
+
+          {recordFields ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {recordFields.map((field) => {
+                const inputId = `${titleId}-${field.name}`
+                return (
+                  <div key={field.name} className={field.wide ? 'sm:col-span-2' : ''}>
+                    <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
+                      {field.label} {field.required ? <span className="text-rose-600">*</span> : null}
+                    </label>
+                    <FieldControl
+                      id={inputId}
+                      field={field}
+                      data={form.data}
+                      value={form.data[field.name] ?? ''}
+                      disabled={submitting}
+                      hasError={Boolean(errors[field.name])}
+                      onChange={(value) => updateRecord(field.name, value)}
+                    />
+                    {errors[field.name] ? (
+                      <span className="mt-1 block text-xs text-rose-600">{errors[field.name]}</span>
+                    ) : null}
+                  </div>
+                )
+              })}
+            </div>
+          ) : null}
+
+          {profileField ? (
+            <>
+              <div>
+                <label htmlFor={`${titleId}-current`} className="block text-sm font-medium text-slate-700">
+                  Thông tin hiện tại (nếu có)
+                </label>
+                <input
+                  id={`${titleId}-current`}
+                  name="currentValue"
+                  disabled={submitting}
+                  value={form.currentValue}
+                  onChange={updateForm}
+                  className={controlClass}
+                />
+              </div>
+              <div>
+                <label htmlFor={`${titleId}-requested`} className="block text-sm font-medium text-slate-700">
+                  Nội dung đề nghị cập nhật <span className="text-rose-600">*</span>
+                </label>
+                <FieldControl
+                  id={`${titleId}-requested`}
+                  field={profileField}
+                  value={form.requestedValue}
+                  disabled={submitting}
+                  hasError={Boolean(errors.requestedValue)}
+                  onChange={(value) => updateForm({ target: { name: 'requestedValue', value } })}
+                />
+                {errors.requestedValue ? (
+                  <span className="mt-1 block text-xs text-rose-600">{errors.requestedValue}</span>
+                ) : null}
+              </div>
+            </>
+          ) : null}
 
           <div>
             <label className="block text-sm font-medium text-slate-700">

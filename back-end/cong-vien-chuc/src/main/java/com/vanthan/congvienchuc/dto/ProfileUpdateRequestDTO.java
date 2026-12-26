@@ -20,6 +20,8 @@ public class ProfileUpdateRequestDTO {
 
     private Long requestId;
     private Integer employeeId;
+    private String employeeCode;
+    private String unitName;
     private Integer requestedBy;
     private String requesterName;
     private String requestTitle;

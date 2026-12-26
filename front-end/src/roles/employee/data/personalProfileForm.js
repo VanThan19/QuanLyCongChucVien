@@ -1,59 +1,3 @@
-export const personalProfileMock = {
-  portrait: '',
-  fullName: 'Nguyễn Thị Lan Anh',
-  otherName: 'Lan',
-  dateOfBirth: '1986-05-12',
-  gender: 'Nữ',
-  birthPlace: 'Xã Đông Hội, huyện Đông Anh, thành phố Hà Nội',
-  hometown: 'Xã Đông Hội, huyện Đông Anh, thành phố Hà Nội',
-  ethnicity: 'Kinh',
-  religion: 'Không',
-  permanentAddress:
-    'Số 25, ngõ 12, phố Hoàng Quốc Việt, phường Nghĩa Đô, quận Cầu Giấy, thành phố Hà Nội',
-  currentAddress:
-    'Số 18, ngách 45, ngõ 165, phố Chùa Bộc, phường Trung Liệt, quận Đống Đa, thành phố Hà Nội',
-  recruitmentJob: 'Chuyên viên',
-  recruitmentDate: '2009-09-01',
-  recruitmentAgency: 'Sở Nội vụ thành phố Hà Nội',
-  currentPosition: 'Chuyên viên chính, Phòng Công chức - Viên chức',
-  appointmentDate: '2020-03-15',
-  mainDuty:
-    'Tham mưu công tác quản lý hồ sơ cán bộ, công chức, viên chức thuộc phạm vi Sở Nội vụ.',
-  civilServiceRank: 'Chuyên viên chính',
-  rankAppointmentDate: '2020-03-15',
-  rankCode: '01.002',
-  salaryGrade: '5',
-  salaryCoefficient: '3.66',
-  salaryEffectiveDate: '2023-01-01',
-  positionAllowance: '0.20',
-  otherAllowance: 'Không',
-  generalEducation: '12/12',
-  highestQualification: 'Thạc sĩ Luật hiến pháp và luật hành chính',
-  politicalTheory: 'Cao cấp',
-  stateManagement: 'Cao cấp',
-  foreignLanguage: 'Tiếng Anh, bậc 3/6',
-  informationTechnology: 'Ứng dụng công nghệ thông tin cơ bản',
-  partyJoinDate: '2012-06-19',
-  partyOfficialDate: '2013-06-19',
-  socialOrgJoinDate: 'Đoàn Thanh niên: 26/03/2004; Công đoàn: 15/09/2009',
-  enlistmentDate: '',
-  dischargeDate: '',
-  highestMilitaryRank: '',
-  honoraryTitles: 'Chiến sĩ thi đua cơ sở năm 2022',
-  strengths: 'Tham mưu thể chế, quản lý hồ sơ cán bộ',
-  rewards: 'Bằng khen của Chủ tịch UBND thành phố Hà Nội năm 2021',
-  discipline: 'Không',
-  healthStatus: 'Tốt',
-  height: '158',
-  weight: '50',
-  bloodType: 'O',
-  warInvalid: 'Không',
-  policyFamily: 'Không',
-  identityNumber: '001186012345',
-  identityIssueDate: '2021-04-20',
-  socialInsuranceNumber: '0112345678',
-}
-
 const genderOptions = ['Nam', 'Nữ']
 const religionOptions = [
   'Không',
@@ -117,16 +61,11 @@ export const personalProfileSections = [
   },
   {
     id: 'salary',
-    title: 'Ngạch và lương',
+    title: 'Ngạch công chức, viên chức',
     fields: [
-      { name: 'civilServiceRank', label: 'Ngạch công chức', span: 3 },
+      { name: 'civilServiceRank', label: 'Ngạch công chức (viên chức)', span: 3 },
       { name: 'rankAppointmentDate', label: 'Ngày bổ nhiệm ngạch', type: 'date', span: 3 },
-      { name: 'rankCode', label: 'Mã ngạch', span: 2 },
-      { name: 'salaryGrade', label: 'Bậc lương', type: 'number', span: 2 },
-      { name: 'salaryCoefficient', label: 'Hệ số', type: 'number', step: '0.01', span: 2 },
-      { name: 'salaryEffectiveDate', label: 'Ngày hưởng', type: 'date', span: 2 },
-      { name: 'positionAllowance', label: 'Phụ cấp chức vụ', span: 2 },
-      { name: 'otherAllowance', label: 'Phụ cấp khác', span: 2 },
+      { name: 'rankCode', label: 'Mã ngạch', span: 3 },
     ],
   },
   {
@@ -192,6 +131,32 @@ export const personalProfileSections = [
       { name: 'identityNumber', label: 'Số CMND/CCCD', span: 3 },
       { name: 'identityIssueDate', label: 'Ngày cấp', type: 'date', span: 3 },
       { name: 'socialInsuranceNumber', label: 'Số sổ BHXH', span: 6 },
+    ],
+  },
+  {
+    id: 'history',
+    title: 'Đặc điểm lịch sử bản thân',
+    fields: [
+      {
+        name: 'personalHistory',
+        label:
+          'a) Bị bắt, bị tù (thời gian, địa điểm, đã khai báo cho ai, vấn đề gì); làm việc trong chế độ cũ (cơ quan, chức vụ, thời gian)',
+        type: 'textarea',
+        span: 6,
+      },
+      {
+        name: 'foreignRelationsHistory',
+        label:
+          'b) Tham gia hoặc có quan hệ với tổ chức chính trị, kinh tế, xã hội ở nước ngoài (làm gì, tổ chức nào, trụ sở ở đâu)',
+        type: 'textarea',
+        span: 6,
+      },
+      {
+        name: 'foreignRelativesHistory',
+        label: 'c) Có thân nhân (cha, mẹ, vợ, chồng, con, anh chị em ruột) ở nước ngoài (làm gì, địa chỉ)',
+        type: 'textarea',
+        span: 6,
+      },
     ],
   },
 ]

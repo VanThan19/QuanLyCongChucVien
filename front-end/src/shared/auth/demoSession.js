@@ -2,7 +2,7 @@ import { resolveRoles } from '@/config/roles'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-const ALL_ROLES = ['ADMIN', 'HR_MANAGER', 'UNIT_MANAGER', 'HR_OFFICER', 'EMPLOYEE']
+const ALL_ROLES = ['ADMIN', 'HR_MANAGER', 'BOARD', 'UNIT_MANAGER', 'HR_OFFICER', 'EMPLOYEE']
 
 const DEMO_ROLES = {
   admin: ['ADMIN'],

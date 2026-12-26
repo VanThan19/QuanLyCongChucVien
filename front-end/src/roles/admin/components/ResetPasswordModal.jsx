@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { X, Lock, KeyRound, CheckCircle2, AlertTriangle } from 'lucide-react'
+import { X, KeyRound, AlertTriangle } from 'lucide-react'
 import { resetPassword } from '../api/adminApi'
 
 export default function ResetPasswordModal({ isOpen, onClose, user, token, onSuccess }) {
-  const [newPassword, setNewPassword] = useState('123456')
+  const [newPassword, setNewPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
 
@@ -15,12 +15,17 @@ export default function ResetPasswordModal({ isOpen, onClose, user, token, onSuc
       setError('Mật khẩu mới không được để trống')
       return
     }
+    if (newPassword.trim().length < 6) {
+      setError('Mật khẩu phải có tối thiểu 6 ký tự')
+      return
+    }
 
     try {
       setSubmitting(true)
       setError(null)
       await resetPassword(user.userId, newPassword.trim(), token)
       onSuccess?.(`Đã reset mật khẩu cho tài khoản "${user.username}" thành công!`)
+      setNewPassword('')
       onClose()
     } catch (err) {
       setError(err?.message || 'Có lỗi xảy ra khi reset mật khẩu')
@@ -75,7 +80,7 @@ export default function ResetPasswordModal({ isOpen, onClose, user, token, onSuc
               className="w-full px-3 py-2 text-sm font-mono bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 outline-none"
             />
             <p className="text-[11px] text-slate-400 mt-1">
-              * Khuyến nghị: 123456 hoặc thông báo riêng mật khẩu này cho cán bộ.
+              * Tối thiểu 6 ký tự, tránh dãy dễ đoán. Báo riêng cho cán bộ, người dùng phải đổi khi đăng nhập.
             </p>
           </div>
 

@@ -19,9 +19,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class PositionHistoryServiceImpl implements PositionHistoryService {
 
+    private static final String SECTION = "Lịch sử chức vụ";
+
     private final PositionHistoryRepository positionHistoryRepository;
     private final EmployeeProfileRepository employeeProfileRepository;
     private final EmployeeAccess employeeAccess;
+    private final ProfileEditTracker profileEditTracker;
 
     @Override
     public List<PositionHistoryDTO> getByEmployeeId(Integer employeeId) {
@@ -56,6 +59,7 @@ public class PositionHistoryServiceImpl implements PositionHistoryService {
                 .build();
 
         PositionHistory saved = positionHistoryRepository.save(entity);
+        profileEditTracker.sectionChanged(saved.getEmployeeId(), SECTION, null, describe(saved));
         return toDto(saved);
     }
 
@@ -70,6 +74,7 @@ public class PositionHistoryServiceImpl implements PositionHistoryService {
         }
         validateDates(request.getFromDate(), request.getToDate());
 
+        String before = describe(entity);
         entity.setPositionTitle(trimToNull(request.getPositionTitle()));
         entity.setUnitName(trimToNull(request.getUnitName()));
         entity.setFromDate(request.getFromDate());
@@ -79,6 +84,7 @@ public class PositionHistoryServiceImpl implements PositionHistoryService {
         entity.setNotes(trimToNull(request.getNotes()));
 
         PositionHistory saved = positionHistoryRepository.save(entity);
+        profileEditTracker.sectionChanged(saved.getEmployeeId(), SECTION, before, describe(saved));
         return toDto(saved);
     }
 
@@ -93,6 +99,12 @@ public class PositionHistoryServiceImpl implements PositionHistoryService {
         }
 
         positionHistoryRepository.delete(entity);
+        profileEditTracker.sectionChanged(entity.getEmployeeId(), SECTION, describe(entity), null);
+    }
+
+    private String describe(PositionHistory record) {
+        return AuditText.of(null, "", record.getPositionTitle(), "tại", record.getUnitName(), "từ", record.getFromDate(), "đến", record.getToDate(),
+                "QĐ số", record.getDecisionNumber(), "ngày ký", record.getDecisionDate(), "ghi chú", record.getNotes());
     }
 
     private void ensureEmployeeExists(Integer employeeId) {

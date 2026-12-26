@@ -48,6 +48,18 @@ export async function updateUser(userId, data, token, signal) {
   })
 }
 
+const LINKABLE_LIMIT = 10
+
+/**
+ * Tìm hồ sơ cán bộ chưa có tài khoản để nối, máy chủ trả tối đa 10 hồ sơ
+ * GET /api/admin/linkable-profiles
+ */
+export async function searchLinkableProfiles(keyword, token, signal) {
+  const params = new URLSearchParams({ keyword })
+  const items = await apiRequest(`/api/admin/linkable-profiles?${params}`, { token, signal })
+  return { items, hasMore: items.length >= LINKABLE_LIMIT }
+}
+
 /**
  * Reset mật khẩu cho người dùng
  * POST /api/admin/users/{userId}/reset-password
@@ -115,3 +127,8 @@ export async function fetchRoles(token, signal) {
   return await apiRequest('/api/admin/roles', { token, signal })
 }
 
+
+/** Sao lưu CSDL ngay: POST /api/admin/backup */
+export async function backupDatabase(token) {
+  return await apiRequest('/api/admin/backup', { method: 'POST', token })
+}

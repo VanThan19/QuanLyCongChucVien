@@ -2,6 +2,9 @@ import { familyGroups, sortFamilyMembers } from '../data/familyRelations'
 import { formatDate, sortPositionRecords } from '../data/positionHistory'
 import { formatMonthYear as formatTrainingMonth, sortTrainingRecords } from '../data/trainingHistory'
 import { formatMonthYear, sortWorkRecords } from '../data/workHistory'
+import { decisionText, gradeLabel } from '../api/staffRecordExtras'
+import { ORGANIZATION } from '@/shared/data/organization'
+import PortraitImage from './PortraitImage'
 import StaffRecordSection, { FactList, RecordTable } from './StaffRecordSection'
 
 function period(start, end, format) {
@@ -12,19 +15,18 @@ function period(start, end, format) {
 
 function Portrait({ src, name }) {
   return (
-    <div className="mx-auto h-[160px] w-[115px] shrink-0 overflow-hidden rounded-md border border-slate-300 bg-slate-50 print:border-slate-400 sm:mx-0">
-      {src ? (
-        <img
-          src={src}
-          alt={`Ảnh chân dung của ${name || 'cán bộ'}`}
-          className="h-full w-full object-cover"
-        />
-      ) : (
-        <div className="flex h-full flex-col items-center justify-center p-2 text-center text-xs text-slate-400 print:text-slate-500">
-          <span className="font-medium">Ảnh 4×6</span>
-          <span className="mt-1 text-[10px] text-slate-400">(Đóng dấu giáp lai)</span>
-        </div>
-      )}
+    <div className="h-[150px] w-[112px] shrink-0 overflow-hidden border border-gray-700 bg-white p-0.5">
+      <PortraitImage
+        src={src}
+        alt={`Ảnh chân dung của ${name || 'cán bộ'}`}
+        className="h-full w-full object-cover"
+        fallback={
+          <div className="flex h-full flex-col items-center justify-center border border-dashed border-gray-300 p-1.5 text-center text-gray-500">
+            <span className="text-xs font-medium">Ảnh 4×6 cm</span>
+            <span className="mt-0.5 text-[10px] text-gray-400 leading-tight">(Đóng dấu giáp lai)</span>
+          </div>
+        }
+      />
     </div>
   )
 }
@@ -36,6 +38,8 @@ export default function StaffRecordDocument({ data = {} }) {
   const positionHistories = Array.isArray(data?.positionHistories) ? data.positionHistories : []
   const foreignLanguages = Array.isArray(data?.foreignLanguages) ? data.foreignLanguages : []
   const familyRelations = Array.isArray(data?.familyRelations) ? data.familyRelations : []
+  const salaryHistories = Array.isArray(data?.salaryHistories) ? data.salaryHistories : []
+  const latestSalary = salaryHistories[0] || null
 
   const trainingRows = sortTrainingRecords(trainings).map((record) => ({
     key: record.id || Math.random(),
@@ -77,59 +81,72 @@ export default function StaffRecordDocument({ data = {} }) {
   const portraitSrc = profile.portrait || profile.portraitPhoto || ''
 
   return (
-    <article className="rounded-xl border border-slate-200 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)] print:rounded-none print:border-0 print:shadow-none">
+    <article className="mx-auto max-w-[920px] border border-gray-300 bg-white print:max-w-none print:border-0 print:shadow-none">
       {/* Header Quốc hiệu & Tiêu ngữ chuẩn thể thức hành chính Mẫu 2C */}
-      <header className="border-b border-slate-200 bg-gradient-to-r from-blue-50/70 via-white to-white px-5 py-7 sm:px-8 print:border-b-2 print:border-slate-800 print:bg-white print:p-0">
-        <div className="grid gap-4 sm:grid-cols-2 print:grid-cols-2">
-          <div className="text-xs leading-5 text-slate-700 print:text-black">
+      <header className="border-b border-gray-300 bg-white px-5 pt-3 pb-2.5 sm:px-8 print:border-b-2 print:border-black print:p-0">
+        <div className="grid gap-2 sm:grid-cols-2 print:grid-cols-2">
+          <div className="text-left text-xs leading-4.5 text-gray-800 print:text-black">
             <p className="font-semibold uppercase">
-              {profile.recruitmentAgency || 'BỘ GIÁO DỤC VÀ ĐÀO TẠO'}
+              {ORGANIZATION.name}
             </p>
-            <p className="font-bold uppercase text-slate-900 print:text-black">
-              {profile.workingUnit || profile.unitName || 'TRƯỜNG ĐẠI HỌC CẦN THƠ'}
+            <p className="font-bold uppercase text-gray-900 print:text-black">
+              {profile.unitName || profile.workingUnit || '....................'}
             </p>
-            <p className="mt-1 text-slate-500 print:text-slate-700">
+            <p className="mt-0.5 text-gray-600 print:text-black">
               Số hiệu CBCCVC:{' '}
-              <span className="font-semibold text-slate-800 print:text-black">
+              <span className="font-semibold text-gray-900 print:text-black">
                 {profile.employeeCode || profile.identityNumber || '....................'}
               </span>
             </p>
           </div>
-          <div className="text-right text-xs leading-5 sm:text-right print:text-right">
-            <p className="font-bold text-slate-900 uppercase tracking-wide print:text-black">
+          <div className="text-right text-xs leading-4.5 print:text-right">
+            <p className="font-bold uppercase tracking-wide text-gray-900 print:text-black">
               CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
             </p>
-            <p className="font-semibold text-slate-700 print:text-black underline underline-offset-4">
+            <p className="font-semibold text-gray-800 underline underline-offset-4 print:text-black">
               Độc lập - Tự do - Hạnh phúc
             </p>
-            <p className="mt-1 text-[11px] text-slate-500 italic print:text-slate-600">
+            <p className="mt-0.5 text-[11px] italic text-gray-500 print:text-black">
               Mẫu 2C-BNV/2008 (Ban hành theo QĐ số 02/2008/QĐ-BNV)
             </p>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col-reverse items-center justify-between gap-6 border-t border-slate-100 pt-6 sm:flex-row sm:items-start print:mt-6 print:border-t print:pt-4">
-          <div className="text-center sm:text-left">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 uppercase sm:text-3xl print:text-2xl print:text-black">
+        {/* Tiêu đề căn giữa + Ảnh 4x6 góc phải trên chuẩn Mẫu 2C */}
+        <div className="mt-3 grid grid-cols-1 items-center gap-3 sm:grid-cols-[112px_1fr_112px] print:mt-3 print:grid-cols-[112px_1fr_112px]">
+          <div className="hidden sm:block print:block" aria-hidden="true" />
+          <div className="text-center">
+            <h1 className="text-xl font-extrabold tracking-tight text-gray-950 uppercase sm:text-[22px] print:text-black">
               SƠ YẾU LÝ LỊCH CÁN BỘ, CÔNG CHỨC, VIÊN CHỨC
             </h1>
-            <p className="mt-3 text-xl font-bold text-brand uppercase print:text-black">
+            <p className="mt-1 text-base font-bold uppercase text-gray-900 print:text-black">
               {profile.fullName || '......................................................'}
             </p>
-            <p className="mt-1 text-sm font-medium text-slate-600 print:text-slate-800">
-              {profile.currentPosition || 'Chưa cập nhật chức vụ hiện tại'}
-            </p>
+            <div className="mt-1 flex flex-col items-center gap-0.5 text-xs text-gray-700 print:text-black">
+              <p>
+                Chức vụ hiện tại: <span className="font-medium text-gray-900">{profile.currentPosition || 'Chưa cập nhật'}</span>
+                {' • '}
+                Đơn vị công tác: <span className="font-medium text-gray-900">{profile.unitName || profile.workingUnit || 'Chưa cập nhật'}</span>
+              </p>
+              <p>
+                Ngạch CC/VC: <span className="font-medium text-gray-900">{profile.civilServiceRank || 'Chưa xếp ngạch'}</span>
+                {' • '}
+                Mã ngạch: <span className="font-medium text-gray-900">{profile.rankCode || '—'}</span>
+              </p>
+            </div>
           </div>
-          <Portrait src={portraitSrc} name={profile.fullName} />
+          <div className="flex justify-center sm:justify-end print:justify-end">
+            <Portrait src={portraitSrc} name={profile.fullName} />
+          </div>
         </div>
       </header>
 
       {/* Nội dung chi tiết các mục theo chuẩn Mẫu 2C */}
-      <div className="space-y-8 px-5 py-7 sm:px-8 print:space-y-6 print:p-0 print:pt-6">
-        <StaffRecordSection index={1} title="Thông tin cá nhân">
-          <div className="space-y-6">
+      <div className="space-y-4 px-5 py-3 sm:px-8 print:space-y-4 print:p-0 print:pt-3">
+        <StaffRecordSection id="sec-personal" index={1} title="Thông tin cá nhân">
+          <div className="space-y-4">
             <div>
-              <h3 className="mb-3 text-sm font-semibold text-slate-800 print:text-black">
+              <h3 className="mb-2 text-[13px] font-semibold text-gray-800 print:text-black">
                 I. Bản thân
               </h3>
               <FactList
@@ -168,13 +185,19 @@ export default function StaffRecordDocument({ data = {} }) {
                   { label: 'Ngày bổ nhiệm ngạch', value: formatDate(profile.rankAppointmentDate) },
                   {
                     label: 'Bậc lương, hệ số',
-                    value: profile.salaryGrade || profile.salaryCoefficient
-                      ? `Bậc ${profile.salaryGrade || '—'}, hệ số ${profile.salaryCoefficient || '—'}`
+                    value: latestSalary
+                      ? `${gradeLabel(latestSalary.grade) || 'Bậc —'}, hệ số ${latestSalary.coefficient ?? '—'}`
                       : '',
                   },
-                  { label: 'Ngày hưởng lương', value: formatDate(profile.salaryEffectiveDate) },
-                  { label: 'Phụ cấp chức vụ', value: profile.positionAllowance },
-                  { label: 'Phụ cấp khác', value: profile.otherAllowance },
+                  {
+                    label: 'Ngày hưởng lương',
+                    value: formatDate(latestSalary?.monthYear),
+                  },
+                  {
+                    label: 'Hệ số phụ cấp',
+                    value: latestSalary?.allowanceCoefficient ? String(latestSalary.allowanceCoefficient) : '',
+                  },
+                  { label: 'Số quyết định lương', value: latestSalary?.decisionNumber },
                 ]}
               />
             </div>
@@ -198,8 +221,8 @@ export default function StaffRecordDocument({ data = {} }) {
                   { label: 'Ngày xuất ngũ', value: formatDate(profile.dischargeDate) },
                   { label: 'Quân hàm cao nhất', value: profile.highestMilitaryRank },
                   { label: '22) Danh hiệu được phong tặng cao nhất', value: profile.honoraryTitles, wide: true },
-                  { label: '23) Khen thưởng', value: profile.rewards, wide: true },
-                  { label: '24) Kỷ luật', value: profile.discipline, wide: true },
+                  { label: '23) Khen thưởng', value: decisionText(profile.rewards, data?.rewardDecisions, formatDate), wide: true },
+                  { label: '24) Kỷ luật', value: decisionText(profile.discipline, data?.disciplineDecisions, formatDate), wide: true },
                   { label: '25) Tình trạng sức khỏe', value: profile.healthStatus },
                   { label: 'Chiều cao, cân nặng', value: profile.height || profile.weight ? `${profile.height || '—'} cm, ${profile.weight || '—'} kg` : '' },
                   { label: 'Nhóm máu', value: profile.bloodType },
@@ -211,7 +234,7 @@ export default function StaffRecordDocument({ data = {} }) {
           </div>
         </StaffRecordSection>
 
-        <StaffRecordSection index={2} title="Đào tạo, bồi dưỡng về chuyên môn, nghiệp vụ, LLCT, ngoại ngữ, tin học">
+        <StaffRecordSection id="sec-education" index={2} title="Đào tạo, bồi dưỡng về chuyên môn, nghiệp vụ, LLCT, ngoại ngữ, tin học">
           <RecordTable
             emptyLabel="Chưa có thông tin đào tạo, bồi dưỡng."
             columns={[
@@ -225,7 +248,7 @@ export default function StaffRecordDocument({ data = {} }) {
           />
         </StaffRecordSection>
 
-        <StaffRecordSection index={3} title="Tóm tắt quá trình công tác">
+        <StaffRecordSection id="sec-work" index={3} title="Tóm tắt quá trình công tác">
           <RecordTable
             emptyLabel="Chưa có thông tin quá trình công tác."
             columns={[
@@ -237,7 +260,29 @@ export default function StaffRecordDocument({ data = {} }) {
           />
         </StaffRecordSection>
 
-        <StaffRecordSection index={4} title="Quan hệ gia đình">
+        <StaffRecordSection id="sec-history" index={4} title="Đặc điểm lịch sử bản thân">
+          <FactList
+            items={[
+              {
+                label: 'a) Bị bắt, bị tù, làm việc trong chế độ cũ',
+                value: profile.personalHistory,
+                wide: true,
+              },
+              {
+                label: 'b) Tham gia hoặc có quan hệ với tổ chức chính trị, kinh tế, xã hội ở nước ngoài',
+                value: profile.foreignRelationsHistory,
+                wide: true,
+              },
+              {
+                label: 'c) Thân nhân ở nước ngoài',
+                value: profile.foreignRelativesHistory,
+                wide: true,
+              },
+            ]}
+          />
+        </StaffRecordSection>
+
+        <StaffRecordSection id="sec-family" index={5} title="Quan hệ gia đình">
           <div className="space-y-6">
             {familyGroups.map((group) => {
               const members = sortFamilyMembers(familyRelations.filter((member) => member.groupId === group.id))
@@ -269,7 +314,32 @@ export default function StaffRecordDocument({ data = {} }) {
           </div>
         </StaffRecordSection>
 
-        <StaffRecordSection index={5} title="Diễn biến quá trình bổ nhiệm, điều động, luân chuyển chức vụ">
+        <StaffRecordSection id="sec-salary" index={6} title="Diễn biến quá trình lương">
+          <RecordTable
+            emptyLabel="Chưa có quyết định lương."
+            columns={[
+              { key: 'time', label: 'Hưởng từ ngày', className: 'whitespace-nowrap w-32' },
+              { key: 'rank', label: 'Ngạch / Mã ngạch' },
+              { key: 'grade', label: 'Bậc', className: 'whitespace-nowrap w-24' },
+              { key: 'coefficient', label: 'Hệ số', className: 'whitespace-nowrap w-24' },
+              { key: 'allowance', label: 'Hệ số phụ cấp', className: 'whitespace-nowrap w-32' },
+              { key: 'decision', label: 'Số quyết định', className: 'whitespace-nowrap w-36' },
+            ]}
+            rows={[...salaryHistories].reverse().map((item) => ({
+              key: item.salaryHistoryId,
+              cells: {
+                time: formatDate(item.monthYear),
+                rank: item.rankCode,
+                grade: gradeLabel(item.grade),
+                coefficient: item.coefficient,
+                allowance: item.allowanceCoefficient,
+                decision: item.decisionNumber,
+              },
+            }))}
+          />
+        </StaffRecordSection>
+
+        <StaffRecordSection id="sec-position" index={7} title="Diễn biến quá trình bổ nhiệm, điều động, luân chuyển chức vụ">
           <RecordTable
             emptyLabel="Chưa có lịch sử chức vụ bổ nhiệm."
             columns={[
@@ -283,8 +353,12 @@ export default function StaffRecordDocument({ data = {} }) {
           />
         </StaffRecordSection>
 
+        <StaffRecordSection id="sec-assessment" index={8} title="Nhận xét, đánh giá của cơ quan, đơn vị quản lý và sử dụng">
+          <p className="min-h-16 text-[13px] whitespace-pre-wrap text-gray-900">{profile.agencyAssessment || '—'}</p>
+        </StaffRecordSection>
+
         {/* Khung ký tên chuẩn thể thức hành chính Mẫu 2C */}
-        <section className="mt-12 break-inside-avoid border-t border-slate-300 pt-8 print:mt-10 print:border-t-2 print:border-slate-800">
+        <section id="sec-signatures" className="mt-12 break-inside-avoid border-t border-slate-300 pt-8 print:mt-10 print:border-t-2 print:border-slate-800">
           <div className="grid grid-cols-2 gap-8 text-center text-sm">
             <div>
               <p className="font-semibold text-slate-900 uppercase print:text-black">

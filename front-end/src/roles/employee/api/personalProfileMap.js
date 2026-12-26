@@ -14,15 +14,6 @@ const DATE_FIELDS = new Set([
 
 const DECIMAL_FIELDS = new Set(['height', 'weight'])
 
-/** Trường có trên form nhưng không thuộc hồ sơ EmployeeProfiles. */
-export const LOCAL_ONLY_FIELDS = [
-  'salaryGrade',
-  'salaryCoefficient',
-  'salaryEffectiveDate',
-  'positionAllowance',
-  'otherAllowance',
-]
-
 const FORM_TO_API = {
   fullName: 'birthName',
   otherName: 'otherName',
@@ -68,6 +59,9 @@ const FORM_TO_API = {
   identityNumber: 'identityNumber',
   identityIssueDate: 'identityIssueDate',
   socialInsuranceNumber: 'socialInsuranceNumber',
+  personalHistory: 'personalHistory',
+  foreignRelationsHistory: 'foreignRelationsHistory',
+  foreignRelativesHistory: 'foreignRelativesHistory',
   portrait: 'portraitPhoto',
 }
 
@@ -105,15 +99,10 @@ export function isLocalPortraitPreview(value) {
   return text.startsWith('data:') || text.length > PORTRAIT_LIMIT
 }
 
-export function keepLocalFields(profile, previous) {
-  const next = { ...profile }
-  for (const name of LOCAL_ONLY_FIELDS) {
-    next[name] = previous?.[name] ?? ''
-  }
-  if (isLocalPortraitPreview(previous?.portrait)) {
-    next.portrait = previous.portrait
-  }
-  return next
+/** Giữ ảnh vừa chọn từ máy để xem ngay sau khi lưu. */
+export function keepPortraitPreview(profile, previous) {
+  if (!isLocalPortraitPreview(previous?.portrait)) return profile
+  return { ...profile, portrait: previous.portrait }
 }
 
 /** PUT thay toàn bộ hồ sơ. Giữ các trường không có trên form để không bị ghi thành null. */
@@ -121,11 +110,8 @@ export function toEmployeeRequest(form, source) {
   const request = {
     unitId: source?.unitId ?? null,
     employeeCode: blankToNull(source?.employeeCode),
-    personalHistory: source?.personalHistory ?? null,
-    foreignRelationsHistory: source?.foreignRelationsHistory ?? null,
-    foreignRelativesHistory: source?.foreignRelativesHistory ?? null,
     agencyAssessment: source?.agencyAssessment ?? null,
-    profileStatus: source?.profileStatus ?? null,
+    contentVersion: source?.contentVersion ?? null,
   }
 
   for (const [formName, apiName] of Object.entries(FORM_TO_API)) {

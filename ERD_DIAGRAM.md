@@ -82,6 +82,7 @@ erDiagram
         string CurrentPosition
         date AppointmentDate
         string MainDuty
+        string StaffCategory
         string CivilServiceRank
         date RankAppointmentDate
         string RankCode

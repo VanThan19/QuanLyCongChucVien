@@ -1,7 +1,7 @@
 package com.vanthan.congvienchuc.controller;
 
-import com.vanthan.congvienchuc.entity.Unit;
-import com.vanthan.congvienchuc.repository.UnitRepository;
+import com.vanthan.congvienchuc.dto.UnitDTO;
+import com.vanthan.congvienchuc.service.UnitService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
@@ -18,19 +18,17 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Đơn vị phòng ban", description = "Quản lý danh sách các cơ quan, đơn vị, khoa phòng")
 public class UnitController {
 
-    private final UnitRepository unitRepository;
+    private final UnitService unitService;
 
     @GetMapping
     @Operation(summary = "Lấy danh sách các đơn vị phòng ban đang hoạt động")
-    public ResponseEntity<List<Unit>> getAllUnits() {
-        return ResponseEntity.ok(unitRepository.findByIsActiveTrueOrderByUnitIdAsc());
+    public ResponseEntity<List<UnitDTO>> getAllUnits() {
+        return ResponseEntity.ok(unitService.getAllActiveUnits());
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Lấy thông tin chi tiết một đơn vị")
-    public ResponseEntity<Unit> getUnitById(@PathVariable Integer id) {
-        return unitRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<UnitDTO> getUnitById(@PathVariable Integer id) {
+        return ResponseEntity.ok(unitService.getUnitById(id));
     }
 }

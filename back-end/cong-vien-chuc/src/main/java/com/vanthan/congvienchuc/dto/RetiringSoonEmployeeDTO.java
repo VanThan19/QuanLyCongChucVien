@@ -25,8 +25,9 @@ public class RetiringSoonEmployeeDTO {
     private String civilServiceRank;
     private String highestQualification;
     private int currentAge;
-    private int retirementAge;
-    private int retirementYear;
-    private int yearsLeft;
+    private String retirementAgeLabel;  // Ví dụ: 61 tuổi 6 tháng
+    private LocalDate retirementDate;   // Ngày 01 của tháng liền sau tháng đủ tuổi
+    private int yearsLeft;              // 0: đã đến tuổi, 1: trong 1 năm tới, 2: trong 2 năm tới...
+    private String timeLeftLabel;
 }
 

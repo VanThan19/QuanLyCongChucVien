@@ -39,6 +39,9 @@ class FamilyRelationServiceImplTest {
     @Mock
     private EmployeeAccess employeeAccess;
 
+    @Mock
+    private ProfileEditTracker profileEditTracker;
+
     @InjectMocks
     private FamilyRelationServiceImpl familyRelationService;
 

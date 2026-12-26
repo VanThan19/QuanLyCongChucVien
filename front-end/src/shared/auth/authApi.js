@@ -13,6 +13,9 @@ function offlineError() {
   return error
 }
 
+/** Phát ra khi máy chủ không còn nhận token, ví dụ sau khi mật khẩu được đặt lại. */
+export const SESSION_REJECTED_EVENT = 'ccvc:session-rejected'
+
 export async function loginRequest({ username, password }) {
   let response
   try {
@@ -51,6 +54,8 @@ export async function loginRequest({ username, password }) {
 
   return data
 }
+
+/** Trả về phiên đăng nhập mới, vì đổi mật khẩu làm token cũ hết hiệu lực. */
 export async function changePasswordApi({ currentPassword, newPassword, confirmPassword }, token, signal) {
   const headers = {
     Accept: 'application/json',
@@ -71,12 +76,12 @@ export async function changePasswordApi({ currentPassword, newPassword, confirmP
     throw offlineError()
   }
 
+  const text = await response.text()
+  let data = null
+  try { data = JSON.parse(text) } catch {}
   if (!response.ok) {
-    const text = await response.text()
-    let data = null
-    try { data = JSON.parse(text) } catch {}
     const message = data?.detail || data?.title || 'Không thể đổi mật khẩu. Vui lòng thử lại.'
     throw new ApiError(message, response.status)
   }
-  return true
+  return data
 }

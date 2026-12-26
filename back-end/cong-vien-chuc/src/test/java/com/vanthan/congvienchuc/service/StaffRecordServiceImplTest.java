@@ -43,6 +43,12 @@ class StaffRecordServiceImplTest {
     private ProfileAttachmentService profileAttachmentService;
 
     @Mock
+    private SalaryHistoryService salaryHistoryService;
+
+    @Mock
+    private DisciplineAndRewardService disciplineAndRewardService;
+
+    @Mock
     private EmployeeAccess employeeAccess;
 
     private StaffRecordServiceImpl staffRecordService;
@@ -57,6 +63,8 @@ class StaffRecordServiceImplTest {
                 foreignLanguageService,
                 familyRelationService,
                 profileAttachmentService,
+                salaryHistoryService,
+                disciplineAndRewardService,
                 employeeAccess
         );
     }

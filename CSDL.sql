@@ -44,7 +44,6 @@ GO
 -- =========================================================
 -- 3. BANG TAI KHOAN
 -- =========================================================
-select * from Users 
 
 CREATE TABLE Users (
     UserId INT IDENTITY(1,1) PRIMARY KEY,
@@ -68,7 +67,7 @@ GO
 -- =========================================================
 -- 4. MOT TAI KHOAN CO THE CO NHIEU VAI TRO
 -- =========================================================
-select * from userroles 
+
 CREATE TABLE UserRoles (
     UserId INT NOT NULL,
     RoleId INT NOT NULL,
@@ -87,7 +86,7 @@ GO
 -- =========================================================
 -- 5. BANG HO SO LY LICH CHINH
 -- =========================================================
-select * from EmployeeProfiles
+
 CREATE TABLE EmployeeProfiles (
     EmployeeId INT IDENTITY(1,1) PRIMARY KEY,
 
@@ -116,6 +115,9 @@ CREATE TABLE EmployeeProfiles (
     CurrentPosition NVARCHAR(200) NULL,
     AppointmentDate DATE NULL,
     MainDuty NVARCHAR(1000) NULL,
+
+    -- Cong chuc hay vien chuc, do Phong TCCB chon. NULL la chua phan loai
+    StaffCategory NVARCHAR(20) NULL,
 
     -- Ngach cong chuc
     CivilServiceRank NVARCHAR(200) NULL,
@@ -173,6 +175,11 @@ CREATE TABLE EmployeeProfiles (
     -- Trang thai ho so
     ProfileStatus NVARCHAR(30) NOT NULL DEFAULT N'DRAFT',
 
+    -- Cong chinh sua ho so do Phong TCCB mo co thoi han
+    EditWindowUntil DATETIME2 NULL,
+    EditUnlockedBy INT NULL,
+    EditUnlockReason NVARCHAR(255) NULL,
+
     -- Theo doi thao tac
     CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
     UpdatedAt DATETIME2 NULL,
@@ -182,6 +189,9 @@ CREATE TABLE EmployeeProfiles (
     -- Xoa mem
     IsDeleted BIT NOT NULL DEFAULT 0,
     DeletedAt DATETIME2 NULL,
+    LeaveType NVARCHAR(20) NULL,
+    LeaveDate DATE NULL,
+    LeaveDecisionNumber NVARCHAR(100) NULL,
 
     CONSTRAINT FK_EmployeeProfiles_Units
         FOREIGN KEY (UnitId) REFERENCES Units(UnitId),
@@ -192,11 +202,17 @@ CREATE TABLE EmployeeProfiles (
     CONSTRAINT FK_EmployeeProfiles_UpdatedBy
         FOREIGN KEY (UpdatedBy) REFERENCES Users(UserId),
 
+    CONSTRAINT FK_EmployeeProfiles_EditUnlockedBy
+        FOREIGN KEY (EditUnlockedBy) REFERENCES Users(UserId),
+
     CONSTRAINT CK_EmployeeProfiles_Gender
         CHECK (
             Gender IS NULL
             OR Gender IN (N'Nam', N'Nữ', N'Khác')
         ),
+
+    CONSTRAINT CK_EmployeeProfiles_StaffCategory
+        CHECK (StaffCategory IN (N'CONG_CHUC', N'VIEN_CHUC')),
 
     CONSTRAINT CK_EmployeeProfiles_Height
         CHECK (HeightCm IS NULL OR HeightCm > 0),
@@ -227,7 +243,7 @@ GO
 -- =========================================================
 -- 6. LIEN KET TAI KHOAN VOI HO SO CA NHAN
 -- =========================================================
-select * from UserEmployeeLinks
+
 CREATE TABLE UserEmployeeLinks (
     UserId INT NOT NULL PRIMARY KEY,
     EmployeeId INT NOT NULL UNIQUE,
@@ -246,7 +262,7 @@ GO
 -- 7. QUA TRINH DAO TAO, BOI DUONG
 -- Da doi FromDate, ToDate sang DATE
 -- =========================================================
-select * from TrainingHistories
+
 CREATE TABLE TrainingHistories (
     TrainingId INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -275,7 +291,7 @@ GO
 -- =========================================================
 -- 8. QUA TRINH CONG TAC
 -- =========================================================
-select * from WorkHistories
+
 CREATE TABLE WorkHistories (
     WorkId INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -303,7 +319,7 @@ GO
 -- =========================================================
 -- 9. QUAN HE GIA DINH
 -- =========================================================
-select * from FamilyRelations
+
 CREATE TABLE FamilyRelations (
     RelationId INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -502,11 +518,144 @@ CREATE TABLE AuditLogs (
 GO
 
 -- =========================================================
--- 15. DU LIEU MAU VAI TRO
+-- 15. HOP DONG LAM VIEC / LAO DONG
+-- =========================================================
+
+CREATE TABLE Contracts (
+    ContractId INT IDENTITY(1,1) PRIMARY KEY,
+    EmployeeId INT NOT NULL,
+    ContractNumber NVARCHAR(100) NOT NULL,
+    ContractType NVARCHAR(50) NOT NULL,
+    SignDate DATE NOT NULL,
+    EffectiveDate DATE NOT NULL,
+    ExpirationDate DATE NULL,
+    PositionTitle NVARCHAR(150) NULL,
+    SignerName NVARCHAR(150) NULL,
+    SignerPosition NVARCHAR(150) NULL,
+    AttachmentUrl NVARCHAR(500) NULL,
+    Notes NVARCHAR(500) NULL,
+    Status NVARCHAR(50) NOT NULL DEFAULT N'ACTIVE',
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+
+    CONSTRAINT FK_Contracts_Employee
+        FOREIGN KEY (EmployeeId)
+        REFERENCES EmployeeProfiles(EmployeeId)
+);
+GO
+
+-- =========================================================
+-- 16. KHEN THUONG VA KY LUAT
+-- RecordType: REWARD (khen thuong) hoac DISCIPLINE (ky luat)
+-- =========================================================
+
+CREATE TABLE DisciplineAndRewards (
+    RecordId INT IDENTITY(1,1) PRIMARY KEY,
+    EmployeeId INT NOT NULL,
+    RecordType NVARCHAR(20) NOT NULL,
+    Category NVARCHAR(100) NOT NULL,
+    DecisionNumber NVARCHAR(100) NOT NULL,
+    DecisionDate DATE NOT NULL,
+    EffectiveDate DATE NOT NULL,
+    ExpirationDate DATE NULL,
+    Reason NVARCHAR(500) NOT NULL,
+    SignerName NVARCHAR(150) NULL,
+    AttachmentUrl NVARCHAR(500) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+
+    CONSTRAINT FK_DisciplineAndRewards_Employee
+        FOREIGN KEY (EmployeeId)
+        REFERENCES EmployeeProfiles(EmployeeId)
+);
+GO
+
+-- =========================================================
+-- 17. NGOAI NGU
+-- =========================================================
+
+CREATE TABLE ForeignLanguages (
+    LanguageId INT IDENTITY(1,1) PRIMARY KEY,
+    EmployeeId INT NOT NULL,
+    Language NVARCHAR(100) NOT NULL,
+    Level NVARCHAR(50) NOT NULL,
+    Issuer NVARCHAR(255) NOT NULL,
+    IssueYear INT NOT NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+
+    CONSTRAINT FK_ForeignLanguages_Employee
+        FOREIGN KEY (EmployeeId)
+        REFERENCES EmployeeProfiles(EmployeeId)
+);
+GO
+
+-- =========================================================
+-- 18. DANH GIA, XEP LOAI HANG NAM
+-- Moi can bo chi co mot ket qua trong mot nam
+-- =========================================================
+
+CREATE TABLE StaffEvaluations (
+    EvaluationId BIGINT IDENTITY(1,1) PRIMARY KEY,
+    EmployeeId INT NOT NULL,
+    UnitId INT NOT NULL,
+    EvaluationYear INT NOT NULL,
+    Classification NVARCHAR(50) NOT NULL DEFAULT N'UNRATED',
+    GeneralScore DECIMAL(5,2) NULL,
+    ResultScore DECIMAL(5,2) NULL,
+    Note NVARCHAR(500) NULL,
+    Status NVARCHAR(30) NOT NULL DEFAULT N'DRAFT',
+    EvaluatedBy INT NULL,
+    EvaluatedAt DATETIME2 NULL,
+    HrNote NVARCHAR(500) NULL,
+    HrReviewedBy INT NULL,
+    HrReviewedAt DATETIME2 NULL,
+    CreatedAt DATETIME2 NULL DEFAULT SYSDATETIME(),
+    UpdatedAt DATETIME2 NULL,
+
+    CONSTRAINT UQ_StaffEvaluations_Employee_Year
+        UNIQUE (EmployeeId, EvaluationYear),
+
+    CONSTRAINT FK_StaffEvaluations_Employee
+        FOREIGN KEY (EmployeeId)
+        REFERENCES EmployeeProfiles(EmployeeId),
+
+    CONSTRAINT FK_StaffEvaluations_Unit
+        FOREIGN KEY (UnitId)
+        REFERENCES Units(UnitId),
+
+    CONSTRAINT CK_StaffEvaluations_Classification
+        CHECK (
+            Classification IN (
+                N'EXCELLENT',
+                N'GOOD',
+                N'SATISFACTORY',
+                N'UNSATISFACTORY',
+                N'UNRATED'
+            )
+        ),
+
+    CONSTRAINT CK_StaffEvaluations_Status
+        CHECK (
+            Status IN (
+                N'DRAFT',
+                N'SUBMITTED',
+                N'REVIEWED',
+                N'REJECTED',
+                N'APPROVED'
+            )
+        )
+);
+GO
+
+-- =========================================================
+-- 19. DU LIEU MAU VAI TRO
 -- =========================================================
 
 INSERT INTO Roles (RoleCode, RoleName, Description)
 VALUES
+(
+    'BOARD',
+    N'Ban Giám hiệu',
+    N'Phê duyệt kết quả đánh giá, xếp loại trưởng đơn vị, xem hồ sơ toàn cơ quan'
+),
 (
     'ADMIN',
     N'Quản trị hệ thống',
@@ -535,7 +684,7 @@ VALUES
 GO
 
 -- =========================================================
--- 16. TAO 10 DON VI MAU
+-- 20. TAO 10 DON VI MAU
 -- =========================================================
 
 DECLARE @i INT = 1;
@@ -558,7 +707,7 @@ END;
 GO
 
 -- =========================================================
--- 17. CHI MUC TIM KIEM
+-- 21. CHI MUC TIM KIEM
 -- =========================================================
 
 CREATE INDEX IX_EmployeeProfiles_UnitId
@@ -593,6 +742,22 @@ CREATE INDEX IX_PositionHistories_EmployeeId
 ON PositionHistories(EmployeeId);
 GO
 
+CREATE INDEX IX_Contracts_EmployeeId
+ON Contracts(EmployeeId);
+GO
+
+CREATE INDEX IX_DisciplineAndRewards_EmployeeId
+ON DisciplineAndRewards(EmployeeId);
+GO
+
+CREATE INDEX IX_ForeignLanguages_EmployeeId
+ON ForeignLanguages(EmployeeId);
+GO
+
+CREATE INDEX IX_StaffEvaluations_Unit_Year
+ON StaffEvaluations(UnitId, EvaluationYear);
+GO
+
 CREATE INDEX IX_ProfileAttachments_EmployeeId
 ON ProfileAttachments(EmployeeId);
 GO
@@ -606,7 +771,7 @@ ON AuditLogs(CreatedAt);
 GO
 
 -- =========================================================
--- 18. KIEM TRA CAC BANG
+-- 22. KIEM TRA CAC BANG
 -- =========================================================
 
 SELECT TABLE_NAME
@@ -616,7 +781,7 @@ ORDER BY TABLE_NAME;
 GO
 
 -- =========================================================
--- 19. KIEM TRA 10 DON VI
+-- 23. KIEM TRA 10 DON VI
 -- =========================================================
 
 SELECT *
@@ -625,7 +790,7 @@ ORDER BY UnitId;
 GO
 
 -- =========================================================
--- 20. KIEM TRA CAC VAI TRO
+-- 24. KIEM TRA CAC VAI TRO
 -- =========================================================
 
 SELECT *
@@ -634,7 +799,7 @@ ORDER BY RoleId;
 GO
 
 -- =========================================================
--- 21. TRUY VAN DANH SACH HO SO
+-- 25. TRUY VAN DANH SACH HO SO
 -- =========================================================
 
 SELECT

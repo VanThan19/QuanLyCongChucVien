@@ -55,14 +55,17 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login", "/error").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/employees/*/portrait").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/employees").hasAnyRole(
+                                "HR_MANAGER", "UNIT_MANAGER", "HR_OFFICER", "BOARD")
                         .requestMatchers(HttpMethod.GET, "/api/employees/**").hasAnyRole(
-                                "ADMIN", "HR_MANAGER", "UNIT_MANAGER", "HR_OFFICER", "EMPLOYEE")
+                                "HR_MANAGER", "UNIT_MANAGER", "HR_OFFICER", "EMPLOYEE", "BOARD")
                         .requestMatchers(HttpMethod.PUT, "/api/employees/**").hasAnyRole(
-                                "ADMIN", "HR_MANAGER", "HR_OFFICER", "EMPLOYEE")
+                                "HR_MANAGER", "UNIT_MANAGER", "HR_OFFICER", "EMPLOYEE")
                         .requestMatchers(HttpMethod.POST, "/api/employees/**").hasAnyRole(
-                                "ADMIN", "HR_MANAGER", "HR_OFFICER", "EMPLOYEE")
-                        .requestMatchers("/api/employees/**").hasAnyRole("ADMIN", "HR_MANAGER", "HR_OFFICER")
+                                "HR_MANAGER", "HR_OFFICER", "EMPLOYEE")
+                        .requestMatchers(HttpMethod.DELETE, "/api/employees/*/portrait").hasAnyRole(
+                                "HR_MANAGER", "HR_OFFICER", "EMPLOYEE")
+                        .requestMatchers("/api/employees/**").hasAnyRole("HR_MANAGER", "HR_OFFICER")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
@@ -70,7 +73,7 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new PlainTextPasswordEncoder();
+        return new HybridPasswordEncoder();
     }
 
     @Bean

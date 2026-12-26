@@ -1,10 +1,13 @@
 import { useState, useEffect, useMemo } from 'react'
-import { X, Calendar, Download, RefreshCw, Search, Building2, AlertTriangle, Clock, UserCheck, ShieldAlert } from 'lucide-react'
+import { X, Calendar, Download, RefreshCw, Search, Building2, AlertTriangle } from 'lucide-react'
+import { formatDate } from '@/roles/employee/data/positionHistory'
+import LoadError from '@/shared/components/LoadError'
 import { fetchRetiringSoonEmployees } from '../api/hrManagerApi'
 
 export default function RetiringSoonModal({ isOpen, onClose, token }) {
   const [retiringList, setRetiringList] = useState([])
   const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [selectedUnit, setSelectedUnit] = useState('ALL')
   const [keyword, setKeyword] = useState('')
   const [yearFilter, setYearFilter] = useState('ALL') // ALL, 1, 2, 3
@@ -12,9 +15,13 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
   useEffect(() => {
     if (isOpen) {
       setLoading(true)
+      setLoadError('')
       fetchRetiringSoonEmployees(token)
         .then((res) => setRetiringList(Array.isArray(res) ? res : []))
-        .catch((err) => console.error('Lỗi tải danh sách nghỉ hưu:', err))
+        .catch((err) => {
+          setRetiringList([])
+          setLoadError(err?.message || 'Lỗi máy chủ')
+        })
         .finally(() => setLoading(false))
     }
   }, [isOpen, token])
@@ -61,8 +68,8 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
       'Chức Vụ Hiện Tại',
       'Học Vị',
       'Tuổi Nghỉ Hưu',
-      'Năm Nghỉ Hưu',
-      'Số Năm Còn Lại'
+      'Ngày Nghỉ Hưu',
+      'Thời Gian Còn Lại'
     ]
     const rows = filteredList.map((item, idx) => [
       idx + 1,
@@ -74,9 +81,9 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
       `"${item.unitName || ''}"`,
       `"${item.currentPosition || ''}"`,
       `"${item.highestQualification || ''}"`,
-      item.retirementAge,
-      item.retirementYear,
-      item.yearsLeft <= 0 ? 'Đã đến tuổi' : `${item.yearsLeft} năm`
+      item.retirementAgeLabel,
+      formatDate(item.retirementDate),
+      item.timeLeftLabel
     ])
 
     const csvContent =
@@ -103,9 +110,9 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
               <Calendar className="w-5 h-5 text-amber-100" />
             </div>
             <div>
-              <h3 className="text-base font-bold">Kế Hoạch & Quy Hoạch Cán Bộ Cận Nghỉ Hưu Toàn Trường</h3>
+              <h3 className="text-base font-bold">Kế Hoạch & Quy Hoạch Cán Bộ Cận Nghỉ Hưu Toàn Cơ Quan</h3>
               <p className="text-xs text-amber-100">
-                Thống kê các cán bộ còn ≤ 3 năm công tác (Nam 62 tuổi, Nữ 60 tuổi) để chuẩn bị phương án kế thừa
+                Cán bộ còn ≤ 3 năm công tác hoặc đã quá tuổi. Tuổi nghỉ hưu tăng dần theo tháng sinh (NĐ 135/2020/NĐ-CP)
               </p>
             </div>
           </div>
@@ -141,9 +148,9 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
             <div className="flex items-center gap-1 bg-white border border-slate-200 p-1 rounded-xl text-xs">
               {[
                 { key: 'ALL', label: 'Tất cả (≤ 3 năm)' },
-                { key: '1', label: 'Cấp bách (≤ 1 năm)' },
-                { key: '2', label: 'Còn 2 năm' },
-                { key: '3', label: 'Còn 3 năm' },
+                { key: '1', label: 'Cấp bách (≤ 1 năm, quá tuổi)' },
+                { key: '2', label: 'Còn 1 - 2 năm' },
+                { key: '3', label: 'Còn 2 - 3 năm' },
               ].map((btn) => (
                 <button
                   key={btn.key}
@@ -187,8 +194,10 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
           {loading ? (
             <div className="py-20 text-center text-slate-400 flex flex-col items-center justify-center gap-3">
               <RefreshCw className="w-7 h-7 animate-spin text-amber-600" />
-              <p className="text-sm">Đang rà soát độ tuổi cán bộ toàn trường...</p>
+              <p className="text-sm">Đang rà soát độ tuổi cán bộ toàn cơ quan...</p>
             </div>
+          ) : loadError ? (
+            <LoadError what="danh sách cận nghỉ hưu" message={loadError} />
           ) : filteredList.length === 0 ? (
             <div className="py-16 text-center text-slate-400">
               Không có cán bộ nào cận tuổi nghỉ hưu theo điều kiện đã chọn.
@@ -201,8 +210,8 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
                   <th className="py-3 px-4">Đơn Vị</th>
                   <th className="py-3 px-4">Chức Vụ / Học Vị</th>
                   <th className="py-3 px-4 text-center">Năm Sinh / Tuổi</th>
-                  <th className="py-3 px-4 text-center">Quy Định Nghỉ Hưu</th>
-                  <th className="py-3 px-4 text-center">Năm Nghỉ Hưu</th>
+                  <th className="py-3 px-4 text-center">Tuổi Nghỉ Hưu</th>
+                  <th className="py-3 px-4 text-center">Ngày Nghỉ Hưu</th>
                   <th className="py-3 px-4 text-center">Thời Gian Còn Lại</th>
                   <th className="py-3 px-4 text-center">Đề Xuất Quy Hoạch</th>
                 </tr>
@@ -233,24 +242,24 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
                         <div className="text-slate-500 font-semibold">{emp.currentAge} tuổi</div>
                       </td>
                       <td className="py-3 px-4 text-center text-slate-600">
-                        {emp.retirementAge} tuổi ({emp.gender === 'Nữ' ? 'Nữ' : 'Nam'})
+                        {emp.retirementAgeLabel} ({emp.gender === 'Nữ' ? 'Nữ' : 'Nam'})
                       </td>
                       <td className="py-3 px-4 text-center font-bold text-slate-800">
-                        {emp.retirementYear}
+                        {formatDate(emp.retirementDate)}
                       </td>
                       <td className="py-3 px-4 text-center">
                         {emp.yearsLeft <= 0 ? (
                           <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
-                            Đã đủ tuổi nghỉ hưu
+                            {emp.timeLeftLabel}
                           </span>
                         ) : isUrgent ? (
                           <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 animate-pulse flex items-center justify-center gap-1 w-max mx-auto">
                             <AlertTriangle className="w-3 h-3" />
-                            Còn {emp.yearsLeft} năm (Cấp bách)
+                            {emp.timeLeftLabel} (Cấp bách)
                           </span>
                         ) : (
                           <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
-                            Còn {emp.yearsLeft} năm
+                            {emp.timeLeftLabel}
                           </span>
                         )}
                       </td>

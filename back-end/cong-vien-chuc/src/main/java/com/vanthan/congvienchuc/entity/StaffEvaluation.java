@@ -11,6 +11,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -47,6 +48,14 @@ public class StaffEvaluation {
     @Column(name = "Classification", nullable = false, length = 50)
     private EvaluationClassification classification;
 
+    /** Điểm tiêu chí chung, tối đa 30. Trống với các năm chưa chấm điểm. */
+    @Column(name = "GeneralScore", precision = 5, scale = 2)
+    private BigDecimal generalScore;
+
+    /** Điểm kết quả thực hiện nhiệm vụ, tối đa 70. */
+    @Column(name = "ResultScore", precision = 5, scale = 2)
+    private BigDecimal resultScore;
+
     @Column(name = "Note", length = 500)
     private String note;
 
@@ -59,6 +68,15 @@ public class StaffEvaluation {
 
     @Column(name = "EvaluatedAt")
     private LocalDateTime evaluatedAt;
+
+    @Column(name = "HrNote", length = 500)
+    private String hrNote;
+
+    @Column(name = "HrReviewedBy")
+    private Integer hrReviewedBy;
+
+    @Column(name = "HrReviewedAt")
+    private LocalDateTime hrReviewedAt;
 
     @Column(name = "CreatedAt")
     private LocalDateTime createdAt;

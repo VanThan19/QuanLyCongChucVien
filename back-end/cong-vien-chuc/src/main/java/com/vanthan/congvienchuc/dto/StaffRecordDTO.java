@@ -24,4 +24,6 @@ public class StaffRecordDTO {
     private List<ForeignLanguageDTO> foreignLanguages;
     private List<FamilyRelationDTO> familyRelations;
     private List<ProfileAttachmentDTO> attachments;
+    private List<SalaryHistoryDTO> salaryHistories;
+    private List<DisciplineAndRewardDTO> disciplineAndRewards;
 }

@@ -5,13 +5,13 @@ import com.vanthan.congvienchuc.dto.FamilyRelationDTO;
 import com.vanthan.congvienchuc.dto.ForeignLanguageDTO;
 import com.vanthan.congvienchuc.dto.PositionHistoryDTO;
 import com.vanthan.congvienchuc.dto.ProfileAttachmentDTO;
+import com.vanthan.congvienchuc.dto.SalaryHistoryDTO;
 import com.vanthan.congvienchuc.dto.StaffRecordDTO;
 import com.vanthan.congvienchuc.dto.TrainingHistoryDTO;
 import com.vanthan.congvienchuc.dto.WorkHistoryDTO;
 import com.vanthan.congvienchuc.exception.ForbiddenException;
 import com.vanthan.congvienchuc.security.EmployeeAccess;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +26,8 @@ public class StaffRecordServiceImpl implements StaffRecordService {
     private final ForeignLanguageService foreignLanguageService;
     private final FamilyRelationService familyRelationService;
     private final ProfileAttachmentService profileAttachmentService;
+    private final SalaryHistoryService salaryHistoryService;
+    private final DisciplineAndRewardService disciplineAndRewardService;
     private final EmployeeAccess employeeAccess;
 
     public StaffRecordServiceImpl(
@@ -36,6 +38,8 @@ public class StaffRecordServiceImpl implements StaffRecordService {
             ForeignLanguageService foreignLanguageService,
             FamilyRelationService familyRelationService,
             ProfileAttachmentService profileAttachmentService,
+            SalaryHistoryService salaryHistoryService,
+            DisciplineAndRewardService disciplineAndRewardService,
             EmployeeAccess employeeAccess) {
         this.employeeProfileService = employeeProfileService;
         this.trainingHistoryService = trainingHistoryService;
@@ -44,6 +48,8 @@ public class StaffRecordServiceImpl implements StaffRecordService {
         this.foreignLanguageService = foreignLanguageService;
         this.familyRelationService = familyRelationService;
         this.profileAttachmentService = profileAttachmentService;
+        this.salaryHistoryService = salaryHistoryService;
+        this.disciplineAndRewardService = disciplineAndRewardService;
         this.employeeAccess = employeeAccess;
     }
 
@@ -61,6 +67,7 @@ public class StaffRecordServiceImpl implements StaffRecordService {
         List<ForeignLanguageDTO> foreignLanguages = foreignLanguageService.getByEmployeeId(employeeId);
         List<FamilyRelationDTO> familyRelations = familyRelationService.getByEmployeeId(employeeId);
         List<ProfileAttachmentDTO> attachments = profileAttachmentService.getByEmployeeId(employeeId);
+        List<SalaryHistoryDTO> salaryHistories = salaryHistoryService.getSalaryHistoriesByEmployeeId(employeeId);
 
         return StaffRecordDTO.builder()
                 .profile(profile)
@@ -70,6 +77,8 @@ public class StaffRecordServiceImpl implements StaffRecordService {
                 .foreignLanguages(foreignLanguages)
                 .familyRelations(familyRelations)
                 .attachments(attachments)
+                .salaryHistories(salaryHistories)
+                .disciplineAndRewards(disciplineAndRewardService.getByEmployeeId(employeeId))
                 .build();
     }
 }

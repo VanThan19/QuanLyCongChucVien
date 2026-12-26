@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { X, Building2, CheckCircle2, AlertTriangle } from 'lucide-react'
+import { X, Building2, AlertTriangle } from 'lucide-react'
 import { createUnit, updateUnit } from '../api/adminApi'
 
 export default function UnitModal({ isOpen, onClose, unit, token, onSuccess }) {
@@ -94,7 +94,7 @@ export default function UnitModal({ isOpen, onClose, unit, token, onSuccess }) {
               <h3 className="text-base font-bold">
                 {isEditing ? `Chỉnh sửa: ${unit.unitName}` : 'Thêm mới đơn vị / khoa phòng'}
               </h3>
-              <p className="text-xs text-blue-100">Cơ cấu tổ chức nhà trường</p>
+              <p className="text-xs text-blue-100">Cơ cấu tổ chức cơ quan</p>
             </div>
           </div>
           <button

@@ -1,5 +1,3 @@
-import { apiRequest } from '@/shared/api/http';
-
 /**
  * Gọi API bóc tách văn bằng / chứng chỉ bằng AI
  * @param {File|null} file - Tệp ảnh hoặc PDF tải lên
@@ -7,10 +5,16 @@ import { apiRequest } from '@/shared/api/http';
  * @param {string} token
  * @param {AbortSignal} signal
  */
-export async function parseCertificateWithAi(file, sampleType, token, signal) {
+export async function parseCertificateWithAi(file, sampleType, token, signal, ocrText) {
   const formData = new FormData();
   if (file) {
     formData.append('file', file);
+  }
+  if (sampleType) {
+    formData.append('sampleType', sampleType);
+  }
+  if (ocrText) {
+    formData.append('ocrText', ocrText);
   }
 
   const url = sampleType
@@ -25,7 +29,7 @@ export async function parseCertificateWithAi(file, sampleType, token, signal) {
   const response = await fetch(url, {
     method: 'POST',
     headers,
-    body: file ? formData : new FormData(),
+    body: formData,
     signal,
   });
 
@@ -34,8 +38,10 @@ export async function parseCertificateWithAi(file, sampleType, token, signal) {
     let msg = 'Không thể quét văn bằng bằng AI';
     try {
       const data = JSON.parse(text);
-      msg = data.detail || data.title || msg;
-    } catch {}
+      msg = data.detail || data.message || data.title || data.error || msg;
+    } catch {
+      if (text) msg = text;
+    }
     throw new Error(msg);
   }
 

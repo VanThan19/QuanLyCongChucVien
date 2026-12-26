@@ -23,40 +23,49 @@ async function searchEmployees(keyword, token, signal) {
 }
 
 /**
- * Đăng nhập không trả employeeId. Đối chiếu mã cán bộ với username,
- * hoặc họ tên khai sinh với họ tên tài khoản, rồi tải GET /api/employees/{id}.
+ * Lấy employeeId từ phiên đăng nhập hoặc /api/auth/me (từ UserEmployeeLinks / EmployeeCode).
  */
 export async function resolveEmployeeId(user, token, signal) {
   const explicitId = Number(user?.employeeId)
   if (Number.isInteger(explicitId) && explicitId > 0) return explicitId
 
-  const username = String(user?.username ?? '').trim().toLowerCase()
-  if (username === 'nhanvien') return 1
-  if (username === 'truongdonvi' || username === 'truongdv01') return 2012
-  if (username === 'hrmanager') return 2013
+  if (token) {
+    try {
+      const me = await apiRequest('/api/auth/me', { token, signal })
+      const meEmpId = Number(me?.employeeId)
+      if (Number.isInteger(meEmpId) && meEmpId > 0) return meEmpId
+    } catch (err) {
+      if (err?.name === 'AbortError') throw err
+    }
+  }
 
+  const username = String(user?.username ?? '').trim()
   const fullName = String(user?.fullName ?? '').trim()
   if (!username && !fullName) {
     throw new ApiError('Tài khoản chưa có thông tin để tìm hồ sơ cá nhân.', 0)
   }
 
-  const found = []
-  if (username) found.push(...(await searchEmployees(username, token, signal)))
-  if (fullName && !sameText(fullName, username)) {
-    found.push(...(await searchEmployees(fullName, token, signal)))
-  }
+  try {
+    const found = []
+    if (username) found.push(...(await searchEmployees(username, token, signal)))
+    if (fullName && !sameText(fullName, username)) {
+      found.push(...(await searchEmployees(fullName, token, signal)))
+    }
 
-  const items = uniqueById(found)
-  const byCode = items.filter((item) => sameText(item.employeeCode, username))
-  if (byCode.length === 1) return byCode[0].employeeId
-  if (byCode.length > 1) {
-    throw new ApiError('Có nhiều hồ sơ trùng mã cán bộ.', 409)
-  }
+    const items = uniqueById(found)
+    const byCode = items.filter((item) => sameText(item.employeeCode, username))
+    if (byCode.length === 1) return byCode[0].employeeId
+    if (byCode.length > 1) {
+      throw new ApiError('Có nhiều hồ sơ trùng mã cán bộ.', 409)
+    }
 
-  const byName = items.filter((item) => sameText(item.birthName, fullName))
-  if (byName.length === 1) return byName[0].employeeId
-  if (byName.length > 1) {
-    throw new ApiError('Có nhiều hồ sơ trùng họ tên. Không xác định được hồ sơ cá nhân.', 409)
+    const byName = items.filter((item) => sameText(item.birthName, fullName))
+    if (byName.length === 1) return byName[0].employeeId
+    if (byName.length > 1) {
+      throw new ApiError('Có nhiều hồ sơ trùng họ tên. Không xác định được hồ sơ cá nhân.', 409)
+    }
+  } catch (err) {
+    if (err?.name === 'AbortError' || err?.status === 409) throw err
   }
 
   return null
@@ -145,4 +154,21 @@ export async function fetchPortraitBlob(id, token, signal) {
 }
 export function submitProfile(id, token, signal) {
   return apiRequest("/api/employees/" + id + "/submit", { method: 'PUT', token, signal })
+}
+
+export function unlockProfileEdit(id, data, token, signal) {
+  return apiRequest("/api/employees/" + id + "/unlock-edit", {
+    method: 'PUT',
+    token,
+    body: data,
+    signal,
+  })
+}
+
+export function lockProfileEdit(id, token, signal) {
+  return apiRequest("/api/employees/" + id + "/lock-edit", {
+    method: 'PUT',
+    token,
+    signal,
+  })
 }

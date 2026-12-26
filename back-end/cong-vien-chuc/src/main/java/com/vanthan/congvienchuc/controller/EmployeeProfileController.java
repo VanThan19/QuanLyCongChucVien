@@ -41,21 +41,16 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class EmployeeProfileController {
 
     private final EmployeeProfileService employeeProfileService;
-    private final com.vanthan.congvienchuc.security.EmployeeAccess employeeAccess;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('HR_MANAGER', 'UNIT_MANAGER', 'HR_OFFICER', 'BOARD')")
     @Operation(summary = "Danh sách hồ sơ, có lọc và phân trang")
     public ResponseEntity<Page<EmployeeProfileDTO>> getAll(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) @Positive(message = "Mã đơn vị phải lớn hơn 0") Integer unitId,
             @RequestParam(required = false) ProfileStatus profileStatus,
             @PageableDefault(size = 20, sort = "employeeId", direction = Sort.Direction.DESC) Pageable pageable) {
-        com.vanthan.congvienchuc.security.CustomUserDetails currentUser = employeeAccess.currentUserOrNull();
-        Integer effectiveUnitId = unitId;
-        if (currentUser != null && currentUser.getRoleCodes().contains("UNIT_MANAGER")) {
-            effectiveUnitId = currentUser.getUser().getUnitId();
-        }
-        return ResponseEntity.ok(employeeProfileService.getAll(keyword, effectiveUnitId, profileStatus, pageable));
+        return ResponseEntity.ok(employeeProfileService.getAll(keyword, unitId, profileStatus, pageable));
     }
 
     @GetMapping("/{id}")
@@ -86,6 +81,45 @@ public class EmployeeProfileController {
         return ResponseEntity.ok(employeeProfileService.update(id, request));
     }
 
+    @PutMapping("/restore")
+    @PreAuthorize("hasAnyRole('HR_MANAGER', 'HR_OFFICER')")
+    @Operation(summary = "Khôi phục hồ sơ đã xóa theo mã cán bộ, đưa về bản nháp")
+    public ResponseEntity<EmployeeProfileDTO> restore(@RequestParam String employeeCode) {
+        return ResponseEntity.ok(employeeProfileService.restore(employeeCode));
+    }
+
+    @PutMapping("/{id}/unlock-edit")
+    @PreAuthorize("@employeeAccess.canManageEditWindow(#id)")
+    @Operation(summary = "Mở quyền chỉnh sửa hồ sơ có thời hạn")
+    public ResponseEntity<EmployeeProfileDTO> unlockProfileEdit(
+            @PathVariable Integer id,
+            @RequestBody(required = false) com.vanthan.congvienchuc.dto.UnlockProfileEditRequest request) {
+        return ResponseEntity.ok(employeeProfileService.unlockProfileEdit(id, request));
+    }
+
+    @PutMapping("/{id}/lock-edit")
+    @PreAuthorize("@employeeAccess.canManageEditWindow(#id)")
+    @Operation(summary = "Khóa quyền chỉnh sửa hồ sơ ngay lập tức")
+    public ResponseEntity<EmployeeProfileDTO> lockProfileEdit(@PathVariable Integer id) {
+        return ResponseEntity.ok(employeeProfileService.lockProfileEdit(id));
+    }
+
+    @PutMapping("/bulk-unlock-edit")
+    @PreAuthorize("hasAnyRole('HR_MANAGER', 'HR_OFFICER', 'UNIT_MANAGER')")
+    @Operation(summary = "Mở quyền chỉnh sửa hồ sơ hàng loạt (theo danh sách hoặc theo đơn vị)")
+    public ResponseEntity<com.vanthan.congvienchuc.dto.BulkActionResponse> bulkUnlockProfileEdit(
+            @RequestBody com.vanthan.congvienchuc.dto.BulkUnlockProfileEditRequest request) {
+        return ResponseEntity.ok(employeeProfileService.bulkUnlockProfileEdit(request));
+    }
+
+    @PutMapping("/bulk-lock-edit")
+    @PreAuthorize("hasAnyRole('HR_MANAGER', 'HR_OFFICER', 'UNIT_MANAGER')")
+    @Operation(summary = "Khóa quyền chỉnh sửa hồ sơ hàng loạt (theo danh sách hoặc theo đơn vị)")
+    public ResponseEntity<com.vanthan.congvienchuc.dto.BulkActionResponse> bulkLockProfileEdit(
+            @RequestBody com.vanthan.congvienchuc.dto.BulkLockProfileEditRequest request) {
+        return ResponseEntity.ok(employeeProfileService.bulkLockProfileEdit(request));
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("@employeeAccess.canDelete(#id)")
     @Operation(summary = "Xóa mềm hồ sơ")
@@ -104,6 +138,7 @@ public class EmployeeProfileController {
     }
 
     @GetMapping("/{id}/portrait")
+    @PreAuthorize("@employeeAccess.canView(#id)")
     @Operation(summary = "Xem / hiển thị ảnh chân dung 4x6 của cán bộ")
     public ResponseEntity<Resource> getPortrait(@PathVariable Integer id) {
         Resource resource = employeeProfileService.loadPortraitAsResource(id);
@@ -138,14 +173,14 @@ public class EmployeeProfileController {
     }
 
     @PutMapping("/{id}/approve")
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER', 'HR_OFFICER')")
+    @PreAuthorize("hasAnyRole('HR_MANAGER', 'HR_OFFICER')")
     @Operation(summary = "Phê duyệt hồ sơ chính thức (chuyển PENDING -> APPROVED)")
     public ResponseEntity<EmployeeProfileDTO> approveProfile(@PathVariable Integer id) {
         return ResponseEntity.ok(employeeProfileService.approveProfile(id));
     }
 
     @PutMapping("/{id}/reject")
-    @PreAuthorize("hasAnyRole('ADMIN', 'HR_MANAGER', 'HR_OFFICER')")
+    @PreAuthorize("hasAnyRole('HR_MANAGER', 'HR_OFFICER')")
     @Operation(summary = "Từ chối hồ sơ thẩm tra (chuyển PENDING -> REJECTED)")
     public ResponseEntity<EmployeeProfileDTO> rejectProfile(
             @PathVariable Integer id,

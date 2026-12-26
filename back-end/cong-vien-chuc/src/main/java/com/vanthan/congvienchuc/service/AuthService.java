@@ -7,5 +7,8 @@ public interface AuthService {
 
     LoginResponse login(LoginRequest request);
 
-    void changePassword(com.vanthan.congvienchuc.dto.ChangePasswordRequest request);
+    /** Trả về phiên đăng nhập mới vì đổi mật khẩu làm các token cũ hết hiệu lực. */
+    LoginResponse changePassword(com.vanthan.congvienchuc.dto.ChangePasswordRequest request);
+
+    com.vanthan.congvienchuc.dto.UserSummaryDTO getCurrentUser();
 }

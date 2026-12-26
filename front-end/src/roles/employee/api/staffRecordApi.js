@@ -1,6 +1,7 @@
 import { apiRequest } from '@/shared/api/http'
 import { ApiError } from '@/shared/auth/authApi'
 import { toFormProfile } from './personalProfileMap'
+import { normalizeStaffRecordExtras } from './staffRecordExtras'
 
 /**
  * Chuẩn hóa dữ liệu trả về từ GET /api/employees/{employeeId}/staff-record
@@ -15,8 +16,7 @@ export function normalizeStaffRecord(data) {
   if (!profile.fullName && rawProfile.fullName) profile.fullName = rawProfile.fullName
   if (!profile.fullName && rawProfile.birthName) profile.fullName = rawProfile.birthName
   if (!profile.employeeCode && rawProfile.employeeCode) profile.employeeCode = rawProfile.employeeCode
-  if (!profile.workingUnit) profile.workingUnit = rawProfile.unitName || 'KHOA CÔNG NGHỆ THÔNG TIN - ĐH CẦN THƠ'
-  if (!profile.recruitmentAgency) profile.recruitmentAgency = 'BỘ GIÁO DỤC VÀ ĐÀO TẠO'
+  if (!profile.workingUnit) profile.workingUnit = rawProfile.unitName || ''
 
   const trainings = Array.isArray(data.trainings)
     ? data.trainings.map((item) => ({
@@ -88,6 +88,7 @@ export function normalizeStaffRecord(data) {
     foreignLanguages,
     familyRelations,
     attachments: data.attachments || [],
+    ...normalizeStaffRecordExtras(data),
   }
 }
 
@@ -102,5 +103,11 @@ export async function getStaffRecord(employeeId, token, signal) {
   if (!data || typeof data !== 'object') {
     throw new ApiError('Dữ liệu sơ yếu lý lịch không hợp lệ.', 200)
   }
-  return normalizeStaffRecord(data)
+  const record = normalizeStaffRecord(data)
+  // Hồ sơ chỉ trả mã đơn vị, tra thêm tên để in đúng trên lý lịch
+  if (!record.profile.unitName && record.profile.unitId) {
+    const units = await apiRequest('/api/units', { token, signal }).catch(() => [])
+    record.profile.unitName = units?.find((unit) => unit.unitId === record.profile.unitId)?.unitName || ''
+  }
+  return record
 }

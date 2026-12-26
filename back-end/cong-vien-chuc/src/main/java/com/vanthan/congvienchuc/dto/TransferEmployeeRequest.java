@@ -1,5 +1,6 @@
 package com.vanthan.congvienchuc.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
@@ -23,9 +24,13 @@ public class TransferEmployeeRequest {
     @Positive(message = "Đơn vị tiếp nhận không hợp lệ")
     private Integer targetUnitId;
 
+    @NotBlank(message = "Vui lòng nhập số quyết định điều chuyển")
     private String decisionNumber; // Số quyết định điều chuyển
+
     private String transferReason;  // Lý do điều chuyển
     private String newPosition;     // Vị trí/chức danh tại đơn vị mới
-    private String effectiveDate;   // Ngày có hiệu lực
+
+    @NotBlank(message = "Vui lòng nhập ngày hiệu lực của quyết định")
+    private String effectiveDate;   // Ngày có hiệu lực, dạng yyyy-MM-dd
 }
 

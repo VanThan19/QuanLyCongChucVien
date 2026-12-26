@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useState } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react'
 
 const ToastContext = createContext(null)
@@ -54,17 +54,21 @@ export function ToastProvider({ children }) {
     [removeToast],
   )
 
-  const toast = {
-    success: (message, options = {}) =>
-      addToast({ type: 'success', message, title: options.title || 'Thành công', ...options }),
-    error: (message, options = {}) =>
-      addToast({ type: 'error', message, title: options.title || 'Lỗi', ...options }),
-    info: (message, options = {}) =>
-      addToast({ type: 'info', message, title: options.title || 'Thông tin', ...options }),
-    warning: (message, options = {}) =>
-      addToast({ type: 'warning', message, title: options.title || 'Lưu ý', ...options }),
-    dismiss: removeToast,
-  }
+  // Giữ nguyên một đối tượng, nếu không mỗi thông báo sẽ làm các trang dùng toast tải lại dữ liệu
+  const toast = useMemo(
+    () => ({
+      success: (message, options = {}) =>
+        addToast({ type: 'success', message, title: options.title || 'Thành công', ...options }),
+      error: (message, options = {}) =>
+        addToast({ type: 'error', message, title: options.title || 'Lỗi', ...options }),
+      info: (message, options = {}) =>
+        addToast({ type: 'info', message, title: options.title || 'Thông tin', ...options }),
+      warning: (message, options = {}) =>
+        addToast({ type: 'warning', message, title: options.title || 'Lưu ý', ...options }),
+      dismiss: removeToast,
+    }),
+    [addToast, removeToast],
+  )
 
   return (
     <ToastContext.Provider value={toast}>

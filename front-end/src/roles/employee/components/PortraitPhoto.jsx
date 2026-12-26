@@ -1,5 +1,6 @@
 ﻿import { useId } from 'react'
 import { ImagePlus, UserRound, X } from 'lucide-react'
+import PortraitImage from './PortraitImage'
 
 const acceptedTypes = ['image/jpeg', 'image/png', 'image/webp']
 const maxBytes = 2 * 1024 * 1024
@@ -43,13 +44,16 @@ export default function PortraitPhoto({ value, editing, error, onChange, onError
         <span className="block text-xs text-slate-400">4 × 6 cm</span>
       </p>
       <div className="relative h-[180px] w-[120px] overflow-hidden rounded-md border border-slate-200 bg-slate-50">
-        {value ? (
-          <img src={value} alt="Ảnh chân dung 4×6" className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full items-center justify-center text-slate-400">
-            <UserRound className="h-8 w-8" strokeWidth={1.5} aria-hidden="true" />
-          </div>
-        )}
+        <PortraitImage
+          src={value}
+          alt="Ảnh chân dung 4×6"
+          className="h-full w-full object-cover"
+          fallback={
+            <div className="flex h-full items-center justify-center text-slate-400">
+              <UserRound className="h-8 w-8" strokeWidth={1.5} aria-hidden="true" />
+            </div>
+          }
+        />
       </div>
 
       {editing ? (

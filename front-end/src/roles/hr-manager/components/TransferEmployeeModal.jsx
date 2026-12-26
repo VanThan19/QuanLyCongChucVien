@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react'
-import { ArrowRightLeft, X, AlertTriangle, Building2, User, Calendar, FileText, CheckCircle2 } from 'lucide-react'
+import { ArrowRightLeft, X, AlertTriangle, Building2, CheckCircle2 } from 'lucide-react'
 import { transferEmployee } from '../api/hrManagerApi'
+
+// Ngày theo giờ máy, dạng yyyy-MM-dd
+const today = () => new Date().toLocaleDateString('en-CA')
 
 export default function TransferEmployeeModal({
   isOpen,
@@ -21,8 +24,8 @@ export default function TransferEmployeeModal({
   useEffect(() => {
     if (employee) {
       setNewPosition(employee.currentPosition || 'Cán bộ')
-      setEffectiveDate(new Date().toISOString().split('T')[0])
-      setDecisionNumber(`QĐ-TCCB/${new Date().getFullYear()}/${Math.floor(100 + Math.random() * 900)}`)
+      setEffectiveDate(today())
+      setDecisionNumber('')
       setTransferReason('Điều động, phân công công tác theo nhu cầu đơn vị')
       setTargetUnitId('')
       setError(null)
@@ -32,7 +35,7 @@ export default function TransferEmployeeModal({
   if (!isOpen || !employee) return null
 
   // Lọc danh sách đơn vị đích khác đơn vị hiện tại
-  const availableUnits = units.filter(u => u.unitId !== employee.unitId)
+  const availableUnits = units.filter((u) => u.unitId !== employee.unitId && u.isActive !== false)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -40,11 +43,15 @@ export default function TransferEmployeeModal({
       setError('Vui lòng chọn đơn vị tiếp nhận mới')
       return
     }
+    if (!decisionNumber.trim()) {
+      setError('Vui lòng nhập số quyết định điều động')
+      return
+    }
 
     try {
       setSubmitting(true)
       setError(null)
-      await transferEmployee(
+      const result = await transferEmployee(
         {
           employeeId: employee.employeeId,
           targetUnitId: Number(targetUnitId),
@@ -55,7 +62,7 @@ export default function TransferEmployeeModal({
         },
         token
       )
-      onSuccess?.('Điều chuyển cán bộ thành công và đã cập nhật hồ sơ công tác.')
+      onSuccess?.(result?.message || 'Đã điều chuyển cán bộ.')
       onClose()
     } catch (err) {
       setError(err?.message || 'Có lỗi xảy ra khi thực hiện điều chuyển')
@@ -161,10 +168,12 @@ export default function TransferEmployeeModal({
             {/* Ngày hiệu lực */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Ngày bắt đầu hiệu lực
+                Ngày hiệu lực <span className="text-rose-500">*</span>
               </label>
               <input
                 type="date"
+                required
+                max={today()}
                 value={effectiveDate}
                 onChange={(e) => setEffectiveDate(e.target.value)}
                 className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition-all"
@@ -175,13 +184,14 @@ export default function TransferEmployeeModal({
           {/* Số quyết định */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Số quyết định điều động
+              Số quyết định điều động <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
+              required
               value={decisionNumber}
               onChange={(e) => setDecisionNumber(e.target.value)}
-              placeholder="VD: 125/QĐ-ĐHCT"
+              placeholder="Số ghi trên quyết định đã ký, VD: 125/QĐ-ĐHV"
               className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition-all"
             />
           </div>
@@ -199,6 +209,11 @@ export default function TransferEmployeeModal({
               className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition-all"
             />
           </div>
+
+          <p className="text-xs text-slate-600">
+            Hồ sơ và tài khoản chuyển sang đơn vị mới ngay khi lưu. Quyết định có hiệu lực sau hôm nay thì đến ngày đó mới
+            ghi.
+          </p>
 
           {/* Footer nút bấm */}
           <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
@@ -220,7 +235,7 @@ export default function TransferEmployeeModal({
               ) : (
                 <>
                   <CheckCircle2 className="w-4 h-4" />
-                  Ký duyệt & Điều chuyển
+                  Ghi quyết định điều chuyển
                 </>
               )}
             </button>

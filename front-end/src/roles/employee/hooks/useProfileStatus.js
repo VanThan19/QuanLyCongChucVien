@@ -47,7 +47,9 @@ export function useProfileStatus() {
   const isPending = status === 'PENDING'
   const isApproved = status === 'APPROVED' || status === 'ACTIVE'
   const isDraft = status === 'DRAFT' || status === 'REJECTED'
-  const isLocked = isPending || isApproved
+  const isEditWindowActive = Boolean(profile?.isEditWindowActive)
+  // Phòng TCCB mở cổng thì các mục trong hồ sơ sửa được dù hồ sơ đã duyệt hoặc đang chờ duyệt
+  const isLocked = (isPending || isApproved) && !isEditWindowActive
 
   return {
     profile,
@@ -56,6 +58,10 @@ export function useProfileStatus() {
     isApproved,
     isDraft,
     isLocked,
+    isEditWindowActive,
+    editWindowUntil: profile?.editWindowUntil ?? null,
+    isRejected: status === 'REJECTED',
+    rejectReason: profile?.rejectReason ?? '',
     loadingStatus,
   }
 }

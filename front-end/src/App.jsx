@@ -2,7 +2,7 @@ import { BrowserRouter, Navigate, useRoutes } from 'react-router-dom'
 import { adminRoutes } from '@/roles/admin/routes'
 import { employeeRoutes } from '@/roles/employee/routes'
 import LegacyProfileRedirect from '@/roles/employee/pages/LegacyProfileRedirect'
-import { hrManagerRoutes } from '@/roles/hr-manager/routes'
+import { hrManagerRoutes, boardRoutes } from '@/roles/hr-manager/routes'
 import { hrOfficerRoutes } from '@/roles/hr-officer/routes'
 import { unitManagerRoutes } from '@/roles/unit-manager/routes'
 import { AuthProvider } from '@/shared/auth/AuthProvider'
@@ -30,6 +30,7 @@ function AppRoutes() {
           children: [
             { element: <RequireRole allow={['ADMIN']} />, children: [adminRoutes] },
             { element: <RequireRole allow={['HR_MANAGER']} />, children: [hrManagerRoutes] },
+            { element: <RequireRole allow={['BOARD']} />, children: [boardRoutes] },
             { element: <RequireRole allow={['UNIT_MANAGER']} />, children: [unitManagerRoutes] },
             { element: <RequireRole allow={['HR_OFFICER']} />, children: [hrOfficerRoutes] },
             {

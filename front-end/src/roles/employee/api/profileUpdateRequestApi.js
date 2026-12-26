@@ -91,10 +91,12 @@ export async function createProfileUpdateRequest(employeeId, form, token, signal
     field: form.field,
     currentValue: form.currentValue?.trim() || null,
     requestedValue: form.requestedValue?.trim() || null,
+    verifyPassword: form.verifyPassword || null,
     requestedChanges: JSON.stringify({
       field: form.field,
       currentValue: form.currentValue?.trim() || null,
       requestedValue: form.requestedValue?.trim() || null,
+      ...(form.data ? { data: form.data } : {}),
     }),
   }
 

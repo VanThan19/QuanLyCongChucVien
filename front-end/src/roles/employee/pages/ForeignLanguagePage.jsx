@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
-import PageHeader from '@/shared/components/PageHeader'
+import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import { useToast } from '@/shared/toast/ToastContext'
 import { useProfileStatus } from '../hooks/useProfileStatus'
 import ProfileLockBanner from '../components/ProfileLockBanner'
@@ -15,12 +15,6 @@ import {
 import ForeignLanguageForm from '../components/ForeignLanguageForm'
 import ForeignLanguageTable from '../components/ForeignLanguageTable'
 import { languageLevels, sortLanguageRecords } from '../data/foreignLanguages'
-
-const breadcrumbs = [
-  { label: 'Trang chủ', to: '/', icon: 'home' },
-  { label: 'Hồ sơ cá nhân', to: '/employee/ho-so-ca-nhan', icon: 'profile' },
-  { label: 'Ngoại ngữ', icon: 'profile', current: true },
-]
 
 const emptyDraft = {
   id: '',
@@ -48,7 +42,8 @@ function validate(draft) {
 export default function ForeignLanguagePage() {
   const { user, token } = useAuth()
   const toast = useToast()
-  const { isPending, isApproved, isLocked } = useProfileStatus()
+  const { isPending, isApproved, isLocked, isEditWindowActive, editWindowUntil, isRejected, rejectReason } =
+    useProfileStatus()
   const [employeeId, setEmployeeId] = useState(null)
   const [records, setRecords] = useState([])
   const [loading, setLoading] = useState(true)
@@ -191,78 +186,71 @@ export default function ForeignLanguagePage() {
   }
 
   return (
-    <div className="page-canvas min-h-screen">
-      <PageHeader items={breadcrumbs} />
-      <main className="px-4 py-5 sm:px-6">
-        <div className="mx-auto max-w-6xl">
-          {/* Lock Banner */}
-          <ProfileLockBanner isPending={isPending} isApproved={isApproved} />
-
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-xl font-semibold text-slate-900">Cập nhật thông tin ngoại ngữ</h1>
-              <p className="mt-1 text-sm text-slate-500">Chứng chỉ ngoại ngữ theo trình độ A, B, C, D hoặc tương đương</p>
-            </div>
-            {!isLocked && (
+    <div className="min-h-screen bg-[#F1F5F9] pb-12 font-sans text-gray-800 antialiased">
+      <EnterpriseHeader
+        title="Trình độ ngoại ngữ"
+        subtitle="Chứng chỉ ngoại ngữ theo chuẩn A, B, C, D hoặc khung năng lực tương đương"
+        actions={
+          !isLocked && (
             <button
               type="button"
               disabled={loading || !employeeId}
               onClick={openCreate}
-              className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-white transition hover:bg-[#1e3a8a] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-md bg-blue-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Thêm mới
             </button>
-          )}
+          )
+        }
+      />
+
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 pt-2.5 space-y-2.5">
+        <ProfileLockBanner
+          isPending={isPending}
+          isApproved={isApproved}
+          isEditWindowActive={isEditWindowActive}
+          editWindowUntil={editWindowUntil}
+          isRejected={isRejected}
+          rejectReason={rejectReason}
+        />
+
+        {notice ? (
+          <div
+            role="status"
+            className="flex items-center justify-between border border-gray-300 border-l-4 border-l-blue-700 bg-white px-3.5 py-2 text-xs text-gray-800"
+          >
+            <span>{notice}</span>
+            <button type="button" onClick={() => setNotice('')} className="text-xs font-medium text-blue-700 hover:underline">
+              Đóng
+            </button>
           </div>
+        ) : null}
 
-          {/* Thông báo thành công */}
-          {notice ? (
-            <div
-              role="status"
-              className="mb-4 flex items-center justify-between rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-            >
-              <span>{notice}</span>
-              <button
-                type="button"
-                onClick={() => setNotice('')}
-                className="text-xs font-semibold hover:underline"
-              >
-                Đóng
-              </button>
-            </div>
-          ) : null}
+        {errorMessage ? (
+          <div
+            role="alert"
+            className="flex items-center justify-between border border-rose-300 border-l-4 border-l-rose-700 bg-rose-50 px-3.5 py-2 text-xs text-rose-800"
+          >
+            <span>{errorMessage}</span>
+            <button type="button" onClick={() => setErrorMessage('')} className="text-xs font-medium hover:underline">
+              Đóng
+            </button>
+          </div>
+        ) : null}
 
-          {/* Thông báo lỗi */}
-          {errorMessage ? (
-            <div
-              role="alert"
-              className="mb-4 flex items-center justify-between rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-            >
-              <span>{errorMessage}</span>
-              <button
-                type="button"
-                onClick={() => setErrorMessage('')}
-                className="text-xs font-semibold hover:underline"
-              >
-                Đóng
-              </button>
-            </div>
-          ) : null}
-
-          <section className="overflow-hidden rounded-md border border-[#e6e8ee] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-            <ForeignLanguageTable
-              records={rows}
-              readOnly={isLocked}
-              loading={loading}
-              pendingDeleteId={pendingDeleteId}
-              onEdit={openEdit}
-              onAskDelete={setPendingDeleteId}
-              onConfirmDelete={confirmDelete}
-              onCancelDelete={() => setPendingDeleteId('')}
-            />
-          </section>
-        </div>
+        <section className="overflow-hidden border border-gray-200 bg-white">
+          <ForeignLanguageTable
+            records={rows}
+            readOnly={isLocked}
+            loading={loading}
+            pendingDeleteId={pendingDeleteId}
+            onEdit={openEdit}
+            onAskDelete={setPendingDeleteId}
+            onConfirmDelete={confirmDelete}
+            onCancelDelete={() => setPendingDeleteId('')}
+          />
+        </section>
       </main>
 
       {draft ? (

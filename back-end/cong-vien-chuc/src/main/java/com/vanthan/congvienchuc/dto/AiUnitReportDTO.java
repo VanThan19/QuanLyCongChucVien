@@ -1,5 +1,6 @@
 package com.vanthan.congvienchuc.dto;
 
+import java.time.LocalDate;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -59,8 +60,8 @@ public class AiUnitReportDTO {
         private String currentPosition;
         private String gender;
         private Integer birthYear;
-        private Integer retirementYear;
-        private Integer yearsRemaining;
+        private LocalDate retirementDate;
+        private String timeLeftLabel;
     }
 }
 

@@ -1,4 +1,4 @@
-import { ApiError } from '@/shared/auth/authApi'
+import { ApiError, SESSION_REJECTED_EVENT } from '@/shared/auth/authApi'
 
 export async function apiRequest(path, { method = 'GET', token, body, signal } = {}) {
   const headers = { Accept: 'application/json' }
@@ -10,7 +10,12 @@ export async function apiRequest(path, { method = 'GET', token, body, signal } =
     response = await fetch(path, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body:
+        body !== undefined
+          ? typeof body === 'string'
+            ? body
+            : JSON.stringify(body)
+          : undefined,
       signal,
     })
   } catch (error) {
@@ -29,6 +34,9 @@ export async function apiRequest(path, { method = 'GET', token, body, signal } =
   }
 
   if (!response.ok) {
+    if (response.status === 401 && token) {
+      window.dispatchEvent(new CustomEvent(SESSION_REJECTED_EVENT, { detail: token }))
+    }
     const message = data?.detail || data?.title || 'Yêu cầu không thành công. Vui lòng thử lại.'
     const fieldErrors =
       data?.fieldErrors && typeof data.fieldErrors === 'object' ? data.fieldErrors : null

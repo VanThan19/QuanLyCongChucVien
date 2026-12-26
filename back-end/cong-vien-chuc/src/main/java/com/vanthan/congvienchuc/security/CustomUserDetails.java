@@ -4,6 +4,7 @@ import com.vanthan.congvienchuc.entity.Role;
 import com.vanthan.congvienchuc.entity.User;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Stream;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -17,15 +18,22 @@ public class CustomUserDetails implements UserDetails {
 
     private final User user;
 
+    /** Người có hồ sơ cán bộ thì dù giữ vai trò nào cũng là cán bộ đối với hồ sơ của chính mình. */
+    private final boolean hasProfile;
+
     public CustomUserDetails(User user) {
+        this(user, false);
+    }
+
+    public CustomUserDetails(User user, boolean hasProfile) {
         this.user = user;
+        this.hasProfile = hasProfile;
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return user.getRoles().stream()
-                .filter(Role::isActive)
-                .map(role -> (GrantedAuthority) new SimpleGrantedAuthority("ROLE_" + role.getRoleCode()))
+        return getRoleCodes().stream()
+                .map(code -> (GrantedAuthority) new SimpleGrantedAuthority("ROLE_" + code))
                 .toList();
     }
 
@@ -45,9 +53,10 @@ public class CustomUserDetails implements UserDetails {
     }
 
     public List<String> getRoleCodes() {
-        return user.getRoles().stream()
-                .filter(Role::isActive)
-                .map(Role::getRoleCode)
+        return Stream.concat(
+                        user.getRoles().stream().filter(Role::isActive).map(Role::getRoleCode),
+                        hasProfile ? Stream.of("EMPLOYEE") : Stream.empty())
+                .distinct()
                 .sorted()
                 .toList();
     }

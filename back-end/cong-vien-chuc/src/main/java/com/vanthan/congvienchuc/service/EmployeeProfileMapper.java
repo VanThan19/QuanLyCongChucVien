@@ -13,8 +13,19 @@ import org.springframework.stereotype.Component;
 public class EmployeeProfileMapper {
 
     public EmployeeProfileDTO toDto(EmployeeProfile entity) {
+        boolean windowActive = entity.getEditWindowUntil() != null
+                && entity.getEditWindowUntil().isAfter(java.time.LocalDateTime.now());
+        Long remainingHours = null;
+        Long remainingDays = null;
+        if (windowActive) {
+            java.time.Duration duration = java.time.Duration.between(java.time.LocalDateTime.now(), entity.getEditWindowUntil());
+            remainingHours = Math.max(0, duration.toHours());
+            remainingDays = Math.max(0, duration.toDays());
+        }
+
         return EmployeeProfileDTO.builder()
                 .employeeId(entity.getEmployeeId())
+                .contentVersion(ProfileSnapshot.version(entity))
                 .unitId(entity.getUnitId())
                 .employeeCode(entity.getEmployeeCode())
                 .birthName(entity.getBirthName())
@@ -36,6 +47,7 @@ public class EmployeeProfileMapper {
                 .civilServiceRank(entity.getCivilServiceRank())
                 .rankAppointmentDate(entity.getRankAppointmentDate())
                 .rankCode(entity.getRankCode())
+                .staffCategory(entity.getStaffCategory())
                 .educationLevel(entity.getEducationLevel())
                 .highestQualification(entity.getHighestQualification())
                 .politicalTheory(entity.getPoliticalTheory())
@@ -67,6 +79,12 @@ public class EmployeeProfileMapper {
                 .foreignRelativesHistory(entity.getForeignRelativesHistory())
                 .agencyAssessment(entity.getAgencyAssessment())
                 .profileStatus(entity.getProfileStatus())
+                .editWindowUntil(entity.getEditWindowUntil())
+                .editUnlockedBy(entity.getEditUnlockedBy())
+                .editUnlockReason(entity.getEditUnlockReason())
+                .isEditWindowActive(windowActive)
+                .remainingHours(remainingHours)
+                .remainingDays(remainingDays)
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .createdBy(entity.getCreatedBy())
@@ -99,6 +117,7 @@ public class EmployeeProfileMapper {
                 .civilServiceRank(clean(request.getCivilServiceRank()))
                 .rankAppointmentDate(request.getRankAppointmentDate())
                 .rankCode(clean(request.getRankCode()))
+                .staffCategory(request.getStaffCategory())
                 .educationLevel(clean(request.getEducationLevel()))
                 .highestQualification(clean(request.getHighestQualification()))
                 .politicalTheory(clean(request.getPoliticalTheory()))
@@ -129,12 +148,12 @@ public class EmployeeProfileMapper {
                 .foreignRelationsHistory(clean(request.getForeignRelationsHistory()))
                 .foreignRelativesHistory(clean(request.getForeignRelativesHistory()))
                 .agencyAssessment(clean(request.getAgencyAssessment()))
-                .profileStatus(request.getProfileStatus() == null ? ProfileStatus.DRAFT : request.getProfileStatus())
+                .profileStatus(ProfileStatus.DRAFT)
                 .deleted(false)
                 .build();
     }
 
-    /** PUT thay toàn bộ trường nghiệp vụ. Không đụng cờ xóa và người tạo. */
+    /** PUT thay toàn bộ trường nghiệp vụ. Không đụng cờ xóa, người tạo và trạng thái hồ sơ. */
     public void updateEntity(EmployeeProfile entity, EmployeeProfileRequest request) {
         entity.setUnitId(request.getUnitId());
         entity.setEmployeeCode(clean(request.getEmployeeCode()));
@@ -157,6 +176,7 @@ public class EmployeeProfileMapper {
         entity.setCivilServiceRank(clean(request.getCivilServiceRank()));
         entity.setRankAppointmentDate(request.getRankAppointmentDate());
         entity.setRankCode(clean(request.getRankCode()));
+        entity.setStaffCategory(request.getStaffCategory());
         entity.setEducationLevel(clean(request.getEducationLevel()));
         entity.setHighestQualification(clean(request.getHighestQualification()));
         entity.setPoliticalTheory(clean(request.getPoliticalTheory()));
@@ -187,9 +207,6 @@ public class EmployeeProfileMapper {
         entity.setForeignRelationsHistory(clean(request.getForeignRelationsHistory()));
         entity.setForeignRelativesHistory(clean(request.getForeignRelativesHistory()));
         entity.setAgencyAssessment(clean(request.getAgencyAssessment()));
-        if (request.getProfileStatus() != null) {
-            entity.setProfileStatus(request.getProfileStatus());
-        }
     }
 
     private String clean(String value) {

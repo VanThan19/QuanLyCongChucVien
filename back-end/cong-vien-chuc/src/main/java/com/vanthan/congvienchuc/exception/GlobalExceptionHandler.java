@@ -25,6 +25,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AuthException.class)
     public ProblemDetail handleAuth(AuthException ex, HttpServletRequest request) {
         String title = ex.getStatus() == HttpStatus.FORBIDDEN ? "Tài khoản bị khóa" : "Đăng nhập thất bại";
+        if (ex.getStatus() == HttpStatus.TOO_MANY_REQUESTS) {
+            title = "Đăng nhập tạm khóa";
+        }
         return problem(ex.getStatus(), title, ex.getMessage(), request);
     }
 
@@ -38,9 +41,24 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.NOT_FOUND, "Không tìm thấy dữ liệu", ex.getMessage(), request);
     }
 
+    @ExceptionHandler(BadRequestException.class)
+    public ProblemDetail handleBadRequest(BadRequestException ex, HttpServletRequest request) {
+        return problem(HttpStatus.BAD_REQUEST, "Yêu cầu không hợp lệ", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ProblemDetail handleIllegalArgument(IllegalArgumentException ex, HttpServletRequest request) {
+        return problem(HttpStatus.BAD_REQUEST, "Yêu cầu không hợp lệ", ex.getMessage(), request);
+    }
+
     @ExceptionHandler(DuplicateResourceException.class)
     public ProblemDetail handleDuplicate(DuplicateResourceException ex, HttpServletRequest request) {
         return problem(HttpStatus.CONFLICT, "Dữ liệu bị trùng", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(StaleDataException.class)
+    public ProblemDetail handleStaleData(StaleDataException ex, HttpServletRequest request) {
+        return problem(HttpStatus.CONFLICT, "Dữ liệu đã thay đổi", ex.getMessage(), request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -89,10 +107,14 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
+        String detail = "JSON không hợp lệ hoặc chứa giá trị không đúng kiểu dữ liệu";
+        if (ex.getCause() != null && ex.getCause().getMessage() != null) {
+            detail += ": " + ex.getCause().getMessage();
+        }
         return problem(
                 HttpStatus.BAD_REQUEST,
                 "JSON không đọc được",
-                "JSON không hợp lệ hoặc chứa giá trị không đúng kiểu. profileStatus nhận DRAFT, PENDING, APPROVED, REJECTED, ACTIVE, INACTIVE",
+                detail,
                 request);
     }
 

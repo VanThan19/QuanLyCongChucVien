@@ -16,6 +16,10 @@ import lombok.Setter;
 public class UserSummaryDTO {
 
     private Integer userId;
+    private Integer employeeId;
+    /** Mã và tên trên hồ sơ đã nối, chỉ có trong danh sách của quản trị viên. */
+    private String employeeCode;
+    private String employeeName;
     private String username;
     private String fullName;
     private String email;

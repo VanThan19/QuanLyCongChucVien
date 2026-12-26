@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -17,15 +16,18 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /**
  * Đọc header Authorization: Bearer và gắn quyền vào SecurityContext.
  * Token sai hoặc hết hạn được bỏ qua để API public vẫn đi tiếp.
+ * Người đang dùng mật khẩu do quản trị viên cấp chỉ gọi được API đổi mật khẩu.
  */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
+    private static final String AUTH_PATH = "/api/auth/";
 
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
+    private final RestSecurityHandlers restSecurityHandlers;
 
     @Override
     protected void doFilterInternal(
@@ -42,8 +44,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String username = jwtService.extractUsername(token);
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-                if (userDetails.isEnabled() && jwtService.isTokenValid(token, userDetails.getUsername())) {
+                CustomUserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                if (userDetails.isEnabled() && jwtService.isTokenValid(token, userDetails.getUser())) {
+                    if (userDetails.getUser().isMustChangePassword() && !request.getRequestURI().startsWith(AUTH_PATH)) {
+                        restSecurityHandlers.requirePasswordChange(response);
+                        return;
+                    }
                     UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                             userDetails,
                             null,

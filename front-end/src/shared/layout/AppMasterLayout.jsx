@@ -1,14 +1,16 @@
 import { useState, useMemo, useEffect } from 'react'
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Shield, Building2, Users, Award, FileText, Calendar,
-  ArrowRightLeft, Clock, Sparkles, ChevronRight, ChevronDown,
-  Menu, X, LogOut, KeyRound, Bell, Home, User, CheckCircle2,
-  AlertTriangle, BookOpen, Layers, Briefcase, GraduationCap,
-  ExternalLink, Search, FileCheck
+  Building2, Users, Award, FileText, Calendar,
+  Sparkles, ChevronDown, BarChart3, Shield,
+  Menu, X, LogOut, KeyRound, User, CheckCircle2,
+  Briefcase, GraduationCap, Languages, FolderOpen,
+  FileCheck, LayoutDashboard, FileEdit,
+  Lock, UserCheck
 } from 'lucide-react'
 import { useAuth } from '@/shared/auth/useAuth'
 import { ROLES, resolveRoles } from '@/config/roles'
+import { ORGANIZATION } from '@/shared/data/organization'
 import NotificationBell from '@/shared/components/NotificationBell'
 import ChangePasswordModal from '@/shared/components/ChangePasswordModal'
 
@@ -37,6 +39,7 @@ export default function AppMasterLayout() {
     const path = location.pathname
     if (path.startsWith('/admin')) return 'ADMIN'
     if (path.startsWith('/hr-manager')) return 'HR_MANAGER'
+    if (path.startsWith('/board')) return 'BOARD'
     if (path.startsWith('/unit-manager')) return 'UNIT_MANAGER'
     if (path.startsWith('/hr-officer')) return 'HR_OFFICER'
     if (path.startsWith('/employee') || path.startsWith('/ho-so-ca-nhan')) return 'EMPLOYEE'
@@ -56,20 +59,45 @@ export default function AppMasterLayout() {
           {
             label: 'Quản Trị Hệ Thống',
             items: [
-              { label: 'Tài khoản & Phân quyền', to: '/admin', icon: Users, hash: '#users', badge: 'RBAC' },
+              { label: 'Tài khoản & Phân quyền', to: '/admin', icon: Users, hash: '#users' },
               { label: 'Cơ cấu 10 Đơn vị', to: '/admin', icon: Building2, hash: '#units' },
+              { label: 'Thống kê hệ thống', to: '/admin', icon: BarChart3, hash: '#stats' },
             ],
           },
         ]
       case 'HR_MANAGER':
         return [
           {
-            label: 'Quản Trị Cấp Trường',
+            label: 'Quản Trị Cấp Cơ Quan',
             items: [
               { label: 'Tổng quan & 10 Đơn vị', to: '/hr-manager', icon: Building2, hash: '#overview' },
               { label: 'Danh bạ & Điều chuyển', to: '/hr-manager', icon: Users, hash: '#employees' },
-              { label: 'Hội đồng Thi đua (NĐ 90)', to: '/hr-manager', icon: Award, hash: '#evaluations' },
+              { label: 'Hội đồng Thi đua', to: '/hr-manager', icon: Award, hash: '#evaluations' },
               { label: 'Thẩm định Bổ sung Lý lịch', to: '/hr-manager', icon: FileText, hash: '#requests' },
+              { label: 'Nhắc việc đến hạn', to: '/hr-manager/nhac-viec', icon: Calendar },
+              { label: 'Nhập cán bộ từ Excel', to: '/hr-manager/nhap-excel', icon: FileText },
+            ],
+          },
+          {
+            label: 'Nghiệp Vụ Nhân Sự',
+            items: [
+              { label: 'Hồ sơ & Duyệt 2C', to: '/hr-manager/nghiep-vu', icon: FileCheck, hash: '#directory' },
+              { label: 'Nâng bậc lương', to: '/hr-manager/nghiep-vu', icon: Calendar, hash: '#salary' },
+              { label: 'Hợp đồng lao động', to: '/hr-manager/nghiep-vu', icon: Briefcase, hash: '#contracts' },
+              { label: 'Khen thưởng - Kỷ luật', to: '/hr-manager/nghiep-vu', icon: Award, hash: '#discipline-rewards' },
+              { label: 'Nhật ký lưu vết', to: '/hr-manager/nghiep-vu', icon: Shield, hash: '#audit-trail' },
+            ],
+          },
+        ]
+      case 'BOARD':
+        return [
+          {
+            label: 'Ban Giám Hiệu',
+            items: [
+              { label: 'Tổng quan & 10 Đơn vị', to: '/board', icon: Building2, hash: '#overview' },
+              { label: 'Danh bạ Cán bộ', to: '/board', icon: Users, hash: '#employees' },
+              { label: 'Phê duyệt Đánh giá', to: '/board', icon: Award, hash: '#evaluations' },
+              { label: 'Nhắc việc đến hạn', to: '/board/nhac-viec', icon: Calendar },
             ],
           },
         ]
@@ -79,9 +107,10 @@ export default function AppMasterLayout() {
             label: 'Quản Lý Cấp Đơn Vị',
             items: [
               { label: 'Danh sách Cán bộ', to: '/unit-manager', icon: Users, hash: '#staff' },
-              { label: 'Đánh giá Thi đua (NĐ 90)', to: '/unit-manager', icon: Award, hash: '#evaluations' },
+              { label: 'Đánh giá Thi đua', to: '/unit-manager', icon: Award, hash: '#evaluations' },
               { label: 'Xét duyệt Bổ sung Lý lịch', to: '/unit-manager', icon: FileText, hash: '#requests' },
-              { label: 'Trợ lý AI & Báo Cáo', to: '/unit-manager', icon: Sparkles, hash: '#ai-report' },
+              { label: 'Báo cáo & Tổng hợp AI', to: '/unit-manager', icon: Sparkles, hash: '#ai-report' },
+              { label: 'Nhắc việc đến hạn', to: '/unit-manager/nhac-viec', icon: Calendar },
             ],
           },
         ]
@@ -90,9 +119,14 @@ export default function AppMasterLayout() {
           {
             label: 'Nghiệp Vụ Nhân Sự',
             items: [
-              { label: 'Danh bạ Cán bộ Toàn trường', to: '/hr-officer', icon: Users, hash: '#directory' },
+              { label: 'Danh bạ Cán bộ Toàn cơ quan', to: '/hr-officer', icon: Users, hash: '#directory' },
               { label: 'Rà soát & Thẩm định Lý lịch', to: '/hr-officer', icon: FileCheck, hash: '#verification' },
-              { label: 'Theo dõi Diễn biến Lương', to: '/hr-officer', icon: Calendar, hash: '#salary' },
+              { label: 'Nâng bậc lương', to: '/hr-officer', icon: Calendar, hash: '#salary' },
+              { label: 'Hợp đồng lao động', to: '/hr-officer', icon: FileText, hash: '#contracts' },
+              { label: 'Khen thưởng - Kỷ luật', to: '/hr-officer', icon: Award, hash: '#discipline-rewards' },
+              { label: 'Nhật ký lưu vết', to: '/hr-officer', icon: Shield, hash: '#audit-trail' },
+              { label: 'Nhắc việc đến hạn', to: '/hr-officer/nhac-viec', icon: Calendar },
+              { label: 'Nhập cán bộ từ Excel', to: '/hr-officer/nhap-excel', icon: FileText },
             ],
           },
         ]
@@ -100,14 +134,36 @@ export default function AppMasterLayout() {
       default:
         return [
           {
-            label: 'Hồ Sơ Viên Chức',
+            label: 'TỔNG QUAN',
             items: [
+              { label: 'Tổng quan hồ sơ', to: '/employee/ho-so-ca-nhan', icon: LayoutDashboard },
               { label: 'Lý lịch chuẩn 2C-BNV', to: '/employee/ho-so-ca-nhan/ly-lich-vien-chuc', icon: FileText },
+            ],
+          },
+          {
+            label: 'HỒ SƠ CÁ NHÂN',
+            items: [
               { label: 'Thông tin chung', to: '/employee/ho-so-ca-nhan/thong-tin', icon: User },
-              { label: 'Quá trình công tác', to: '/employee/ho-so-ca-nhan/qua-trinh-cong-tac', icon: Briefcase },
-              { label: 'Đào tạo & Bồi dưỡng', to: '/employee/ho-so-ca-nhan/qua-trinh-dao-tao', icon: GraduationCap },
               { label: 'Quan hệ gia đình', to: '/employee/ho-so-ca-nhan/quan-he-gia-dinh', icon: Users },
-              { label: 'Đề nghị Bổ sung Lý lịch', to: '/employee/ho-so-ca-nhan/bo-sung-ly-lich', icon: Sparkles },
+              { label: 'Đào tạo & Bồi dưỡng', to: '/employee/ho-so-ca-nhan/qua-trinh-dao-tao', icon: GraduationCap },
+              { label: 'Quá trình công tác', to: '/employee/ho-so-ca-nhan/qua-trinh-cong-tac', icon: Briefcase },
+              { label: 'Ngoại ngữ', to: '/employee/ho-so-ca-nhan/ngoai-ngu', icon: Languages },
+              { label: 'Chức vụ', to: '/employee/ho-so-ca-nhan/lich-su-chuc-vu', icon: Award },
+              { label: 'Hồ sơ số hóa', to: '/employee/ho-so-ca-nhan/ho-so-so-hoa', icon: FolderOpen },
+            ],
+          },
+          {
+            label: 'NGHIỆP VỤ',
+            items: [
+              { label: 'Lương & Thi đua', to: '/employee/ho-so-ca-nhan/luong-thi-dua', icon: BarChart3 },
+              { label: 'Yêu cầu bổ sung lý lịch', to: '/employee/ho-so-ca-nhan/bo-sung-ly-lich', icon: FileEdit },
+            ],
+          },
+          {
+            label: 'TÀI KHOẢN',
+            items: [
+              { label: 'Thông tin tài khoản', to: '/employee/tai-khoan', icon: UserCheck },
+              { label: 'Đổi mật khẩu', action: 'change-password', icon: Lock },
             ],
           },
         ]
@@ -118,18 +174,38 @@ export default function AppMasterLayout() {
   const roleDisplay = useMemo(() => {
     switch (currentRole) {
       case 'ADMIN':
-        return { label: 'QUẢN TRỊ HỆ THỐNG', badgeClass: 'bg-purple-100 text-purple-800 border-purple-200' }
+        return { label: 'QUẢN TRỊ HỆ THỐNG', badgeClass: 'bg-gray-100 text-gray-800 border-gray-300' }
       case 'HR_MANAGER':
-        return { label: 'TRƯỞNG PHÒNG TCCB', badgeClass: 'bg-blue-100 text-blue-800 border-blue-200' }
+        return { label: 'TRƯỞNG PHÒNG TCCB', badgeClass: 'bg-gray-100 text-gray-800 border-gray-300' }
+      case 'BOARD':
+        return { label: 'BAN GIÁM HIỆU', badgeClass: 'bg-gray-100 text-gray-800 border-gray-300' }
       case 'UNIT_MANAGER':
-        return { label: 'TRƯỞNG ĐƠN VỊ', badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200' }
+        return { label: 'TRƯỞNG ĐƠN VỊ', badgeClass: 'bg-gray-100 text-gray-800 border-gray-300' }
       case 'HR_OFFICER':
-        return { label: 'CÁN BỘ NHÂN SỰ', badgeClass: 'bg-teal-100 text-teal-800 border-teal-200' }
+        return { label: 'CÁN BỘ NHÂN SỰ', badgeClass: 'bg-gray-100 text-gray-800 border-gray-300' }
       case 'EMPLOYEE':
       default:
-        return { label: 'CÁN BỘ VIÊN CHỨC', badgeClass: 'bg-slate-100 text-slate-800 border-slate-200' }
+        return { label: 'CÁN BỘ', badgeClass: 'bg-gray-100 text-gray-800 border-gray-300' }
     }
   }, [currentRole])
+
+  // Breadcrumb hiện tại trên Topbar
+  const activeBreadcrumb = useMemo(() => {
+    for (const group of navigationItems) {
+      for (const item of group.items) {
+        if (!item.to) continue
+        const isPathMatch = location.pathname === item.to
+        const isMatch = isPathMatch && (
+          (item.hash ? item.hash === location.hash : !location.hash) ||
+          (!location.hash && (item.hash === '#staff' || item.hash === '#overview' || item.hash === '#users' || item.hash === '#directory'))
+        )
+        if (isMatch) {
+          return { group: group.label, item: item.label }
+        }
+      }
+    }
+    return { group: roleDisplay.label, item: null }
+  }, [navigationItems, location.pathname, location.hash, roleDisplay.label])
 
   function handleLogout() {
     logout()
@@ -159,25 +235,24 @@ export default function AppMasterLayout() {
 
       {/* SIDEBAR ASIDE */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:h-screen flex flex-col bg-gradient-to-b from-[#0a2347] via-[#0f3469] to-[#144282] text-white transition-all duration-300 shadow-2xl shrink-0 ${
-          sidebarCollapsed ? 'w-20' : 'w-64'
+        className={`fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:h-screen flex flex-col bg-white border-r border-gray-200 text-gray-700 transition-all duration-200 shrink-0 ${
+          sidebarCollapsed ? 'w-16' : 'w-60'
         } ${
           mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        {/* Header Sidebar: Logo & Tiêu đề hệ thống */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-white/10 bg-[#081d3b] shrink-0">
-          <Link to="/" className="flex items-center gap-3 overflow-hidden">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-amber-400 to-amber-500 text-slate-900 flex items-center justify-center font-black text-sm shrink-0 shadow-md">
-              🏛️
-            </div>
-            {!sidebarCollapsed && (
-              <div className="leading-tight overflow-hidden">
-                <div className="text-xs font-black tracking-wider text-amber-300 uppercase truncate">
+        {/* Header Sidebar: Tên hệ thống gọn */}
+        <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between shrink-0">
+          <Link to="/" className="min-w-0 flex-1">
+            {sidebarCollapsed ? (
+              <div className="text-center text-xs font-bold text-gray-900">CB</div>
+            ) : (
+              <div>
+                <div className="text-sm font-semibold text-gray-900 uppercase tracking-tight truncate">
                   Quản Lý Cán Bộ
                 </div>
-                <div className="text-[10px] text-blue-200 tracking-tight truncate">
-                  Công Chức – Viên Chức
+                <div className="text-xs text-gray-500 mt-0.5 truncate">
+                  Công chức - Viên chức
                 </div>
               </div>
             )}
@@ -185,28 +260,46 @@ export default function AppMasterLayout() {
 
           <button
             onClick={() => setMobileSidebarOpen(false)}
-            className="lg:hidden text-white/80 hover:text-white p-1"
+            className="lg:hidden text-gray-500 hover:text-gray-800 p-1"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Menu Điều Hướng (Navigation Items) */}
-        <div className="flex-1 py-4 px-3 overflow-y-auto space-y-6">
+        <nav className="flex-1 py-2 overflow-y-auto space-y-3">
           {navigationItems.map((group, gIdx) => (
-            <div key={gIdx} className="space-y-1">
+            <div key={gIdx}>
               {!sidebarCollapsed && (
-                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-blue-300/70 mb-2">
+                <div className="px-4 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
                   {group.label}
                 </div>
               )}
-              <div className="space-y-1">
+              <div>
                 {group.items.map((item, iIdx) => {
                   const Icon = item.icon
-                  const isPathMatch = location.pathname === item.to
+
+                  if (item.action === 'change-password') {
+                    return (
+                      <button
+                        key={iIdx}
+                        type="button"
+                        onClick={() => setIsPasswordModalOpen(true)}
+                        title={sidebarCollapsed ? item.label : undefined}
+                        className="w-full flex items-center gap-2.5 px-4 py-2 text-[13px] text-gray-700 hover:bg-gray-50 border-l-2 border-transparent transition-colors"
+                      >
+                        <Icon className="w-4 h-4 shrink-0 text-gray-400" />
+                        {!sidebarCollapsed && (
+                          <span className="truncate flex-1 text-left">{item.label}</span>
+                        )}
+                      </button>
+                    )
+                  }
+
+                  const isPathMatch = item.to ? location.pathname === item.to : false
                   const isActive = isPathMatch && (
-                    item.hash === location.hash ||
-                    (!location.hash && (item.hash === '#staff' || item.hash === '#overview' || item.hash === '#users' || item.hash === '#directory' || !item.hash))
+                    (item.hash ? item.hash === location.hash : !location.hash) ||
+                    (!location.hash && (item.hash === '#staff' || item.hash === '#overview' || item.hash === '#users' || item.hash === '#directory'))
                   )
 
                   return (
@@ -214,22 +307,22 @@ export default function AppMasterLayout() {
                       key={iIdx}
                       to={item.to + (item.hash || '')}
                       title={sidebarCollapsed ? item.label : undefined}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all group ${
+                      className={`flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 transition-colors ${
                         isActive
-                          ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
-                          : 'text-blue-100/90 hover:bg-white/10 hover:text-white'
+                          ? 'font-semibold text-blue-700 border-blue-700 bg-gray-100/80'
+                          : 'font-normal text-gray-700 hover:bg-gray-50 border-transparent'
                       }`}
                     >
                       <Icon
-                        className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
-                          isActive ? 'text-amber-300' : 'text-blue-200'
+                        className={`w-4 h-4 shrink-0 ${
+                          isActive ? 'text-blue-700' : 'text-gray-400'
                         }`}
                       />
                       {!sidebarCollapsed && (
                         <span className="truncate flex-1">{item.label}</span>
                       )}
                       {!sidebarCollapsed && item.badge && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-400 text-slate-900">
+                        <span className="px-1 py-0 text-[10px] font-semibold bg-gray-100 text-gray-600 border border-gray-200">
                           {item.badge}
                         </span>
                       )}
@@ -239,26 +332,26 @@ export default function AppMasterLayout() {
               </div>
             </div>
           ))}
-        </div>
+        </nav>
 
         {/* Footer Sidebar: Chuyển Vai Trò Nhanh */}
         {userRoles.length > 1 && !sidebarCollapsed && (
-          <div className="p-3 border-t border-white/10 bg-[#081d3b]/60 shrink-0">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-blue-300/80 mb-1.5 px-1">
-              Chuyển vai trò làm việc:
+          <div className="px-4 py-2.5 border-t border-gray-200 shrink-0">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mb-1">
+              Vai trò làm việc:
             </div>
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
-                className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition border border-white/10"
+                className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md bg-white hover:bg-gray-50 text-xs font-medium text-gray-800 transition border border-gray-300"
               >
                 <span className="truncate">{roleDisplay.label}</span>
-                <ChevronDown className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                <ChevronDown className="w-3.5 h-3.5 shrink-0 text-gray-500" />
               </button>
 
               {roleDropdownOpen && (
-                <div className="absolute bottom-full left-0 right-0 mb-2 rounded-xl bg-slate-900 border border-slate-700 shadow-xl overflow-hidden py-1 z-50 animate-in fade-in slide-in-from-bottom-2">
+                <div className="absolute bottom-full left-0 right-0 mb-1 rounded-md bg-white border border-gray-200 shadow-sm overflow-hidden py-1 z-50">
                   {userRoles.map((code) => {
                     const roleConfig = ROLES.find((r) => r.code === code)
                     const isCurrent = code === currentRole
@@ -267,14 +360,14 @@ export default function AppMasterLayout() {
                         key={code}
                         type="button"
                         onClick={() => handleSwitchRole(code)}
-                        className={`w-full text-left px-3 py-2 text-xs font-medium flex items-center justify-between transition ${
+                        className={`w-full text-left px-3 py-1.5 text-xs flex items-center justify-between transition border-l-2 ${
                           isCurrent
-                            ? 'bg-blue-600 text-white font-bold'
-                            : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                            ? 'text-blue-700 font-semibold border-blue-700 bg-gray-100/80'
+                            : 'text-gray-700 hover:bg-gray-50 border-transparent'
                         }`}
                       >
                         <span>{roleConfig?.title || code}</span>
-                        {isCurrent && <CheckCircle2 className="w-3.5 h-3.5 text-amber-300" />}
+                        {isCurrent && <CheckCircle2 className="w-3.5 h-3.5 text-blue-700" />}
                       </button>
                     )
                   })}
@@ -284,12 +377,19 @@ export default function AppMasterLayout() {
           </div>
         )}
 
-        {/* Tiêu ngữ chân sidebar */}
-        {!sidebarCollapsed && (
-          <div className="px-4 py-3 border-t border-white/5 text-[10px] text-blue-200/50 text-center leading-normal shrink-0">
-            Chuẩn Nghị định 90/2020/NĐ-CP
-          </div>
-        )}
+        {/* Thông tin hệ thống chân sidebar */}
+        <div className="px-4 py-3 border-t border-gray-200 text-xs text-gray-400 leading-snug shrink-0">
+          {sidebarCollapsed ? (
+            <div className="text-center text-[10px] font-mono">v1.0</div>
+          ) : (
+            <div className="space-y-0.5">
+              <div className="truncate text-gray-500">
+                Đơn vị: {user?.unitName || ORGANIZATION.name}
+              </div>
+              <div>Phiên bản 1.0</div>
+            </div>
+          )}
+        </div>
       </aside>
 
       {/* =========================================================================
@@ -297,67 +397,82 @@ export default function AppMasterLayout() {
          ========================================================================= */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
         {/* TOPBAR CÔNG VỤ */}
-        <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200/90 shadow-[0_1px_3px_rgba(15,23,42,0.03)] flex items-center justify-between px-4 sm:px-6">
-          {/* Bên trái: Toggle Mobile Sidebar + Nút thu gọn Sidebar Desktop */}
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 h-14 bg-white border-b border-slate-300/80 flex items-center justify-between px-4 sm:px-5">
+          {/* Bên trái: Toggle Sidebar + Breadcrumb + Kỳ công tác */}
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-              className="p-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 lg:hidden transition"
+              className="p-1.5 text-slate-600 hover:text-slate-900 rounded-md hover:bg-slate-100 lg:hidden transition"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-4 h-4" />
             </button>
 
             <button
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              className="hidden lg:flex p-2 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-slate-100 transition"
+              className="hidden lg:flex p-1.5 text-slate-500 hover:text-slate-800 rounded-md hover:bg-slate-100 transition"
               title={sidebarCollapsed ? 'Mở rộng sidebar' : 'Thu gọn sidebar'}
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-4 h-4" />
             </button>
 
-            <div className="hidden sm:flex items-center gap-2 text-xs font-semibold text-slate-600 border-l border-slate-200 pl-3">
-              <span className="text-slate-400">Cổng Quản Trị:</span>
-              <span className="font-bold text-[#154c9c]">Trường Đại Học Cần Thơ</span>
+            <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 border-l border-slate-200 pl-3 min-w-0">
+              <span className="font-bold uppercase text-[#1e40af] tracking-wide shrink-0">{ORGANIZATION.name}</span>
+              <span className="hidden 2xl:inline text-slate-300">/</span>
+              <span className="hidden 2xl:inline font-medium text-slate-600 truncate">{activeBreadcrumb.group}</span>
+              {activeBreadcrumb.item && (
+                <>
+                  <span className="text-slate-300">/</span>
+                  <span className="font-semibold text-slate-900 truncate">{activeBreadcrumb.item}</span>
+                </>
+              )}
             </div>
+
+            <span className="hidden xl:inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 border border-slate-200 ml-2 shrink-0">
+              Kỳ công tác: Năm {new Date().getFullYear()}
+            </span>
           </div>
 
           {/* Bên phải: Chuông thông báo + Badge Vai trò + Avatar + User Menu */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <span
-              className={`hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold tracking-wide border shadow-2xs ${roleDisplay.badgeClass}`}
+              className={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-sm text-[11px] font-bold tracking-wide border ${roleDisplay.badgeClass}`}
             >
               {roleDisplay.label}
             </span>
 
             <NotificationBell />
 
-            <div className="flex items-center gap-2.5 pl-2 border-l border-slate-200">
-              <div className="h-9 w-9 rounded-full bg-gradient-to-tr from-[#1e5cb5] to-[#123f84] text-white flex items-center justify-center font-bold text-xs shadow-xs">
+            <div className="h-5 w-px bg-slate-200 hidden sm:block" />
+
+            <div className="flex items-center gap-2.5">
+              <div className="h-7 w-7 rounded-sm bg-[#1e40af] text-white flex items-center justify-center font-bold text-[11px]">
                 {getInitials(user?.fullName || user?.username)}
               </div>
 
               <div className="hidden md:block text-left">
-                <div className="text-xs font-bold text-slate-800 leading-tight max-w-[160px] truncate">
+                <div className="text-[13px] font-semibold text-slate-800 leading-tight max-w-[160px] truncate">
                   {user?.fullName || user?.username || 'Cán bộ'}
                 </div>
                 <div className="text-[11px] text-slate-400">@{user?.username}</div>
               </div>
 
-              <button
-                onClick={() => setIsPasswordModalOpen(true)}
-                title="Đổi mật khẩu"
-                className="p-2 text-slate-500 hover:text-[#154c9c] hover:bg-blue-50 rounded-lg transition"
-              >
-                <KeyRound className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-0.5 ml-0.5">
+                <button
+                  onClick={() => setIsPasswordModalOpen(true)}
+                  title="Đổi mật khẩu"
+                  className="p-1.5 text-slate-500 hover:text-[#1e40af] hover:bg-slate-100 rounded-md transition"
+                >
+                  <KeyRound className="w-4 h-4" />
+                </button>
 
-              <button
-                onClick={handleLogout}
-                title="Đăng xuất khỏi hệ thống"
-                className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
+                <button
+                  onClick={handleLogout}
+                  title="Đăng xuất khỏi hệ thống"
+                  className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-md transition"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
         </header>
@@ -374,7 +489,7 @@ export default function AppMasterLayout() {
               HỆ THỐNG QUẢN LÝ HỒ SƠ CÔNG CHỨC – VIÊN CHỨC NHÀ NƯỚC
             </div>
             <div className="text-[11px] text-slate-400 mt-0.5">
-              Phát triển theo biểu mẫu Sơ yếu lý lịch 2C-BNV/2008 & Quy chuẩn đánh giá thi đua Nghị định 90/2020/NĐ-CP.
+              Phát triển theo biểu mẫu Sơ yếu lý lịch 2C-BNV/2008 & quy định đánh giá, xếp loại hiện hành.
             </div>
           </footer>
         </main>

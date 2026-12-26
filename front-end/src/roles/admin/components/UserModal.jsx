@@ -1,17 +1,33 @@
 import { useState, useEffect } from 'react'
-import { X, User, Lock, Mail, Phone, Building2, Shield, CheckCircle2, AlertTriangle } from 'lucide-react'
-import { createUser, updateUser } from '../api/adminApi'
+import { X, User, Building2, AlertTriangle } from 'lucide-react'
+import EmployeePicker from '@/shared/components/EmployeePicker'
+import { createUser, searchLinkableProfiles, updateUser } from '../api/adminApi'
 
 const ROLE_OPTIONS = [
   { code: 'ADMIN', name: 'Quản trị hệ thống (Admin)', desc: 'Toàn quyền cấu hình hệ thống, tài khoản, đơn vị' },
-  { code: 'HR_MANAGER', name: 'Trưởng phòng TCCB', desc: 'Quản trị nhân sự cấp trường, điều chuyển, duyệt thi đua NĐ 90' },
-  { code: 'UNIT_MANAGER', name: 'Trưởng đơn vị / Trưởng khoa', desc: 'Quản trị cán bộ khoa, duyệt bổ sung hồ sơ, xếp loại thi đua khoa' },
+  { code: 'HR_MANAGER', name: 'Trưởng phòng TCCB', desc: 'Quản trị nhân sự cấp cơ quan, điều chuyển, duyệt thi đua' },
+  { code: 'BOARD', name: 'Ban Giám hiệu', desc: 'Phê duyệt kết quả đánh giá, xếp loại trưởng đơn vị' },
+  { code: 'UNIT_MANAGER', name: 'Trưởng đơn vị / Trưởng ban', desc: 'Quản trị cán bộ đơn vị, duyệt bổ sung hồ sơ, xếp loại thi đua đơn vị' },
   { code: 'HR_OFFICER', name: 'Chuyên viên nhân sự', desc: 'Nhập liệu, rà soát hồ sơ công chức' },
-  { code: 'EMPLOYEE', name: 'Cán bộ, viên chức', desc: 'Xem hồ sơ 2C, tự đánh giá, đề nghị bổ sung lý lịch' },
+  { code: 'EMPLOYEE', name: 'Cán bộ, công chức, viên chức', desc: 'Khai và xem hồ sơ 2C, đề nghị bổ sung lý lịch' },
 ]
 
-export default function UserModal({ isOpen, onClose, user, units = [], token, onSuccess }) {
+/** Hồ sơ đang nối với tài khoản, đúng dạng ô chọn cán bộ cần. */
+const linkedProfileOf = (user) =>
+  user?.employeeId
+    ? {
+        employeeId: user.employeeId,
+        employeeCode: user.employeeCode,
+        birthName: user.employeeName,
+        unitId: user.unitId,
+      }
+    : null
+
+export default function UserModal({ isOpen, onClose, user, units = [], token, onSuccess, isSelf = false }) {
   const isEditing = Boolean(user)
+  const [profile, setProfile] = useState(null)
+  // Tài khoản nối hồ sơ thì đơn vị luôn theo hồ sơ
+  const unitFollowsProfile = Boolean(profile)
 
   const [formData, setFormData] = useState({
     username: '',
@@ -51,10 +67,26 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
         active: true,
       })
     }
+    setProfile(linkedProfileOf(user))
     setError(null)
   }, [user, isOpen])
 
   if (!isOpen) return null
+
+  const needsUnit = formData.roleCodes.some((code) => code === 'EMPLOYEE' || code === 'UNIT_MANAGER')
+
+  const isManager = formData.roleCodes.includes('UNIT_MANAGER')
+
+  const handleProfileChange = (next) => {
+    setProfile(next)
+    setError(null)
+    if (!next) return
+    setFormData((prev) => ({
+      ...prev,
+      unitId: next.unitId ? String(next.unitId) : prev.unitId,
+      fullName: prev.fullName.trim() ? prev.fullName : next.birthName || '',
+    }))
+  }
 
   const handleRoleToggle = (code) => {
     setFormData((prev) => {
@@ -79,6 +111,10 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
       setError('Mật khẩu khởi tạo không được để trống')
       return
     }
+    if (user?.employeeId && !profile) {
+      setError('Hãy chọn hồ sơ cán bộ mới, hoặc bấm Giữ hồ sơ đang nối.')
+      return
+    }
 
     try {
       setSubmitting(true)
@@ -91,7 +127,8 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
             fullName: formData.fullName.trim(),
             email: formData.email.trim() || null,
             phone: formData.phone.trim() || null,
-            unitId: formData.unitId ? Number(formData.unitId) : null,
+            unitId: !unitFollowsProfile && formData.unitId ? Number(formData.unitId) : null,
+            employeeId: profile?.employeeId ?? null,
             active: formData.active,
             roleCodes: formData.roleCodes,
           },
@@ -106,7 +143,8 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
             fullName: formData.fullName.trim(),
             email: formData.email.trim() || null,
             phone: formData.phone.trim() || null,
-            unitId: formData.unitId ? Number(formData.unitId) : null,
+            unitId: !unitFollowsProfile && formData.unitId ? Number(formData.unitId) : null,
+            employeeId: profile?.employeeId ?? null,
             roleCodes: formData.roleCodes,
           },
           token
@@ -165,9 +203,14 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
                 disabled={isEditing}
                 value={formData.username}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                placeholder="VD: nguyenvanan, cb_101..."
+                placeholder="Cán bộ dùng mã cán bộ, VD: CB01099"
                 className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none disabled:bg-slate-100 disabled:text-slate-500"
               />
+              {!isEditing && (
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Người có vai trò Cán bộ mà tên đăng nhập trùng mã cán bộ thì tự nối vào hồ sơ đó.
+                </p>
+              )}
             </div>
 
             {/* Mật khẩu khởi tạo (chỉ khi tạo mới) */}
@@ -180,7 +223,7 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
                   type="text"
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  placeholder="VD: 123456, Admin@123..."
+                  placeholder="Tối thiểu 6 ký tự, phải đổi khi đăng nhập"
                   className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
                 />
               </div>
@@ -188,6 +231,7 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">Trạng thái hoạt động</label>
                 <select
+                  disabled={isSelf}
                   value={formData.active ? '1' : '0'}
                   onChange={(e) => setFormData({ ...formData, active: e.target.value === '1' })}
                   className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
@@ -197,6 +241,34 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
                 </select>
               </div>
             )}
+          </div>
+
+          {/* Hồ sơ cán bộ của người dùng tài khoản */}
+          <div className="text-xs">
+            <span className="block text-xs font-semibold text-slate-700 mb-1.5">Hồ sơ cán bộ</span>
+            <EmployeePicker
+              value={profile}
+              onChange={handleProfileChange}
+              token={token}
+              units={units}
+              search={searchLinkableProfiles}
+              placeholder="Gõ họ tên hoặc mã cán bộ để chọn hồ sơ..."
+              emptyText="Không có hồ sơ nào khớp mà chưa có tài khoản."
+            />
+            <p className={`mt-1 text-[11px] ${isManager && !profile ? 'text-amber-700' : 'text-slate-500'}`}>
+              {isManager && !profile
+                ? 'Chưa nối hồ sơ thì Trưởng phòng TCCB không xếp loại được trưởng đơn vị này.'
+                : 'Chọn đúng hồ sơ của người dùng tài khoản để người đó xem được hồ sơ của mình.'}
+              {user?.employeeId && !profile ? (
+                <button
+                  type="button"
+                  onClick={() => handleProfileChange(linkedProfileOf(user))}
+                  className="ml-1 font-semibold text-blue-700 hover:underline"
+                >
+                  Giữ hồ sơ đang nối
+                </button>
+              ) : null}
+            </p>
           </div>
 
           {/* Họ và tên */}
@@ -221,7 +293,7 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="VD: nva@ctu.edu.vn"
+                placeholder="VD: nva@vinhuni.edu.vn"
                 className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
               />
             </div>
@@ -241,15 +313,18 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
 
           {/* Đơn vị công tác */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Đơn vị / Khoa phòng công tác</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Đơn vị / Khoa phòng công tác {needsUnit && <span className="text-rose-500">*</span>}
+            </label>
             <div className="relative">
               <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
               <select
+                disabled={unitFollowsProfile}
                 value={formData.unitId}
                 onChange={(e) => setFormData({ ...formData, unitId: e.target.value })}
-                className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none disabled:bg-slate-100 disabled:text-slate-500"
               >
-                <option value="">-- Chưa chỉ định đơn vị cụ thể --</option>
+                <option value="">-- Chọn đơn vị --</option>
                 {units.map((u) => (
                   <option key={u.unitId} value={String(u.unitId)}>
                     {u.unitName} ({u.unitCode})
@@ -257,6 +332,13 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
                 ))}
               </select>
             </div>
+            <p className="mt-1 text-[11px] text-slate-500">
+              {unitFollowsProfile
+                ? 'Đơn vị theo hồ sơ cán bộ. Muốn đổi, Trưởng phòng TCCB lập quyết định điều chuyển.'
+                : isEditing
+                ? 'Cán bộ và Trưởng đơn vị bắt buộc có đơn vị.'
+                : 'Cán bộ và Trưởng đơn vị bắt buộc có đơn vị. Nếu đã có hồ sơ cùng mã, để trống thì lấy theo hồ sơ.'}
+            </p>
           </div>
 
           {/* Phân quyền vai trò (RBAC) */}
@@ -277,6 +359,7 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
                     <input
                       type="checkbox"
                       checked={checked}
+                      disabled={isSelf && opt.code === 'ADMIN'}
                       onChange={() => handleRoleToggle(opt.code)}
                       className="mt-0.5 rounded text-blue-600 focus:ring-blue-500"
                     />

@@ -39,6 +39,9 @@ class WorkHistoryServiceImplTest {
     @Mock
     private EmployeeAccess employeeAccess;
 
+    @Mock
+    private ProfileEditTracker profileEditTracker;
+
     @InjectMocks
     private WorkHistoryServiceImpl workHistoryService;
 

@@ -4,15 +4,13 @@ import com.vanthan.congvienchuc.dto.AiCertificateParseResult;
 import com.vanthan.congvienchuc.dto.AiUnitReportDTO;
 import com.vanthan.congvienchuc.dto.AiUnitReportDTO.RetiringStaffInfo;
 import com.vanthan.congvienchuc.entity.EmployeeProfile;
-import com.vanthan.congvienchuc.entity.EvaluationClassification;
-import com.vanthan.congvienchuc.entity.StaffEvaluation;
 import com.vanthan.congvienchuc.entity.Unit;
 import com.vanthan.congvienchuc.exception.ForbiddenException;
 import com.vanthan.congvienchuc.repository.EmployeeProfileRepository;
-import com.vanthan.congvienchuc.repository.StaffEvaluationRepository;
 import com.vanthan.congvienchuc.repository.UnitRepository;
 import com.vanthan.congvienchuc.security.CustomUserDetails;
 import com.vanthan.congvienchuc.security.EmployeeAccess;
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -28,16 +26,29 @@ import org.springframework.web.multipart.MultipartFile;
 public class AiAssistantServiceImpl implements AiAssistantService {
 
     private final EmployeeProfileRepository employeeProfileRepository;
-    private final StaffEvaluationRepository staffEvaluationRepository;
+    private final UnitEvaluationSheetLoader sheetLoader;
     private final UnitRepository unitRepository;
     private final EmployeeAccess employeeAccess;
 
     @Override
-    public AiCertificateParseResult parseCertificateDocument(MultipartFile file, String sampleType) {
+    public AiCertificateParseResult parseCertificateDocument(MultipartFile file, String sampleType, String ocrText) {
         String type = sampleType != null ? sampleType.toUpperCase() : "IELTS";
 
-        // Tự động phân tích theo mẫu chứng chỉ hoặc file upload
-        if (file != null && !file.isEmpty()) {
+        // Ưu tiên phân tích từ nội dung OCR đọc được trên ảnh, sau đó mới xét tên file
+        String normalizedOcr = removeDiacritics(ocrText != null ? ocrText : "").toLowerCase();
+        if (!normalizedOcr.isBlank()) {
+            if (normalizedOcr.contains("tien si") || normalizedOcr.contains("doctor") || normalizedOcr.contains("phd")) {
+                type = "DOCTOR";
+            } else if (normalizedOcr.contains("thac si") || normalizedOcr.contains("master")) {
+                type = "MASTER";
+            } else if (normalizedOcr.contains("ly luan chinh tri") || normalizedOcr.contains("cao cap chinh tri")) {
+                type = "POLITICAL_THEORY";
+            } else if (normalizedOcr.contains("quan ly nha nuoc") || normalizedOcr.contains("chuyen vien chinh") || normalizedOcr.contains("hanh chinh quoc gia")) {
+                type = "MANAGEMENT";
+            } else if (normalizedOcr.contains("ielts") || normalizedOcr.contains("toeic") || normalizedOcr.contains("toefl") || normalizedOcr.contains("english")) {
+                type = "IELTS";
+            }
+        } else if (file != null && !file.isEmpty()) {
             String originalName = file.getOriginalFilename() != null ? file.getOriginalFilename().toLowerCase() : "";
             if (originalName.contains("master") || originalName.contains("thac-si") || originalName.contains("thacsi")) {
                 type = "MASTER";
@@ -52,7 +63,8 @@ public class AiAssistantServiceImpl implements AiAssistantService {
             }
         }
 
-        return switch (type) {
+        // Chưa nối dịch vụ AI: các giá trị dưới đây là mẫu cố định theo loại văn bằng, không đọc từ tệp tải lên
+        AiCertificateParseResult base = switch (type) {
             case "DOCTOR" -> AiCertificateParseResult.builder()
                     .certificateType("VĂN BẰNG SAU ĐẠI HỌC (TIẾN SĨ)")
                     .certificateName("Bằng Tiến sĩ Kinh tế học")
@@ -61,7 +73,6 @@ public class AiAssistantServiceImpl implements AiAssistantService {
                     .degreeClassification("Xuất sắc")
                     .certificateNumber("NEU-TS/2025-0182")
                     .issueDate("2025-06-20")
-                    .confidenceScore(99.2)
                     .rawTextSummary("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM - BẰNG TIẾN SĨ KINH TẾ HỌC cấp theo Quyết định số 892/QĐ-ĐHKTQD. Đạt chuẩn bảo vệ Luận án Tiến sĩ cấp Quốc gia.")
                     .extractedFields(List.of(
                             "Trình độ chuyên môn: Tiến sĩ",
@@ -81,7 +92,6 @@ public class AiAssistantServiceImpl implements AiAssistantService {
                     .degreeClassification("Giỏi")
                     .certificateNumber("UET-MSc/2024-0455")
                     .issueDate("2024-10-15")
-                    .confidenceScore(98.8)
                     .rawTextSummary("ĐẠI HỌC QUỐC GIA HÀ NỘI - CẤP BẰNG THẠC SĨ ngành KHOA HỌC MÁY TÍNH. Đào tạo chính quy tập trung, hoàn thành chương trình luận văn 60 tín chỉ.")
                     .extractedFields(List.of(
                             "Trình độ chuyên môn: Thạc sĩ",
@@ -101,7 +111,6 @@ public class AiAssistantServiceImpl implements AiAssistantService {
                     .degreeClassification("Giỏi")
                     .certificateNumber("HVCTQG-CCLL/2024-789")
                     .issueDate("2024-12-10")
-                    .confidenceScore(99.5)
                     .rawTextSummary("HỌC VIỆN CHÍNH TRỊ QUỐC GIA HỒ CHÍ MINH - BẰNG TỐT NGHIỆP CAO CẤP LÝ LUẬN CHÍNH TRỊ. Đủ tiêu chuẩn bổ nhiệm chức danh lãnh đạo, quản lý cấp Vụ/Sở và tương đương.")
                     .extractedFields(List.of(
                             "Trình độ Lý luận chính trị: Cao cấp",
@@ -120,7 +129,6 @@ public class AiAssistantServiceImpl implements AiAssistantService {
                     .degreeClassification("Hoàn thành xuất sắc")
                     .certificateNumber("NAPA-CVC/2025-1120")
                     .issueDate("2025-03-25")
-                    .confidenceScore(98.0)
                     .rawTextSummary("HỌC VIỆN HÀNH CHÍNH QUỐC GIA - CHỨNG CHỈ BỒI DƯỠNG TIÊU CHUẨN CHỨC DANH NGHỀ NGHIỆP. Hoàn thành chương trình bồi dưỡng theo quy định của Bộ Nội vụ.")
                     .extractedFields(List.of(
                             "Trình độ Quản lý nhà nước: Chuyên viên chính",
@@ -139,7 +147,6 @@ public class AiAssistantServiceImpl implements AiAssistantService {
                     .degreeClassification("Band 7.5 (C1 Equivalent)")
                     .certificateNumber("VN108/IELTS/2025-004381")
                     .issueDate("2025-05-18")
-                    .confidenceScore(99.6)
                     .rawTextSummary("INTERNATIONAL ENGLISH LANGUAGE TESTING SYSTEM - TEST REPORT FORM. Candidate Overall Band Score: 7.5 (Listening: 8.0, Reading: 8.0, Writing: 7.0, Speaking: 7.0). CEFR Level C1.")
                     .extractedFields(List.of(
                             "Ngoại ngữ: Tiếng Anh",
@@ -152,6 +159,56 @@ public class AiAssistantServiceImpl implements AiAssistantService {
                     .suggestedFieldToUpdate("Ngoại ngữ (Mục 15c Mẫu 2C-BNV)")
                     .build();
         };
+
+        base.setSampleData(true);
+
+        if (ocrText != null && !ocrText.isBlank()) {
+            String trimmedOcr = ocrText.trim();
+            base.setRawTextSummary(trimmedOcr.length() > 600 ? trimmedOcr.substring(0, 600) + "..." : trimmedOcr);
+            verifyOwnerMatch(base, trimmedOcr);
+        }
+        return base;
+    }
+
+    private void verifyOwnerMatch(AiCertificateParseResult result, String ocrText) {
+        try {
+            CustomUserDetails currentUser = employeeAccess.requireUser();
+            String expectedName = null;
+            Integer employeeId = employeeAccess.employeeIdOf(currentUser);
+            if (employeeId != null) {
+                expectedName = employeeProfileRepository.findActiveById(employeeId)
+                        .map(EmployeeProfile::getBirthName)
+                        .orElse(null);
+            }
+            if (expectedName == null || expectedName.isBlank()) {
+                expectedName = currentUser.getUser().getFullName();
+            }
+            if (expectedName == null || expectedName.isBlank()) {
+                return;
+            }
+
+            String normOcr = removeDiacritics(ocrText).toLowerCase().replaceAll("\\s+", " ");
+            String normName = removeDiacritics(expectedName).toLowerCase().trim().replaceAll("\\s+", " ");
+            boolean matched = !normName.isBlank() && normOcr.contains(normName);
+
+            result.setOwnerExpectedName(expectedName);
+            result.setOwnerMatched(matched);
+            if (!matched) {
+                result.setOwnerMatchWarning(
+                        "Cảnh báo: Họ tên trên văn bằng chưa khớp với hồ sơ cán bộ ("
+                                + expectedName
+                                + "). Bạn vẫn có thể gửi đề xuất, nhưng hệ thống sẽ gắn cờ để Trưởng đơn vị / Nhân sự đối chiếu lại.");
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private String removeDiacritics(String input) {
+        if (input == null || input.isBlank()) return "";
+        String normalized = Normalizer.normalize(input, Normalizer.Form.NFD);
+        return normalized.replaceAll("\\p{M}", "")
+                .replace('đ', 'd')
+                .replace('Đ', 'D');
     }
 
     @Override
@@ -159,15 +216,11 @@ public class AiAssistantServiceImpl implements AiAssistantService {
     public AiUnitReportDTO generateUnitExecutiveReport(Integer year) {
         CustomUserDetails currentUser = employeeAccess.requireUser();
         Integer unitId = currentUser.getUser().getUnitId();
-        if (unitId == null && !currentUser.getRoleCodes().contains("ADMIN") && !currentUser.getRoleCodes().contains("HR_MANAGER")) {
-            throw new ForbiddenException("Tài khoản chưa được phân công quản lý đơn vị");
-        }
         if (unitId == null) {
-            unitId = 2; // Mặc định Đơn vị 2 (Khoa Kinh tế) cho tài khoản quản trị
+            throw new ForbiddenException("Tài khoản chưa được gán đơn vị nên không có báo cáo đơn vị");
         }
 
-        Unit unit = unitRepository.findById(unitId).orElse(null);
-        String unitName = unit != null ? unit.getUnitName() : "Khoa Kinh tế";
+        String unitName = unitRepository.findById(unitId).map(Unit::getUnitName).orElse("Đơn vị #" + unitId);
         int reportYear = (year != null && year > 1900) ? year : LocalDate.now().getYear();
 
         List<EmployeeProfile> employees = employeeProfileRepository
@@ -180,7 +233,7 @@ public class AiAssistantServiceImpl implements AiAssistantService {
         int partyCount = 0;
 
         List<RetiringStaffInfo> retiringList = new ArrayList<>();
-        int currentYear = LocalDate.now().getYear();
+        LocalDate today = LocalDate.now();
 
         for (EmployeeProfile emp : employees) {
             String edu = (emp.getHighestQualification() != null ? emp.getHighestQualification() : "").toLowerCase();
@@ -198,46 +251,29 @@ public class AiAssistantServiceImpl implements AiAssistantService {
                 partyCount++;
             }
 
-            // Tính toán tuổi nghỉ hưu theo lộ trình Bộ luật Lao động (Nam 62, Nữ 60)
-            if (emp.getDateOfBirth() != null) {
-                int birthYear = emp.getDateOfBirth().getYear();
-                boolean isMale = !"nữ".equalsIgnoreCase(emp.getGender());
-                int retirementAge = isMale ? 62 : 60;
-                int retirementYear = birthYear + retirementAge;
-                int yearsLeft = retirementYear - currentYear;
-
-                if (yearsLeft <= 3 && yearsLeft >= 0) {
-                    retiringList.add(RetiringStaffInfo.builder()
-                            .employeeId(emp.getEmployeeId())
-                            .employeeCode(emp.getEmployeeCode())
-                            .fullName(emp.getBirthName())
-                            .currentPosition(emp.getCurrentPosition())
-                            .gender(emp.getGender())
-                            .birthYear(birthYear)
-                            .retirementYear(retirementYear)
-                            .yearsRemaining(yearsLeft)
-                            .build());
-                }
-            }
+            RetirementSchedule.dueSoon(emp, today).ifPresent(schedule -> retiringList.add(RetiringStaffInfo.builder()
+                    .employeeId(emp.getEmployeeId())
+                    .employeeCode(emp.getEmployeeCode())
+                    .fullName(emp.getBirthName())
+                    .currentPosition(emp.getCurrentPosition())
+                    .gender(emp.getGender())
+                    .birthYear(emp.getDateOfBirth().getYear())
+                    .retirementDate(schedule.retirementDate())
+                    .timeLeftLabel(schedule.timeLeftLabel(today))
+                    .build()));
         }
 
         // Thi đua & Xếp loại năm
-        List<StaffEvaluation> evals = staffEvaluationRepository
-                .findByUnitIdAndEvaluationYearOrderByEvaluationIdAsc(unitId, reportYear);
-        int excellent = 0;
-        for (StaffEvaluation ev : evals) {
-            if (ev.getClassification() == EvaluationClassification.EXCELLENT) {
-                excellent++;
-            }
-        }
+        UnitEvaluationSheet evaluationSheet = sheetLoader.load(unitId, reportYear);
+        int excellent = evaluationSheet.excellent();
 
         double doctorPct = totalStaff > 0 ? Math.round((doctorCount * 100.0 / totalStaff) * 10.0) / 10.0 : 0.0;
         double masterPct = totalStaff > 0 ? Math.round((masterCount * 100.0 / totalStaff) * 10.0) / 10.0 : 0.0;
         double partyPct = totalStaff > 0 ? Math.round((partyCount * 100.0 / totalStaff) * 10.0) / 10.0 : 0.0;
-        double excellentPct = totalStaff > 0 ? Math.round((excellent * 100.0 / totalStaff) * 10.0) / 10.0 : 0.0;
-        boolean isExceeding = excellent > Math.floor(totalStaff * 0.20);
+        double excellentPct = evaluationSheet.total() > 0 ? Math.round((excellent * 100.0 / evaluationSheet.total()) * 10.0) / 10.0 : 0.0;
+        boolean isExceeding = evaluationSheet.exceeding();
 
-        // Sinh nội dung nhận xét chuyên sâu từ AI
+        // Nhận xét là văn bản soạn sẵn, chỉ các con số được tính từ dữ liệu của đơn vị
         String executiveSummary = String.format(
                 "Đơn vị %s hiện có %d cán bộ, viên chức trực thuộc. Cơ cấu học vị đạt trình độ rất cao với %d Tiến sĩ (%.1f%%) và %d Thạc sĩ (%.1f%%), vượt tiêu chuẩn kiểm định chất lượng giáo dục đại học của Bộ GD&ĐT (đòi hỏi tối thiểu 35%% giảng viên có trình độ Tiến sĩ). Toàn đơn vị có %d Đảng viên (%.1f%%), phát huy tốt vai trò nòng cốt chính trị tư tưởng.",
                 unitName, totalStaff, doctorCount, doctorPct, masterCount, masterPct, partyCount, partyPct
@@ -253,13 +289,13 @@ public class AiAssistantServiceImpl implements AiAssistantService {
         List<String> risks = List.of(
                 String.format("Dự báo có %d cán bộ cốt cán sắp đến tuổi nghỉ hưu theo chế độ trong 1 - 3 năm tới. Cần khẩn trương xây dựng quy hoạch bổ nhiệm kế cận.", retiringList.size()),
                 isExceeding
-                        ? String.format("Chỉ tiêu Hoàn thành xuất sắc nhiệm vụ đang ở mức %d cán bộ (%.1f%%), vượt trần 20%% theo quy định tại Nghị định 90/2020/NĐ-CP. Cần rà soát và điều chỉnh lại trước khi nộp lên Hội đồng Thi đua cấp Trường.", excellent, excellentPct)
+                        ? String.format("Chỉ tiêu Hoàn thành xuất sắc nhiệm vụ đang ở mức %d cán bộ (%.1f%%), vượt trần 20%% theo quy định xếp loại hiện hành. Cần rà soát và điều chỉnh lại trước khi nộp lên Hội đồng Thi đua Cấp Cơ Quan.", excellent, excellentPct)
                         : "Tỷ lệ đề xuất Chiến sĩ thi đua cơ sở nằm trong ngưỡng cho phép (dưới 20%), đáp ứng đầy đủ điều kiện hồ sơ thi đua.",
-                "Khoảng cách độ tuổi giữa thế hệ giảng viên kỳ cựu và giảng viên trẻ cần được rút ngắn thông qua các chương trình cố vấn học thuật (Mentorship)."
+                "Khoảng cách độ tuổi giữa thế hệ cán bộ kỳ cựu và cán bộ trẻ cần được rút ngắn thông qua các chương trình cố vấn nghiệp vụ (Mentorship)."
         );
 
         List<String> recommendations = List.of(
-                String.format("Chủ động đề xuất Phòng TCCB và Ban Giám hiệu tuyển dụng bổ sung %d chỉ tiêu giảng viên có trình độ Tiến sĩ trong năm học tới để bù đắp số lượng sắp nghỉ hưu.", Math.max(2, retiringList.size())),
+                String.format("Chủ động đề xuất Phòng TCCB và Lãnh đạo Cơ quan tuyển dụng bổ sung %d chỉ tiêu có trình độ cao trong năm tới để bù đắp số lượng sắp nghỉ hưu.", Math.max(2, retiringList.size())),
                 "Tạo điều kiện hỗ trợ kinh phí và giảm định mức giờ giảng cho các Thạc sĩ đang làm Nghiên cứu sinh để hoàn thành Luận án Tiến sĩ đúng tiến độ.",
                 "Tiếp tục đẩy mạnh bồi dưỡng chức danh nghề nghiệp ngạch Giảng viên chính (hạng II) và Cao cấp Lý luận chính trị cho đội ngũ quy hoạch lãnh đạo Bộ môn.",
                 "Tích hợp kết quả đánh giá thi đua điện tử làm cơ sở xét thưởng thu nhập tăng thêm và nâng bậc lương trước thời hạn cho viên chức."
@@ -267,10 +303,13 @@ public class AiAssistantServiceImpl implements AiAssistantService {
 
         // Sinh bản Báo cáo Hành chính Nhà nước hoàn chỉnh
         String reportDate = LocalDate.now().format(DateTimeFormatter.ofPattern("'ngày' dd 'tháng' MM 'năm' yyyy"));
+        int currentYear = LocalDate.now().getYear();
         String reportMarkdown = String.format("""
+*BẢN NHÁP: số liệu lấy từ hệ thống, phần nhận định và kiến nghị là văn bản mẫu soạn sẵn, cần kiểm tra và sửa lại trước khi sử dụng.*
+
 # BÁO CÁO TỔNG KẾT CÔNG TÁC CÁN BỘ & ĐỘI NGŨ VIÊN CHỨC NĂM %d
 ### Đơn vị: %s
-*Hà Nội, %s*
+*Nghệ An, %s*
 
 ---
 
@@ -293,7 +332,7 @@ public class AiAssistantServiceImpl implements AiAssistantService {
 
 ---
 
-### PHẦN III: DỰ BÁO BIẾN ĐỘNG NHÂN SỰ & QUY HOẠCH KẾ CẬN (2026 - 2028)
+### PHẦN III: DỰ BÁO BIẾN ĐỘNG NHÂN SỰ & QUY HOẠCH KẾ CẬN (%d - %d)
 - Trong vòng 03 năm tới, đơn vị có **%d cán bộ** thuộc diện chuẩn bị nghỉ hưu theo lộ trình của Bộ luật Lao động.
 - Đơn vị đã rà soát và đề xuất đưa vào diện quy hoạch bổ nhiệm Trưởng/Phó Bộ môn đối với các cán bộ trẻ có trình độ Tiến sĩ, phẩm chất chính trị vững vàng.
 
@@ -305,8 +344,8 @@ public class AiAssistantServiceImpl implements AiAssistantService {
 3. Hỗ trợ kinh phí bồi dưỡng tiêu chuẩn chức danh nghề nghiệp Giảng viên chính cho các cán bộ đủ điều kiện thăng hạng.
 
 **TRƯỞNG ĐƠN VỊ**
-*(Ký số và đóng dấu điện tử)*
-""", reportYear, unitName.toUpperCase(), reportDate, totalStaff, doctorCount, doctorPct, masterCount, masterPct, bachelorCount, partyCount, partyPct, totalStaff, excellent, excellentPct, (isExceeding ? "Vượt trần 20% theo quy định" : "Bảo đảm đúng tỷ lệ khống chế tối đa 20%"), retiringList.size(), reportYear);
+*(Ký, ghi rõ họ tên)*
+""", reportYear, unitName.toUpperCase(), reportDate, totalStaff, doctorCount, doctorPct, masterCount, masterPct, bachelorCount, partyCount, partyPct, totalStaff, excellent, excellentPct, (isExceeding ? "Vượt trần 20% theo quy định" : "Bảo đảm đúng tỷ lệ khống chế tối đa 20%"), currentYear, currentYear + 2, retiringList.size(), reportYear);
 
         return AiUnitReportDTO.builder()
                 .unitName(unitName)

@@ -4,10 +4,8 @@ import {
   Bell,
   CheckCheck,
   CheckCircle2,
-  Clock,
   ExternalLink,
   Info,
-  X,
   XCircle,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -117,7 +115,9 @@ export default function NotificationBell() {
               id: `profile-rejected-${profile.updatedAt || 'latest'}`,
               type: 'warning',
               title: 'Hồ sơ cần chỉnh sửa',
-              message: 'Hồ sơ thẩm tra chưa đạt yêu cầu. Vui lòng kiểm tra và cập nhật lại.',
+              message: profile.rejectReason
+                ? `Hồ sơ bị trả lại. Lý do: ${profile.rejectReason}`
+                : 'Hồ sơ thẩm tra chưa đạt yêu cầu. Vui lòng kiểm tra và cập nhật lại.',
               time: profile.updatedAt || profile.createdAt,
               link: '/employee/ho-so-ca-nhan/thong-tin',
             })

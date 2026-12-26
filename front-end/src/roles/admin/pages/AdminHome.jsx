@@ -1,12 +1,15 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   Shield, Users, Building2, UserPlus, KeyRound, Lock, Unlock,
-  Search, Filter, Edit3, Plus, RefreshCw, CheckCircle2, AlertCircle,
-  Download, Mail, Phone, Calendar, Check, X, ShieldAlert, Sparkles, Layers
+  Search, Edit3, Plus, RefreshCw, CheckCircle2, AlertCircle,
+  Download, BarChart3
 } from 'lucide-react'
 import { useAuth } from '@/shared/auth/useAuth'
-import PageHeader from '@/shared/components/PageHeader'
+import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
+import LoadError from '@/shared/components/LoadError'
+import StatsBar from '@/shared/components/StatsBar'
+import { TABLE_CLASSES } from '@/shared/components/DataTable'
 import UserModal from '../components/UserModal'
 import ResetPasswordModal from '../components/ResetPasswordModal'
 import UnitModal from '../components/UnitModal'
@@ -15,6 +18,7 @@ import {
   fetchUsers,
   fetchAdminUnits,
   toggleUserStatus,
+  backupDatabase,
 } from '../api/adminApi'
 
 const getInitials = (fullName = '') => {
@@ -24,33 +28,45 @@ const getInitials = (fullName = '') => {
   return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
-// Badge màu cho từng vai trò
-const getRoleBadge = (code) => {
-  switch (code) {
-    case 'ADMIN':
-      return 'bg-purple-50 text-purple-700 border-purple-200'
-    case 'HR_MANAGER':
-      return 'bg-blue-50 text-blue-700 border-blue-200'
-    case 'UNIT_MANAGER':
-      return 'bg-indigo-50 text-indigo-700 border-indigo-200'
-    case 'HR_OFFICER':
-      return 'bg-teal-50 text-teal-700 border-teal-200'
-    case 'EMPLOYEE':
-    default:
-      return 'bg-slate-100 text-slate-700 border-slate-200'
-  }
+const ROLE_LABELS = {
+  ADMIN: 'Quản trị hệ thống',
+  HR_MANAGER: 'Trưởng phòng TCCB',
+  BOARD: 'Ban Giám hiệu',
+  UNIT_MANAGER: 'Trưởng đơn vị',
+  HR_OFFICER: 'Chuyên viên nhân sự',
+  EMPLOYEE: 'Cán bộ, công chức, viên chức',
 }
 
 export default function AdminHome() {
   const { token, user } = useAuth()
   const location = useLocation()
+  const navigate = useNavigate()
 
-  // Tabs: USERS, UNITS
+  // Tabs: USERS, UNITS, STATS
   const [activeTab, setActiveTab] = useState('USERS')
+
+  const [backingUp, setBackingUp] = useState(false)
+  const handleBackup = async () => {
+    setBackingUp(true)
+    try {
+      const result = await backupDatabase(token)
+      showToast(`Đã sao lưu CSDL vào ${result.path} (trên máy chạy SQL Server).`)
+    } catch (err) {
+      showToast(err.message || 'Sao lưu thất bại.', 'error')
+    } finally {
+      setBackingUp(false)
+    }
+  }
+
+  const handleTabChange = (tabKey, hashKey) => {
+    setActiveTab(tabKey)
+    navigate(`/admin${hashKey}`, { replace: true })
+  }
 
   useEffect(() => {
     const hash = location.hash
     if (hash === '#units') setActiveTab('UNITS')
+    else if (hash === '#stats') setActiveTab('STATS')
     else if (hash === '#users' || !hash) setActiveTab('USERS')
   }, [location.hash])
 
@@ -63,18 +79,14 @@ export default function AdminHome() {
 
   // ================= 1. DASHBOARD STATS =================
   const [stats, setStats] = useState(null)
-  const [loadingStats, setLoadingStats] = useState(true)
 
   const loadStats = useCallback(async () => {
     try {
-      setLoadingStats(true)
       const data = await fetchAdminDashboardStats(token)
       setStats(data)
     } catch (err) {
       console.error('Lỗi tải stats admin:', err)
       showToast('Không thể tải thống kê hạ tầng', 'error')
-    } finally {
-      setLoadingStats(false)
     }
   }, [token, showToast])
 
@@ -85,6 +97,7 @@ export default function AdminHome() {
   // ================= 2. USERS MANAGEMENT =================
   const [users, setUsers] = useState([])
   const [loadingUsers, setLoadingUsers] = useState(false)
+  const [usersError, setUsersError] = useState('')
   const [keyword, setKeyword] = useState('')
   const [searchInput, setSearchInput] = useState('')
   const [selectedUnitFilter, setSelectedUnitFilter] = useState('')
@@ -99,6 +112,7 @@ export default function AdminHome() {
   // ================= 3. UNITS MANAGEMENT =================
   const [units, setUnits] = useState([])
   const [loadingUnits, setLoadingUnits] = useState(false)
+  const [unitsError, setUnitsError] = useState('')
   const [unitModalOpen, setUnitModalOpen] = useState(false)
   const [selectedUnit, setSelectedUnit] = useState(null)
 
@@ -107,13 +121,15 @@ export default function AdminHome() {
       setLoadingUnits(true)
       const data = await fetchAdminUnits(token)
       setUnits(Array.isArray(data) ? data : [])
+      setUnitsError('')
     } catch (err) {
       console.error('Lỗi tải danh mục đơn vị:', err)
-      showToast('Không thể tải danh sách đơn vị', 'error')
+      setUnits([])
+      setUnitsError(err?.message || 'Lỗi máy chủ')
     } finally {
       setLoadingUnits(false)
     }
-  }, [token, showToast])
+  }, [token])
 
   const loadUsers = useCallback(async () => {
     try {
@@ -127,23 +143,43 @@ export default function AdminHome() {
         token
       )
       setUsers(Array.isArray(data) ? data : [])
+      setUsersError('')
     } catch (err) {
       console.error('Lỗi tải danh sách người dùng:', err)
-      showToast('Không thể tải danh sách tài khoản', 'error')
+      setUsers([])
+      setUsersError(err?.message || 'Lỗi máy chủ')
     } finally {
       setLoadingUsers(false)
     }
-  }, [keyword, selectedUnitFilter, selectedRoleFilter, token, showToast])
+  }, [keyword, selectedUnitFilter, selectedRoleFilter, token])
 
   useEffect(() => {
     loadUnits()
   }, [loadUnits])
 
   useEffect(() => {
-    if (activeTab === 'USERS') {
+    if (activeTab === 'USERS' || activeTab === 'STATS') {
       loadUsers()
     }
   }, [activeTab, loadUsers])
+
+  const roleSummary = useMemo(() => {
+    const counts = {}
+    Object.keys(ROLE_LABELS).forEach((k) => {
+      counts[k] = { code: k, label: ROLE_LABELS[k], total: 0, active: 0, locked: 0 }
+    })
+    users.forEach((u) => {
+      ;(u.roleCodes || []).forEach((code) => {
+        if (!counts[code]) {
+          counts[code] = { code, label: code, total: 0, active: 0, locked: 0 }
+        }
+        counts[code].total += 1
+        if (u.active) counts[code].active += 1
+        else counts[code].locked += 1
+      })
+    })
+    return Object.values(counts)
+  }, [users])
 
   // Khóa / Mở khóa tài khoản
   const handleToggleStatus = async (targetUser) => {
@@ -190,231 +226,145 @@ export default function AdminHome() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-16 font-sans text-slate-800 antialiased">
-      {/* 1. TOP SYSTEM NAVBAR WITH BREADCRUMB & LOGOUT */}
-      <PageHeader
-        items={[
-          { label: 'Trang chủ', to: '/', icon: 'home' },
-          { label: 'Quản trị hệ thống', icon: 'profile', current: true },
-        ]}
-      />
-
+    <div className="min-h-screen bg-[#F1F5F9] pb-12 font-sans text-gray-800 antialiased">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-16 right-5 z-50 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-lg animate-in slide-in-from-top-3 duration-200">
+        <div className="fixed top-16 right-5 z-50 flex items-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2.5 shadow-md">
           {toastMessage.type === 'error' ? (
-            <AlertCircle className="h-5 w-5 text-rose-500" />
+            <AlertCircle className="h-4 w-4 text-rose-600" />
           ) : (
-            <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+            <CheckCircle2 className="h-4 w-4 text-blue-700" />
           )}
-          <span className="text-sm font-medium text-slate-700">{toastMessage.message}</span>
+          <span className="text-[13px] font-medium text-gray-800">{toastMessage.message}</span>
         </div>
       )}
 
+      {/* ==================== 1. TIÊU ĐỀ NGHIỆP VỤ GỌN ==================== */}
+      <EnterpriseHeader
+        title="Quản trị Hệ thống &amp; Phân quyền RBAC"
+        subtitle={`Quản trị viên: ${user?.fullName || 'Quản trị hệ thống'} (@${user?.username || 'admin'}) • Quản lý tài khoản, đơn vị và nhật ký truy cập`}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={handleBackup}
+              disabled={backingUp}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-gray-300 bg-white text-gray-800 rounded-md hover:bg-gray-50 transition disabled:opacity-50"
+            >
+              {backingUp ? 'Đang sao lưu...' : 'Sao lưu CSDL'}
+            </button>
+            <button
+              onClick={() => {
+                setSelectedUser(null)
+                setUserModalOpen(true)
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-blue-700 text-white rounded-md hover:bg-blue-800 transition"
+            >
+              <UserPlus className="h-3.5 w-3.5" />
+              <span>Tạo mới</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setSelectedUnit(null)
+                setUnitModalOpen(true)
+              }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium border border-gray-300 bg-white text-gray-700 rounded-md hover:bg-gray-50 transition"
+            >
+              <Building2 className="h-3.5 w-3.5 text-gray-600" />
+              <span>Thêm đơn vị</span>
+            </button>
+
+            <button
+              onClick={handleExportUsersExcel}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium border border-gray-300 bg-white text-gray-700 rounded-md hover:bg-gray-50 transition"
+            >
+              <Download className="h-3.5 w-3.5 text-gray-600" />
+              <span>Xuất Excel</span>
+            </button>
+          </>
+        }
+      />
+
       {/* Main Container */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-2 space-y-1.5">
 
-        {/* ==================== 2. KHỐI THÔNG TIN QUẢN TRỊ VIÊN & HỆ THỐNG ==================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          {/* Card Quản Trị Hệ Thống (2 Cột) */}
-          <div className="lg:col-span-2 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-purple-50 px-2.5 py-1 text-xs font-semibold text-purple-700 border border-purple-100">
-                  <Shield className="h-3.5 w-3.5" />
-                  <span>Quản Trị Hệ Thống (System Admin)</span>
-                </span>
-                <span className="text-xs text-slate-400">•</span>
-                <span className="text-xs font-medium text-emerald-600 flex items-center gap-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Toàn Quyền Cấp Cao (Root/SuperAdmin)
-                </span>
-              </div>
-
-              <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900">
-                Trung Tâm Điều Hành & Cấu Hình Hệ Thống
-              </h1>
-              <p className="mt-1 text-xs sm:text-sm text-slate-500 leading-relaxed">
-                Quản lý tài khoản người dùng, phân quyền RBAC đa cấp bậc, danh mục 10 đơn vị khoa/phòng và kiểm soát bảo mật hạ tầng toàn trường.
-              </p>
-            </div>
-
-            {/* Nút hành động nhanh */}
-            <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
-              <button
-                onClick={() => {
-                  setSelectedUser(null)
-                  setUserModalOpen(true)
-                }}
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-blue-700 transition"
-              >
-                <UserPlus className="h-4 w-4" />
-                <span>Thêm Tài Khoản Mới</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setSelectedUnit(null)
-                  setUnitModalOpen(true)
-                }}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
-              >
-                <Building2 className="h-4 w-4 text-indigo-600" />
-                <span>Thêm Đơn Vị Mới</span>
-              </button>
-
-              <button
-                onClick={handleExportUsersExcel}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
-              >
-                <Download className="h-4 w-4 text-emerald-600" />
-                <span>Xuất Excel Tài Khoản</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Card Thông Tin Admin (1 Cột) */}
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Quản Trị Viên</span>
-                <span className="inline-flex items-center gap-1 rounded bg-purple-50 px-2 py-0.5 text-[10px] font-bold text-purple-700 border border-purple-200">
-                  <Shield className="h-3 w-3" /> SUPER_ADMIN
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3.5 mt-4">
-                <div className="h-12 w-12 rounded-xl bg-gradient-to-tr from-purple-700 to-indigo-800 flex items-center justify-center font-bold text-base text-white shadow-xs">
-                  {getInitials(user?.fullName || 'Quản Trị Viên')}
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900 text-sm sm:text-base leading-snug">
-                    {user?.fullName || 'Quản Trị Viên Hệ Thống'}
-                  </h3>
-                  <p className="text-xs text-purple-700 font-semibold mt-0.5">Tài khoản: {user?.username || 'admin'}</p>
-                </div>
-              </div>
-
-              <div className="mt-4 space-y-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">
-                <div className="flex items-center gap-2">
-                  <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                  <span className="truncate">{user?.email || 'admin@ctu.edu.vn'}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Phone className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                  <span>{user?.phone || '0292.3832.663 (Trung tâm CNTT)'}</span>
-                </div>
-              </div>
-            </div>
-
-            <p className="mt-3 text-[11px] text-slate-400 italic">
-              * Quản lý phân quyền, cấu hình danh mục và đảm bảo tính liên tục của hệ thống.
-            </p>
-          </div>
-        </div>
-
-        {/* ==================== 3. 4 THẺ METRICS HẠ TẦNG ==================== */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {/* Stat 1: Tổng người dùng */}
-          <div className="flex items-center gap-3.5 p-4 rounded-xl bg-white border border-slate-200/90 shadow-xs">
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-blue-700 border border-blue-100">
-              <Users className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500">Tài Khoản Người Dùng</p>
-              <p className="text-xl font-bold text-slate-900">
-                {stats?.totalUsers || users.length}{' '}
-                <span className="text-xs font-normal text-slate-400">tài khoản</span>
-              </p>
-            </div>
-          </div>
-
-          {/* Stat 2: Tài khoản hoạt động */}
-          <div className="flex items-center gap-3.5 p-4 rounded-xl bg-white border border-slate-200/90 shadow-xs">
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100">
-              <CheckCircle2 className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500">Đang Hoạt Động</p>
-              <p className="text-xl font-bold text-slate-900">
-                {stats?.activeUsers || users.filter(u => u.active).length}{' '}
-                <span className="text-xs font-normal text-slate-400">({stats?.lockedUsers || 0} bị khóa)</span>
-              </p>
-            </div>
-          </div>
-
-          {/* Stat 3: Đơn vị phòng ban */}
-          <div className="flex items-center gap-3.5 p-4 rounded-xl bg-white border border-slate-200/90 shadow-xs">
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100">
-              <Building2 className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500">Đơn Vị Phòng Ban</p>
-              <p className="text-xl font-bold text-slate-900">
-                {stats?.totalUnits || units.length}{' '}
-                <span className="text-xs font-normal text-slate-400">khoa/phòng</span>
-              </p>
-            </div>
-          </div>
-
-          {/* Stat 4: Tổng hồ sơ cán bộ */}
-          <div className="flex items-center gap-3.5 p-4 rounded-xl bg-white border border-slate-200/90 shadow-xs">
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-purple-50 text-purple-700 border border-purple-100">
-              <Shield className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-slate-500">Hồ Sơ Cán Bộ CSDL</p>
-              <p className="text-xl font-bold text-slate-900">
-                {stats?.totalEmployees || 1001}{' '}
-                <span className="text-xs font-normal text-slate-400">hồ sơ điện tử</span>
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* ==================== 4. NAVIGATION TABS ==================== */}
-        <div className="flex items-center justify-between border-b border-slate-200 pb-1">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        {/* ==================== 2. THANH THỐNG KÊ INLINE ==================== */}
+        <StatsBar
+          items={[
+            { label: 'Tổng tài khoản', value: stats?.totalUsers ?? '—', suffix: 'tài khoản', boldValue: true },
+            {
+              label: 'Đang hoạt động',
+              value: stats?.activeUsers ?? '—',
+              suffix: `(${stats?.lockedUsers ?? '—'} đã khóa)`,
+            },
+            { label: 'Đơn vị trực thuộc', value: stats?.totalUnits ?? '—', suffix: 'đơn vị' },
+            { label: 'Hồ sơ CSDL', value: stats?.totalEmployees ?? '—', suffix: 'hồ sơ' },
+          ]}
+          rightSlot={
             <button
-              onClick={() => setActiveTab('USERS')}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl transition ${
-                activeTab === 'USERS'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-              }`}
+              type="button"
+              onClick={() => handleTabChange('STATS', '#stats')}
+              className="text-xs text-blue-700 hover:underline font-medium"
             >
-              <Users className="h-4 w-4" />
-              <span>Tài Khoản & Phân Quyền ({users.length})</span>
+              Xem thống kê chi tiết →
             </button>
+          }
+        />
 
-            <button
-              onClick={() => setActiveTab('UNITS')}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl transition ${
-                activeTab === 'UNITS'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              <Building2 className="h-4 w-4" />
-              <span>Cơ Cấu 10 Đơn Vị ({units.length})</span>
-            </button>
-          </div>
+        {/* ==================== 3. NAVIGATION TABS ==================== */}
+        <div className="flex items-center border-b border-gray-200 overflow-x-auto gap-0.5">
+          <button
+            onClick={() => handleTabChange('USERS', '#users')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
+              activeTab === 'USERS'
+                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
+                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
+            }`}
+          >
+            <Users className="h-3.5 w-3.5" />
+            <span>Tài Khoản ({users.length})</span>
+          </button>
+
+          <button
+            onClick={() => handleTabChange('UNITS', '#units')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
+              activeTab === 'UNITS'
+                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
+                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
+            }`}
+          >
+            <Building2 className="h-3.5 w-3.5" />
+            <span>Đơn Vị ({units.length})</span>
+          </button>
+
+          <button
+            onClick={() => handleTabChange('STATS', '#stats')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
+              activeTab === 'STATS'
+                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
+                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
+            }`}
+          >
+            <BarChart3 className="h-3.5 w-3.5" />
+            <span>Thống Kê Hệ Thống</span>
+          </button>
         </div>
 
         {/* =========================================================================
             TAB 1: QUẢN LÝ TÀI KHOẢN VÀ PHÂN QUYỀN
            ========================================================================= */}
         {activeTab === 'USERS' && (
-          <div className="space-y-4">
+          <div className="space-y-2.5">
             {/* Bộ lọc và Tìm kiếm */}
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-3">
-                {/* Lọc đơn vị */}
-                <div className="flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-slate-400" />
+            <div className="border border-gray-200 bg-white px-3 py-2 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  <Building2 className="w-3.5 h-3.5 text-gray-400" />
                   <select
                     value={selectedUnitFilter}
                     onChange={(e) => setSelectedUnitFilter(e.target.value)}
-                    className="px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
+                    className="px-2.5 py-1 text-xs font-medium bg-white border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-700 focus:border-blue-700 outline-none"
                   >
                     <option value="">-- Tất cả đơn vị --</option>
                     {units.map((u) => (
@@ -425,169 +375,171 @@ export default function AdminHome() {
                   </select>
                 </div>
 
-                {/* Lọc vai trò */}
-                <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-slate-400" />
+                <div className="flex items-center gap-1.5">
+                  <Shield className="w-3.5 h-3.5 text-gray-400" />
                   <select
                     value={selectedRoleFilter}
                     onChange={(e) => setSelectedRoleFilter(e.target.value)}
-                    className="px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
+                    className="px-2.5 py-1 text-xs font-medium bg-white border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-700 focus:border-blue-700 outline-none"
                   >
                     <option value="">-- Tất cả vai trò --</option>
                     <option value="ADMIN">Quản trị hệ thống (ADMIN)</option>
                     <option value="HR_MANAGER">Trưởng phòng TCCB (HR_MANAGER)</option>
+                    <option value="BOARD">Ban Giám hiệu (BOARD)</option>
                     <option value="UNIT_MANAGER">Trưởng đơn vị (UNIT_MANAGER)</option>
                     <option value="HR_OFFICER">Chuyên viên nhân sự (HR_OFFICER)</option>
-                    <option value="EMPLOYEE">Cán bộ, viên chức (EMPLOYEE)</option>
+                    <option value="EMPLOYEE">Cán bộ, công chức, viên chức (EMPLOYEE)</option>
                   </select>
                 </div>
 
-                {/* Tìm kiếm */}
                 <form
                   onSubmit={(e) => {
                     e.preventDefault()
                     setKeyword(searchInput)
                   }}
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-1.5"
                 >
                   <div className="relative">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
+                    <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1.5 pointer-events-none" />
                     <input
                       type="text"
                       value={searchInput}
                       onChange={(e) => setSearchInput(e.target.value)}
                       placeholder="Tìm username, họ tên, email..."
-                      className="w-56 pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
+                      className="w-52 pl-8 pr-2.5 py-1 text-xs bg-white border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-700 focus:border-blue-700 outline-none"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition"
+                    className="px-3 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded-md text-xs font-medium transition"
                   >
                     Tìm
                   </button>
                 </form>
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="text-xs text-slate-500 font-medium">
-                  Tổng số: <span className="font-bold text-slate-800">{users.length}</span> tài khoản
+              <div className="flex items-center gap-2.5">
+                <div className="text-xs text-gray-500 tabular-nums">
+                  Tổng: <strong className="text-gray-900">{users.length}</strong> tài khoản
                 </div>
                 <button
                   onClick={() => {
                     setSelectedUser(null)
                     setUserModalOpen(true)
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-xs transition"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded-md text-xs font-medium transition"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Thêm Mới</span>
+                  <span>Tạo mới</span>
                 </button>
               </div>
             </div>
 
             {/* Bảng người dùng */}
-            <div className="rounded-2xl border border-slate-200/90 bg-white shadow-xs overflow-hidden">
+            <div className={TABLE_CLASSES.wrapper}>
               {loadingUsers ? (
-                <div className="py-20 text-center text-slate-400 flex flex-col items-center justify-center gap-3">
-                  <RefreshCw className="w-7 h-7 animate-spin text-blue-600" />
-                  <p className="text-sm">Đang tải danh sách người dùng...</p>
+                <div className="py-12 text-center text-gray-400 flex flex-col items-center justify-center gap-2">
+                  <RefreshCw className="w-5 h-5 animate-spin text-blue-700" />
+                  <p className="text-xs">Đang tải danh sách người dùng...</p>
                 </div>
+              ) : usersError ? (
+                <LoadError what="danh sách tài khoản" message={usersError} />
               ) : users.length === 0 ? (
-                <div className="py-16 text-center text-slate-400">
+                <div className="py-12 text-center text-xs text-gray-400">
                   Không tìm thấy tài khoản người dùng nào.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-sm">
+                  <table className={TABLE_CLASSES.table}>
                     <thead>
-                      <tr className="border-b border-slate-100 bg-slate-50/75 text-slate-600 font-semibold text-xs uppercase">
-                        <th className="py-3 px-4">Tài Khoản / Cán Bộ</th>
-                        <th className="py-3 px-4">Đơn Vị Công Tác</th>
-                        <th className="py-3 px-4">Liên Hệ</th>
-                        <th className="py-3 px-4">Vai Trò Được Cấp (RBAC)</th>
-                        <th className="py-3 px-4 text-center">Trạng Thái</th>
-                        <th className="py-3 px-4 text-right">Thao Tác Admin</th>
+                      <tr className={TABLE_CLASSES.theadRow}>
+                        <th className={TABLE_CLASSES.th}>Tài Khoản / Cán Bộ</th>
+                        <th className={TABLE_CLASSES.th}>Đơn Vị Công Tác</th>
+                        <th className={TABLE_CLASSES.th}>Liên Hệ</th>
+                        <th className={TABLE_CLASSES.th}>Vai Trò (RBAC)</th>
+                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng Thái</th>
+                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao Tác</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className={TABLE_CLASSES.tbody}>
                       {users.map((u) => (
-                        <tr key={u.userId} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="py-3.5 px-4">
-                            <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-semibold flex items-center justify-center text-xs shrink-0">
+                        <tr key={u.userId} className={TABLE_CLASSES.tr}>
+                          <td className={TABLE_CLASSES.td}>
+                            <div className="flex items-center gap-2">
+                              <div className="w-6 h-6 rounded-sm bg-gray-100 border border-gray-300 text-gray-700 font-semibold flex items-center justify-center text-[10px] shrink-0">
                                 {getInitials(u.fullName)}
                               </div>
                               <div>
-                                <div className="font-bold text-slate-800 text-sm">{u.fullName}</div>
-                                <div className="text-xs font-mono text-blue-700">@{u.username}</div>
+                                <div className="font-medium text-gray-900 leading-tight">{u.fullName}</div>
+                                <div className="text-[11px] font-mono text-gray-500">@{u.username}</div>
                               </div>
                             </div>
                           </td>
-                          <td className="py-3.5 px-4">
-                            <span className="font-medium text-slate-700 text-xs px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200">
-                              {u.unitName}
-                            </span>
+                          <td className={`${TABLE_CLASSES.td} text-xs text-gray-700`}>
+                            {u.unitName || '—'}
                           </td>
-                          <td className="py-3.5 px-4 text-xs text-slate-600">
+                          <td className={`${TABLE_CLASSES.td} text-xs text-gray-600`}>
                             <div>{u.email || '—'}</div>
-                            <div className="text-slate-400">{u.phone || '—'}</div>
+                            <div className="text-[11px] text-gray-400">{u.phone || '—'}</div>
                           </td>
-                          <td className="py-3.5 px-4">
+                          <td className={TABLE_CLASSES.td}>
                             <div className="flex flex-wrap gap-1">
                               {(u.roleCodes || []).map((code) => (
                                 <span
                                   key={code}
-                                  className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getRoleBadge(code)}`}
+                                  className="px-1.5 py-0 rounded-sm text-[10.5px] font-medium bg-gray-100 text-gray-700 border border-gray-300 leading-5"
                                 >
                                   {code}
                                 </span>
                               ))}
                             </div>
                           </td>
-                          <td className="py-3.5 px-4 text-center">
+                          <td className={`${TABLE_CLASSES.td} text-center`}>
                             <span
-                              className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                              className={`inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium border leading-5 ${
                                 u.active
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                  : 'bg-rose-50 text-rose-700 border border-rose-200'
+                                  ? 'bg-gray-100 text-gray-800 border-gray-300'
+                                  : 'bg-rose-50 text-rose-700 border-rose-300'
                               }`}
                             >
                               {u.active ? 'Hoạt động' : 'Đã khóa'}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4 text-right">
-                            <div className="flex items-center justify-end gap-1.5">
+                          <td className={`${TABLE_CLASSES.tdLast} text-center`}>
+                            <div className="flex items-center justify-center gap-1.5">
                               <button
                                 onClick={() => {
                                   setSelectedUser(u)
                                   setUserModalOpen(true)
                                 }}
-                                title="Chỉnh sửa tài khoản & vai trò"
-                                className="p-1.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition border border-transparent hover:border-blue-200"
+                                className="text-xs text-blue-700 hover:underline px-1"
                               >
-                                <Edit3 className="w-4 h-4" />
+                                Sửa
                               </button>
+                              <span className="text-gray-300">|</span>
                               <button
                                 onClick={() => {
                                   setResetTargetUser(u)
                                   setResetModalOpen(true)
                                 }}
                                 title="Cấp lại mật khẩu"
-                                className="p-1.5 text-slate-600 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition border border-transparent hover:border-amber-200"
+                                className="inline-flex items-center gap-0.5 text-xs text-gray-600 hover:text-gray-900 hover:underline px-1"
                               >
-                                <KeyRound className="w-4 h-4" />
+                                <KeyRound className="w-3 h-3" />
+                                <span>Đổi MK</span>
                               </button>
                               <button
                                 onClick={() => handleToggleStatus(u)}
-                                title={u.active ? 'Khóa tài khoản này' : 'Mở khóa tài khoản này'}
-                                className={`p-1.5 rounded-lg transition border ${
+                                disabled={u.userId === user?.userId}
+                                title={u.userId === user?.userId ? 'Không thể tự khóa tài khoản đang đăng nhập' : undefined}
+                                className={`disabled:cursor-not-allowed disabled:opacity-40 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium text-white transition ${
                                   u.active
-                                    ? 'text-slate-600 hover:text-rose-600 hover:bg-rose-50 border-transparent hover:border-rose-200'
-                                    : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200'
+                                    ? 'bg-gray-800 hover:bg-gray-900'
+                                    : 'bg-blue-700 hover:bg-blue-800'
                                 }`}
                               >
-                                {u.active ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
+                                {u.active ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
+                                <span>{u.active ? 'Khóa' : 'Mở khóa'}</span>
                               </button>
                             </div>
                           </td>
@@ -605,20 +557,15 @@ export default function AdminHome() {
             TAB 2: QUẢN LÝ CƠ CẤU 10 ĐƠN VỊ
            ========================================================================= */}
         {activeTab === 'UNITS' && (
-          <div className="space-y-4">
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100">
-                  <Building2 className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-800 text-base">
-                    Danh Mục Cơ Cấu Tổ Chức 10 Đơn Vị Phòng Ban
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Cấu hình danh mục khoa đào tạo, viện nghiên cứu và phòng ban chức năng
-                  </p>
-                </div>
+          <div className="space-y-2.5">
+            <div className="border border-gray-200 bg-white px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div>
+                <h3 className="font-semibold text-gray-900 text-[13px]">
+                  Danh Mục Cơ Cấu Tổ Chức Đơn Vị Trực Thuộc
+                </h3>
+                <p className="text-xs text-gray-500">
+                  Cấu hình mã đơn vị, tên phòng ban và bộ phận chuyên môn trong cơ quan
+                </p>
               </div>
 
               <button
@@ -626,71 +573,73 @@ export default function AdminHome() {
                   setSelectedUnit(null)
                   setUnitModalOpen(true)
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-xs transition"
+                className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-md text-xs font-medium transition"
               >
-                <Plus className="w-4 h-4" />
-                <span>Thêm Đơn Vị Mới</span>
+                <Plus className="w-3.5 h-3.5" />
+                <span>Tạo mới</span>
               </button>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/90 bg-white shadow-xs overflow-hidden">
+            <div className={TABLE_CLASSES.wrapper}>
               {loadingUnits ? (
-                <div className="py-20 text-center text-slate-400 flex flex-col items-center justify-center gap-3">
-                  <RefreshCw className="w-7 h-7 animate-spin text-blue-600" />
-                  <p className="text-sm">Đang tải danh sách đơn vị...</p>
+                <div className="py-12 text-center text-gray-400 flex flex-col items-center justify-center gap-2">
+                  <RefreshCw className="w-5 h-5 animate-spin text-blue-700" />
+                  <p className="text-xs">Đang tải danh sách đơn vị...</p>
                 </div>
+              ) : unitsError ? (
+                <LoadError what="danh sách đơn vị" message={unitsError} />
               ) : units.length === 0 ? (
-                <div className="py-16 text-center text-slate-400">
+                <div className="py-12 text-center text-xs text-gray-400">
                   Chưa có đơn vị phòng ban nào.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-sm">
+                  <table className={TABLE_CLASSES.table}>
                     <thead>
-                      <tr className="border-b border-slate-100 bg-slate-50/75 text-slate-600 font-semibold text-xs uppercase">
-                        <th className="py-3 px-4">ID</th>
-                        <th className="py-3 px-4">Mã Đơn Vị</th>
-                        <th className="py-3 px-4">Tên Đơn Vị / Khoa Phòng</th>
-                        <th className="py-3 px-4">Mô Tả Chức Năng</th>
-                        <th className="py-3 px-4 text-center">Trạng Thái</th>
-                        <th className="py-3 px-4 text-right">Thao Tác</th>
+                      <tr className={TABLE_CLASSES.theadRow}>
+                        <th className={`${TABLE_CLASSES.th} w-14 text-center`}>ID</th>
+                        <th className={TABLE_CLASSES.th}>Mã Đơn Vị</th>
+                        <th className={TABLE_CLASSES.th}>Tên Đơn Vị / Bộ Phận</th>
+                        <th className={TABLE_CLASSES.th}>Mô Tả Chức Năng</th>
+                        <th className={`${TABLE_CLASSES.th} text-center`}>Trạng Thái</th>
+                        <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao Tác</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className={TABLE_CLASSES.tbody}>
                       {units.map((u) => (
-                        <tr key={u.unitId} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="py-3.5 px-4 font-mono text-xs text-slate-400">
+                        <tr key={u.unitId} className={TABLE_CLASSES.tr}>
+                          <td className={`${TABLE_CLASSES.td} text-center font-mono text-xs text-gray-400 tabular-nums`}>
                             #{u.unitId}
                           </td>
-                          <td className="py-3.5 px-4 font-mono font-bold text-xs text-blue-700">
+                          <td className={`${TABLE_CLASSES.td} font-mono font-semibold text-xs text-gray-800`}>
                             {u.unitCode}
                           </td>
-                          <td className="py-3.5 px-4 font-semibold text-slate-800">
+                          <td className={`${TABLE_CLASSES.td} font-medium text-gray-900`}>
                             {u.unitName}
                           </td>
-                          <td className="py-3.5 px-4 text-xs text-slate-600 max-w-md truncate">
+                          <td className={`${TABLE_CLASSES.td} text-xs text-gray-600 max-w-md truncate`}>
                             {u.description || 'Chưa có mô tả'}
                           </td>
-                          <td className="py-3.5 px-4 text-center">
+                          <td className={`${TABLE_CLASSES.td} text-center`}>
                             <span
-                              className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                              className={`inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium border leading-5 ${
                                 u.isActive
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                  : 'bg-slate-100 text-slate-600 border border-slate-200'
+                                  ? 'bg-gray-100 text-gray-800 border-gray-300'
+                                  : 'bg-gray-50 text-gray-500 border-gray-200'
                               }`}
                             >
                               {u.isActive ? 'Đang hoạt động' : 'Tạm ẩn'}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4 text-right">
+                          <td className={`${TABLE_CLASSES.tdLast} text-center`}>
                             <button
                               onClick={() => {
                                 setSelectedUnit(u)
                                 setUnitModalOpen(true)
                               }}
-                              className="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-blue-700 hover:text-white bg-blue-50 hover:bg-blue-600 rounded-lg transition"
+                              className="inline-flex items-center gap-1 text-xs text-blue-700 hover:underline"
                             >
-                              <Edit3 className="w-3.5 h-3.5" />
+                              <Edit3 className="w-3 h-3" />
                               <span>Sửa</span>
                             </button>
                           </td>
@@ -700,6 +649,65 @@ export default function AdminHome() {
                   </table>
                 </div>
               )}
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+            TAB 3: THỐNG KÊ HỆ THỐNG
+           ========================================================================= */}
+        {activeTab === 'STATS' && (
+          <div className="space-y-2.5">
+            <div className={TABLE_CLASSES.wrapper}>
+              <div className="px-4 py-2 border-b border-gray-200 flex items-center justify-between">
+                <h3 className="font-semibold text-gray-900 text-[13px]">
+                  Phân Bổ Tài Khoản Theo Nhóm Quyền (RBAC)
+                </h3>
+                <button
+                  onClick={() => {
+                    loadStats()
+                    loadUsers()
+                  }}
+                  className="inline-flex items-center gap-1 text-xs text-gray-700 font-medium px-2.5 py-1 rounded-md border border-gray-300 bg-white hover:bg-gray-50 transition"
+                >
+                  <RefreshCw className={`w-3 h-3 ${loadingUsers ? 'animate-spin' : ''}`} />
+                  Làm mới
+                </button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className={TABLE_CLASSES.table}>
+                  <thead>
+                    <tr className={TABLE_CLASSES.theadRow}>
+                      <th className={TABLE_CLASSES.th}>Mã Quyền</th>
+                      <th className={TABLE_CLASSES.th}>Tên Nhóm Vai Trò</th>
+                      <th className={`${TABLE_CLASSES.th} text-right`}>Tổng Tài Khoản</th>
+                      <th className={`${TABLE_CLASSES.th} text-right`}>Đang Hoạt Động</th>
+                      <th className={`${TABLE_CLASSES.thLast} text-right`}>Đang Khóa</th>
+                    </tr>
+                  </thead>
+                  <tbody className={TABLE_CLASSES.tbody}>
+                    {roleSummary.map((r) => (
+                      <tr key={r.code} className={TABLE_CLASSES.tr}>
+                        <td className={`${TABLE_CLASSES.td} font-mono text-xs font-semibold text-gray-800`}>
+                          {r.code}
+                        </td>
+                        <td className={`${TABLE_CLASSES.td} text-gray-900 font-medium`}>
+                          {r.label}
+                        </td>
+                        <td className={`${TABLE_CLASSES.td} text-right font-semibold text-gray-900 tabular-nums`}>
+                          {r.total}
+                        </td>
+                        <td className={`${TABLE_CLASSES.td} text-right text-gray-800 tabular-nums`}>
+                          {r.active}
+                        </td>
+                        <td className={`${TABLE_CLASSES.tdLast} text-right tabular-nums ${r.locked > 0 ? 'text-rose-700 font-semibold' : 'text-gray-400'}`}>
+                          {r.locked}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}
@@ -714,6 +722,7 @@ export default function AdminHome() {
         user={selectedUser}
         units={units}
         token={token}
+        isSelf={Boolean(selectedUser) && selectedUser.userId === user?.userId}
         onSuccess={(msg) => {
           showToast(msg)
           loadUsers()

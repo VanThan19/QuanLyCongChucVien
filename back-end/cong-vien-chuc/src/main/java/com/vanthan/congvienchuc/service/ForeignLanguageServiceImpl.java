@@ -18,9 +18,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class ForeignLanguageServiceImpl implements ForeignLanguageService {
 
+    private static final String SECTION = "Ngoại ngữ";
+
     private final ForeignLanguageRepository foreignLanguageRepository;
     private final EmployeeProfileRepository employeeProfileRepository;
     private final EmployeeAccess employeeAccess;
+    private final ProfileEditTracker profileEditTracker;
 
     @Override
     public List<ForeignLanguageDTO> getByEmployeeId(Integer employeeId) {
@@ -51,6 +54,7 @@ public class ForeignLanguageServiceImpl implements ForeignLanguageService {
                 .build();
 
         ForeignLanguage saved = foreignLanguageRepository.save(entity);
+        profileEditTracker.sectionChanged(saved.getEmployeeId(), SECTION, null, describe(saved));
         return toDto(saved);
     }
 
@@ -64,12 +68,14 @@ public class ForeignLanguageServiceImpl implements ForeignLanguageService {
             throw new ForbiddenException("Bạn chỉ được cập nhật thông tin ngoại ngữ của chính mình");
         }
 
+        String before = describe(entity);
         entity.setLanguage(trimToNull(request.getLanguage()));
         entity.setLevel(trimToNull(request.getLevel()));
         entity.setIssuer(trimToNull(request.getIssuer()));
         entity.setYear(request.getYear());
 
         ForeignLanguage saved = foreignLanguageRepository.save(entity);
+        profileEditTracker.sectionChanged(saved.getEmployeeId(), SECTION, before, describe(saved));
         return toDto(saved);
     }
 
@@ -84,6 +90,11 @@ public class ForeignLanguageServiceImpl implements ForeignLanguageService {
         }
 
         foreignLanguageRepository.delete(entity);
+        profileEditTracker.sectionChanged(entity.getEmployeeId(), SECTION, describe(entity), null);
+    }
+
+    private String describe(ForeignLanguage record) {
+        return AuditText.of(null, "", record.getLanguage(), "trình độ", record.getLevel(), "nơi cấp", record.getIssuer(), "năm", record.getYear());
     }
 
     private void ensureEmployeeExists(Integer employeeId) {

@@ -39,6 +39,9 @@ class PositionHistoryServiceImplTest {
     @Mock
     private EmployeeAccess employeeAccess;
 
+    @Mock
+    private ProfileEditTracker profileEditTracker;
+
     @InjectMocks
     private PositionHistoryServiceImpl positionHistoryService;
 

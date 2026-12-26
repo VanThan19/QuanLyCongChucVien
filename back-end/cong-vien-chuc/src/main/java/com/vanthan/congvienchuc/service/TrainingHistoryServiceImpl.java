@@ -19,9 +19,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class TrainingHistoryServiceImpl implements TrainingHistoryService {
 
+    private static final String SECTION = "Quá trình đào tạo";
+
     private final TrainingHistoryRepository trainingHistoryRepository;
     private final EmployeeProfileRepository employeeProfileRepository;
     private final EmployeeAccess employeeAccess;
+    private final ProfileEditTracker profileEditTracker;
 
     @Override
     public List<TrainingHistoryDTO> getByEmployeeId(Integer employeeId) {
@@ -56,6 +59,7 @@ public class TrainingHistoryServiceImpl implements TrainingHistoryService {
                 .build();
 
         TrainingHistory saved = trainingHistoryRepository.save(entity);
+        profileEditTracker.sectionChanged(saved.getEmployeeId(), SECTION, null, describe(saved));
         return toDto(saved);
     }
 
@@ -70,6 +74,7 @@ public class TrainingHistoryServiceImpl implements TrainingHistoryService {
         }
         validateDates(request.getFromDate(), request.getToDate());
 
+        String before = describe(entity);
         entity.setSchoolName(trimToNull(request.getSchoolName()));
         entity.setMajor(trimToNull(request.getMajor()));
         entity.setFromDate(request.getFromDate());
@@ -79,6 +84,7 @@ public class TrainingHistoryServiceImpl implements TrainingHistoryService {
         entity.setNotes(trimToNull(request.getNotes()));
 
         TrainingHistory saved = trainingHistoryRepository.save(entity);
+        profileEditTracker.sectionChanged(saved.getEmployeeId(), SECTION, before, describe(saved));
         return toDto(saved);
     }
 
@@ -93,6 +99,12 @@ public class TrainingHistoryServiceImpl implements TrainingHistoryService {
         }
 
         trainingHistoryRepository.delete(entity);
+        profileEditTracker.sectionChanged(entity.getEmployeeId(), SECTION, describe(entity), null);
+    }
+
+    private String describe(TrainingHistory record) {
+        return AuditText.of(null, "", record.getSchoolName(), "ngành", record.getMajor(), "từ", record.getFromDate(), "đến", record.getToDate(),
+                "hình thức", record.getTrainingType(), "văn bằng", record.getCertificate(), "ghi chú", record.getNotes());
     }
 
     private void ensureEmployeeExists(Integer employeeId) {

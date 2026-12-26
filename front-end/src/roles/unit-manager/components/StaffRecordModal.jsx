@@ -8,8 +8,6 @@ import {
   ChevronRight,
   AlertCircle,
   FileText,
-  User,
-  ExternalLink,
 } from 'lucide-react'
 import { useAuth } from '@/shared/auth/useAuth'
 import { useToast } from '@/shared/toast/ToastContext'
@@ -106,7 +104,7 @@ export default function StaffRecordModal({
       setRecordData(data)
     } catch (err) {
       if (err?.name !== 'AbortError') {
-        setError(err?.message || 'Không thể tải toàn văn sơ yếu lý lịch viên chức')
+        setError(err?.message || 'Không thể tải toàn văn sơ yếu lý lịch')
       }
     } finally {
       setLoading(false)
@@ -139,13 +137,13 @@ export default function StaffRecordModal({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isOpen, hasPrev, hasNext])
 
-  const handleExportWord = () => {
+  const handleExportWord = async () => {
     if (!recordData) {
       toast.error('Chưa có dữ liệu lý lịch để xuất file')
       return
     }
     try {
-      exportStaffRecordToWord(recordData)
+      await exportStaffRecordToWord(recordData)
       toast.success(
         `Đã xuất Sơ yếu lý lịch Mẫu 2C của cán bộ "${staff.fullName || staff.birthName}" ra file Word (.doc) thành công!`
       )
@@ -175,7 +173,7 @@ export default function StaffRecordModal({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h2 className="text-sm sm:text-base font-bold text-slate-900 truncate">
-                  {staff?.fullName || staff?.birthName || 'Hồ sơ viên chức'}
+                  {staff?.fullName || staff?.birthName || 'Hồ sơ cán bộ'}
                 </h2>
                 {staff?.employeeCode && (
                   <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-mono font-medium text-slate-700">
@@ -187,7 +185,7 @@ export default function StaffRecordModal({
                 </span>
               </div>
               <p className="text-xs text-slate-500 truncate">
-                {staff?.currentPosition || 'Viên chức'} • {unitName || 'Khoa / Đơn vị'}
+                {staff?.currentPosition || 'Cán bộ'} • {unitName || 'Khoa / Đơn vị'}
               </p>
             </div>
           </div>

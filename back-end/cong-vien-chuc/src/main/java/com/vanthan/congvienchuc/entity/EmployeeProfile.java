@@ -104,6 +104,11 @@ public class EmployeeProfile {
     @Column(name = "MainDuty", length = 1000)
     private String mainDuty;
 
+    /** Do Phòng TCCB chọn, null là chưa phân loại. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "StaffCategory", length = 20)
+    private StaffCategory staffCategory;
+
     // Ngạch công chức
     @Column(name = "CivilServiceRank", length = 200)
     private String civilServiceRank;
@@ -211,6 +216,18 @@ public class EmployeeProfile {
     @Column(name = "AgencyAssessment", columnDefinition = "NVARCHAR(MAX)")
     private String agencyAssessment;
 
+    /** Thời hạn cho phép cán bộ cập nhật thông tin (tự động khóa sau mốc này). */
+    @Column(name = "EditWindowUntil")
+    private LocalDateTime editWindowUntil;
+
+    /** ID người dùng mở quyền chỉnh sửa (Trưởng đơn vị hoặc Nhân sự/Admin). */
+    @Column(name = "EditUnlockedBy")
+    private Integer editUnlockedBy;
+
+    /** Lý do mở quyền chỉnh sửa. */
+    @Column(name = "EditUnlockReason", length = 255)
+    private String editUnlockReason;
+
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "ProfileStatus", nullable = false, length = 30)
@@ -235,6 +252,16 @@ public class EmployeeProfile {
 
     @Column(name = "DeletedAt")
     private LocalDateTime deletedAt;
+
+    /** RETIRED, RESIGNED hoặc MOVED_OUT khi hồ sơ rời danh sách vì cán bộ không còn làm việc. */
+    @Column(name = "LeaveType", length = 20)
+    private String leaveType;
+
+    @Column(name = "LeaveDate")
+    private java.time.LocalDate leaveDate;
+
+    @Column(name = "LeaveDecisionNumber", length = 100)
+    private String leaveDecisionNumber;
 
     @PrePersist
     protected void onCreate() {

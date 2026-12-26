@@ -1,20 +1,19 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   CheckCircle2,
   Clock3,
   FilePlus2,
-  FileText,
   Pencil,
   Plus,
   Save,
   Send,
   X,
-  XCircle,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useToast } from '@/shared/toast/ToastContext'
+import ProfileLockBanner from '../components/ProfileLockBanner'
 import { ProfileSkeleton } from '@/shared/components/Skeleton'
-import PageHeader from '@/shared/components/PageHeader'
+import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import { useAuth } from '@/shared/auth/useAuth'
 import {
   createEmployee,
@@ -27,7 +26,7 @@ import {
 } from '../api/personalProfileApi'
 import {
   createEmptyProfile,
-  keepLocalFields,
+  keepPortraitPreview,
   mapApiFieldErrors,
   toEmployeeRequest,
   toFormProfile,
@@ -37,41 +36,31 @@ import ProfileFormField from '../components/ProfileFormField'
 import ProfileFormSection from '../components/ProfileFormSection'
 import { personalProfileSections } from '../data/personalProfileForm'
 
-const breadcrumbs = [
-  { label: 'Trang chủ', to: '/', icon: 'home' },
-  { label: 'Hồ sơ cá nhân', to: '/employee/ho-so-ca-nhan', icon: 'profile' },
-  { label: 'Thông tin cá nhân', icon: 'profile', current: true },
-]
-
 function ProfileStatusBadge({ status }) {
   switch (status) {
     case 'PENDING':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
-          <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="inline-block rounded-sm border border-amber-300 bg-amber-50 px-1.5 py-0 text-[11px] font-medium text-amber-800 leading-5">
           Đang chờ thẩm tra
         </span>
       )
     case 'APPROVED':
     case 'ACTIVE':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="inline-block rounded-sm border border-gray-800 bg-gray-800 px-1.5 py-0 text-[11px] font-medium text-white leading-5">
           Đã duyệt chính thức
         </span>
       )
     case 'REJECTED':
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">
-          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="inline-block rounded-sm border border-rose-300 bg-rose-50 px-1.5 py-0 text-[11px] font-medium text-rose-700 leading-5">
           Bị từ chối thẩm tra
         </span>
       )
     case 'DRAFT':
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
-          <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="inline-block rounded-sm border border-gray-300 bg-gray-100 px-1.5 py-0 text-[11px] font-medium text-gray-700 leading-5">
           Hồ sơ bản nháp
         </span>
       )
@@ -104,6 +93,7 @@ function focusFirstError(errors) {
 export default function PersonalInfoPage() {
   const { token, user } = useAuth()
   const toast = useToast()
+  const location = useLocation()
   const username = user?.username ?? ''
   const accountName = user?.fullName ?? ''
   const linkedEmployeeId = user?.employeeId ?? null
@@ -139,7 +129,8 @@ export default function PersonalInfoPage() {
   const isDraft = currentStatus === 'DRAFT' || currentStatus === 'REJECTED'
   const isPending = currentStatus === 'PENDING'
   const isApproved = currentStatus === 'APPROVED' || currentStatus === 'ACTIVE'
-  const canEdit = Boolean(source) && !loading && !loadError && !saving
+  const isEditWindowActive = Boolean(source?.isEditWindowActive)
+  const canEditDirectly = isDraft || isEditWindowActive
 
   useEffect(() => {
     const controller = new AbortController()
@@ -198,7 +189,21 @@ export default function PersonalInfoPage() {
     }
   }, [token, username, accountName, linkedEmployeeId])
 
+  useEffect(() => {
+    if ((location.search.includes('edit=true') || location.hash === '#edit') && source && !editing) {
+      if (canEditDirectly) {
+        startEditing()
+      } else {
+        toast.error('Hồ sơ đã được duyệt và đang khóa. Cần được Trưởng đơn vị hoặc Phòng TCCB mở quyền chỉnh sửa có thời hạn.')
+      }
+    }
+  }, [location.search, location.hash, source, canEditDirectly])
+
   function startEditing() {
+    if (!canEditDirectly) {
+      toast.error('Hồ sơ đã được duyệt và đang khóa an toàn. Vui lòng liên hệ Trưởng đơn vị hoặc Phòng TCCB để được mở cổng chỉnh sửa.')
+      return
+    }
     setDraft({ ...profile })
     setPortraitFile(null)
     setPortraitRemoved(false)
@@ -243,6 +248,26 @@ export default function PersonalInfoPage() {
 
   async function handleSendForReview() {
     if (!source?.employeeId || submittingProfile || saving) return
+    const checkErrors = validate(cleanDraft(profile))
+    const missingRequired = []
+    if (!profile.fullName?.trim()) missingRequired.push('Họ và tên khai sinh')
+    if (!profile.dateOfBirth?.trim()) missingRequired.push('Ngày sinh')
+    if (!profile.gender?.trim()) missingRequired.push('Giới tính')
+    if (!profile.birthPlace?.trim()) missingRequired.push('Nơi sinh')
+    if (!profile.hometown?.trim()) missingRequired.push('Quê quán')
+    if (!profile.permanentAddress?.trim()) missingRequired.push('Hộ khẩu thường trú')
+    if (!profile.identityNumber?.trim()) missingRequired.push('Số CCCD')
+
+    if (missingRequired.length > 0 || Object.keys(checkErrors).length > 0) {
+      const msg =
+        missingRequired.length > 0
+          ? `Chưa thể nộp hồ sơ thẩm tra. Vui lòng điền đủ: ${missingRequired.join(', ')}.`
+          : 'Thông tin hồ sơ còn trường chưa hợp lệ, vui lòng kiểm tra lại trước khi nộp.'
+      toast.error(msg)
+      setSaveError(msg)
+      return
+    }
+
     const confirmed = window.confirm(
       'Bạn có chắc chắn muốn nộp hồ sơ lý lịch này lên Phòng Nhân sự để thẩm tra?\n\nSau khi nộp, hệ thống sẽ tạm khóa chỉnh sửa trực tiếp cho đến khi có kết quả xét duyệt.',
     )
@@ -269,7 +294,7 @@ export default function PersonalInfoPage() {
 
   async function saveProfile(event) {
     event.preventDefault()
-    if (saving || (!source?.employeeId && !creating)) return
+    if (!editing || saving || (!source?.employeeId && !creating)) return
 
     const cleaned = cleanDraft(draft)
     const nextErrors = validate(cleaned)
@@ -290,7 +315,6 @@ export default function PersonalInfoPage() {
             toEmployeeRequest(cleaned, {
               unitId,
               employeeCode: username,
-              profileStatus: 'DRAFT',
             }),
             token,
           )
@@ -298,6 +322,8 @@ export default function PersonalInfoPage() {
       if (!updated?.employeeId) {
         throw new Error('Phản hồi hồ sơ không hợp lệ.')
       }
+      // Ghi nhận ngay, để ảnh tải lên lỗi thì lần lưu sau không bị coi là hồ sơ cũ
+      setSource((current) => ({ ...updated, rejectReason: updated.rejectReason ?? current?.rejectReason }))
 
       let finalEmployee = updated
       if (portraitFile) {
@@ -308,14 +334,24 @@ export default function PersonalInfoPage() {
 
       setPortraitFile(null)
       setPortraitRemoved(false)
-      const next = keepLocalFields(toFormProfile(finalEmployee), cleaned)
-      setSource(finalEmployee)
+      const next = keepPortraitPreview(toFormProfile(finalEmployee), cleaned)
+      // Lý do trả lại chỉ có khi đọc hồ sơ, giữ lại cho tới lúc nộp lại
+      setSource((current) =>
+        finalEmployee.profileStatus === 'REJECTED'
+          ? { ...finalEmployee, rejectReason: finalEmployee.rejectReason ?? current?.rejectReason }
+          : finalEmployee,
+      )
       setProfile(next)
       setDraft(next)
       setEditing(false)
       setErrors({})
+      const waitingReview = finalEmployee.profileStatus === 'PENDING'
       toast.success('Đã lưu thông tin hồ sơ cá nhân thành công!')
-      setNotice('Đã lưu thông tin hồ sơ cá nhân.')
+      setNotice(
+        waitingReview
+          ? 'Đã lưu. Hồ sơ chuyển sang chờ duyệt lại vì vừa có thay đổi.'
+          : 'Đã lưu thông tin hồ sơ cá nhân.',
+      )
     } catch (error) {
       const mapped = mapApiFieldErrors(error?.fieldErrors)
       if (Object.keys(mapped.formErrors).length > 0) {
@@ -331,105 +367,166 @@ export default function PersonalInfoPage() {
   }
 
   return (
-    <div className="page-canvas min-h-screen">
-      <PageHeader items={breadcrumbs} />
-      <main className="px-4 py-5 sm:px-6">
-        <form className="mx-auto max-w-6xl" onSubmit={saveProfile} aria-busy={loading || saving}>
-          <div className="sticky top-0 z-10 -mx-4 mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-[#f7f8fb]/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-            <div>
-              <div className="flex items-center gap-3">
-                <h1 className="text-xl font-semibold text-slate-900">Hồ sơ cá nhân</h1>
-                {!loading && source ? <ProfileStatusBadge status={currentStatus} /> : null}
+    <div className="min-h-screen bg-[#F1F5F9] pb-12 font-sans text-gray-800 antialiased">
+      <form onSubmit={saveProfile} aria-busy={loading || saving}>
+        <EnterpriseHeader
+          title={
+            <span className="inline-flex items-center gap-2 flex-wrap">
+              <span>Thông tin chung hồ sơ cá nhân</span>
+              {!loading && source ? <ProfileStatusBadge status={currentStatus} /> : null}
+            </span>
+          }
+          subtitle={
+            loading
+              ? 'Đang tải thông tin cá nhân...'
+              : profile.fullName
+                ? `${profile.fullName} · Mẫu lý lịch 2C-BNV/2008`
+                : 'Mẫu lý lịch 2C-BNV/2008'
+          }
+          actions={
+            editing ? (
+              <div key="edit-actions" className="flex items-center gap-2">
+                <button
+                  key="btn-cancel-edit"
+                  type="button"
+                  onClick={cancelEditing}
+                  disabled={saving}
+                  className="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  Hủy
+                </button>
+                <button
+                  key="btn-save-edit"
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex items-center gap-1 rounded-md bg-blue-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-800"
+                >
+                  <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                  {saving ? 'Đang lưu...' : 'Lưu thông tin'}
+                </button>
               </div>
-              <p className="mt-1 text-sm text-slate-500">
-                {loading
-                  ? 'Đang tải thông tin cá nhân...'
-                  : profile.fullName
-                    ? `${profile.fullName} · Mẫu lý lịch 2C-BNV/2008`
-                    : 'Mẫu lý lịch 2C-BNV/2008'}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              {editing ? (
-                <>
+            ) : missingProfile ? (
+              <button
+                key="btn-create-profile"
+                type="button"
+                onClick={startCreating}
+                className="inline-flex items-center gap-1 rounded-md bg-blue-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-800"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Thêm mới hồ sơ
+              </button>
+            ) : (
+              <div key="view-actions" className="flex items-center gap-2">
+                {isDraft && source ? (
                   <button
+                    key="btn-submit-profile"
                     type="button"
-                    onClick={cancelEditing}
-                    disabled={saving}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-400"
+                    disabled={submittingProfile || loading}
+                    onClick={handleSendForReview}
+                    className="inline-flex items-center gap-1 rounded-md bg-blue-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-800 disabled:opacity-50"
                   >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                    Hủy
+                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                    {submittingProfile ? 'Đang nộp...' : 'Nộp hồ sơ'}
                   </button>
+                ) : null}
+                {canEditDirectly ? (
                   <button
-                    type="submit"
-                    disabled={saving}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-white transition hover:bg-[#1e3a8a]"
+                    key="btn-start-edit"
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      startEditing()
+                    }}
+                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
+                      isEditWindowActive
+                        ? 'bg-amber-700 text-white hover:bg-amber-800'
+                        : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                    }`}
                   >
-                    <Save className="h-4 w-4" aria-hidden="true" />
-                    {saving ? 'Đang lưu...' : 'Lưu'}
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    {isEditWindowActive ? 'Chỉnh sửa (Đang mở cổng)' : 'Chỉnh sửa'}
                   </button>
-                </>
-              ) : missingProfile ? (
+                ) : (
+                  <button
+                    key="btn-locked-profile"
+                    type="button"
+                    onClick={() => {
+                      toast.error(
+                        'Hồ sơ đã được phê duyệt và đang khóa an toàn. Vui lòng liên hệ Trưởng đơn vị hoặc Phòng TCCB để được mở cổng chỉnh sửa có thời hạn.',
+                      )
+                    }}
+                    className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-gray-100 px-2.5 py-1.5 text-xs font-medium text-gray-400 cursor-not-allowed"
+                    title="Hồ sơ đang khóa. Cần Trưởng đơn vị hoặc Phòng TCCB mở quyền."
+                  >
+                    Đang khóa
+                  </button>
+                )}
+              </div>
+            )
+          }
+        />
+
+        <main className="mx-auto max-w-7xl px-4 sm:px-6 pt-2.5 space-y-2.5">
+          {/* Banner thông báo đếm ngược thời hạn chỉnh sửa hồ sơ */}
+          {isEditWindowActive ? (
+            <div className="border border-amber-300 border-l-4 border-l-amber-600 bg-amber-50/70 px-3.5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-950">
+              <div className="flex items-start gap-2">
+                <Clock3 className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-semibold">Cổng chỉnh sửa hồ sơ đang MỞ</span>{' '}
+                  <span className="px-1.5 py-0 rounded-sm bg-white border border-amber-300 text-amber-800 text-[10.5px] font-medium">
+                    {source.remainingDays > 0
+                      ? `Còn ${source.remainingDays} ngày ${source.remainingHours ? source.remainingHours % 24 : 0} giờ`
+                      : `Còn ${source.remainingHours || 0} giờ`}
+                  </span>
+                  <span className="ml-2 text-amber-900">
+                    (Đến {new Date(source.editWindowUntil).toLocaleString('vi-VN')}
+                    {source.editUnlockReason ? ` • ${source.editUnlockReason}` : ''})
+                  </span>
+                </div>
+              </div>
+              {!editing ? (
                 <button
                   type="button"
-                  onClick={startCreating}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-white transition hover:bg-[#1e3a8a]"
+                  onClick={startEditing}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md bg-amber-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-amber-800"
                 >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  Thêm mới hồ sơ
+                  <Pencil className="h-3 w-3" />
+                  Chỉnh sửa ngay
                 </button>
-              ) : (
-                <>
-                  {isDraft && source ? (
-                    <button
-                      type="button"
-                      disabled={submittingProfile || loading}
-                      onClick={handleSendForReview}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm font-semibold text-brand transition hover:bg-blue-100"
-                    >
-                      <Send className="h-4 w-4" aria-hidden="true" />
-                      {submittingProfile ? 'Đang nộp...' : 'Nộp hồ sơ thẩm tra'}
-                    </button>
-                  ) : null}
-                  <button
-                      type="button"
-                      onClick={startEditing}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-white transition hover:bg-[#1e3a8a]"
-                    >
-                      <Pencil className="h-4 w-4" aria-hidden="true" />
-                      Chỉnh sửa
-                    </button>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Banner thông báo trạng thái vòng đời hồ sơ */}
-          {isPending ? (
-            <div className="mb-4 flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-900">
-              <div className="flex items-center gap-2.5">
-                <Clock3 className="h-5 w-5 shrink-0 text-amber-600" />
-                <span>
-                  Hồ sơ đang trong quá trình thẩm tra bởi Phòng Nhân sự. Hệ thống <strong>tạm khóa chỉnh sửa trực tiếp</strong> cho đến khi có kết quả xét duyệt.
-                </span>
-              </div>
+              ) : null}
             </div>
           ) : null}
 
-          {isApproved ? (
-            <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50/80 p-4 text-sm text-emerald-900">
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+          {/* Banner thông báo trạng thái vòng đời hồ sơ */}
+          {currentStatus === 'REJECTED' && source ? (
+            <ProfileLockBanner isRejected rejectReason={source.rejectReason} />
+          ) : null}
+
+          {isPending && !isEditWindowActive ? (
+            <div className="flex items-center gap-2 border border-amber-300 border-l-4 border-l-amber-600 bg-amber-50/70 px-3.5 py-2 text-xs text-amber-900">
+              <Clock3 className="h-4 w-4 shrink-0 text-amber-700" />
+              <span>
+                Hồ sơ đang trong quá trình thẩm tra bởi Phòng Nhân sự. Hệ thống <strong>tạm khóa chỉnh sửa trực tiếp</strong> cho đến khi có kết quả xét duyệt.
+              </span>
+            </div>
+          ) : null}
+
+          {isApproved && !isEditWindowActive ? (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border border-gray-300 border-l-4 border-l-gray-800 bg-white px-3.5 py-2 text-xs text-gray-800">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-gray-700" />
                 <span>
-                  Hồ sơ lý lịch đã được <strong>phê duyệt chính thức</strong>. Để đề nghị điều chỉnh hoặc cập nhật các mục thông tin, vui lòng gửi qua mục Bổ sung lý lịch.
+                  Hồ sơ lý lịch đã được <strong>phê duyệt chính thức và đang khóa an toàn</strong>.
                 </span>
               </div>
               <Link
                 to="/employee/ho-so-ca-nhan/bo-sung-ly-lich"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800"
+                className="inline-flex shrink-0 items-center gap-1 rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
               >
-                <FilePlus2 className="h-4 w-4" />
+                <FilePlus2 className="h-3.5 w-3.5" />
                 Gửi yêu cầu bổ sung
               </Link>
             </div>
@@ -511,12 +608,23 @@ export default function PersonalInfoPage() {
                       onChange={updateField}
                     />
                   ))}
+                  {section.id === 'salary' ? (
+                    <p className="text-sm text-slate-600 md:col-span-6">
+                      Bậc, hệ số và phụ cấp do Phòng TCCB ghi theo quyết định lương.{' '}
+                      <Link
+                        to="/employee/ho-so-ca-nhan/luong-thi-dua"
+                        className="font-medium text-blue-700 hover:underline"
+                      >
+                        Xem diễn biến lương
+                      </Link>
+                    </p>
+                  ) : null}
                 </ProfileFormSection>
               ))}
             </div>
           ) : null}
-        </form>
       </main>
+      </form>
     </div>
   )
 }

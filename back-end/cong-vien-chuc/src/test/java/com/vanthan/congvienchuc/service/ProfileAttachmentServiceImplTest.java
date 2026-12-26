@@ -51,6 +51,9 @@ class ProfileAttachmentServiceImplTest {
     @Mock
     private EmployeeAccess employeeAccess;
 
+    @Mock
+    private ProfileEditTracker profileEditTracker;
+
     @InjectMocks
     private ProfileAttachmentServiceImpl profileAttachmentService;
 

@@ -1,8 +1,11 @@
 package com.vanthan.congvienchuc.dto;
 
 import com.vanthan.congvienchuc.entity.EvaluationClassification;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -25,6 +28,14 @@ public class SaveStaffEvaluationRequest {
 
     @NotNull(message = "Mức xếp loại không được để trống")
     private EvaluationClassification classification;
+
+    @DecimalMin(value = "0", message = "Điểm tiêu chí chung từ 0 đến 30")
+    @DecimalMax(value = "30", message = "Điểm tiêu chí chung từ 0 đến 30")
+    private BigDecimal generalScore;
+
+    @DecimalMin(value = "0", message = "Điểm kết quả nhiệm vụ từ 0 đến 70")
+    @DecimalMax(value = "70", message = "Điểm kết quả nhiệm vụ từ 0 đến 70")
+    private BigDecimal resultScore;
 
     private String note;
 }

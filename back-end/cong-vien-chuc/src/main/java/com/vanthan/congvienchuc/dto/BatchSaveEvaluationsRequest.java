@@ -21,7 +21,8 @@ public class BatchSaveEvaluationsRequest {
     @NotNull(message = "Năm đánh giá không được để trống")
     private Integer evaluationYear;
 
-    private EvaluationStatus status; // DRAFT hoặc SUBMITTED
+    /** Giữ để tương thích client cũ. Máy chủ bỏ qua giá trị này và luôn lưu dự thảo. */
+    private EvaluationStatus status;
 
     @NotEmpty(message = "Danh sách đánh giá không được để trống")
     @Valid

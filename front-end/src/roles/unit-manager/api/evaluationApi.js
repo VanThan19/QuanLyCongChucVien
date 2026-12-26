@@ -24,7 +24,7 @@ export async function saveSingleEvaluation(data, token, signal) {
     method: 'POST',
     token,
     signal,
-    body: JSON.stringify(data),
+    body: data,
   });
 }
 
@@ -36,7 +36,7 @@ export async function batchSaveEvaluations(data, token, signal) {
     method: 'POST',
     token,
     signal,
-    body: JSON.stringify(data),
+    body: data,
   });
 }
 
@@ -52,7 +52,18 @@ export async function submitUnitEvaluations(year, token, signal) {
 }
 
 /**
- * Xuất file Excel / CSV bảng tổng hợp kết quả đánh giá xếp loại theo Nghị định 90/2020/NĐ-CP
+ * Rút lại bảng đánh giá đang chờ Phòng TCCB duyệt về trạng thái Dự thảo
+ */
+export async function withdrawUnitEvaluations(year, token, signal) {
+  return await apiRequest(`/api/unit-manager/evaluations/withdraw?year=${year}`, {
+    method: 'POST',
+    token,
+    signal,
+  });
+}
+
+/**
+ * Xuất file Excel / CSV bảng tổng hợp kết quả đánh giá xếp loại
  */
 export function exportEvaluationsToCsv(evaluations, summary, year) {
   if (!evaluations || evaluations.length === 0) {
@@ -66,9 +77,11 @@ export function exportEvaluationsToCsv(evaluations, summary, year) {
     'Họ và Tên',
     'Giới Tính',
     'Chức Vụ Hiện Tại',
-    'Ngạch Viên Chức',
+    'Ngạch',
     'Học Vị / Chuyên Môn',
     'Năm Đánh Giá',
+    'Điểm Tiêu Chí Chung',
+    'Điểm Kết Quả Nhiệm Vụ',
     'Kết Quả Xếp Loại',
     'Ghi Chú / Đề Xuất Khen Thưởng',
     'Trạng Thái',
@@ -84,6 +97,8 @@ export function exportEvaluationsToCsv(evaluations, summary, year) {
     `"${item.civilServiceRank || ''}"`,
     `"${item.highestQualification || ''}"`,
     item.evaluationYear || year,
+    item.generalScore ?? '',
+    item.resultScore ?? '',
     `"${item.classificationLabel || 'Chưa đánh giá'}"`,
     `"${(item.note || '').replace(/"/g, '""')}"`,
     `"${item.statusLabel || ''}"`,
@@ -92,7 +107,7 @@ export function exportEvaluationsToCsv(evaluations, summary, year) {
 
   const csvContent =
     BOM +
-    `BẢNG TỔNG HỢP ĐÁNH GIÁ, XẾP LOẠI VIÊN CHỨC NĂM ${year}\n` +
+    `BẢNG TỔNG HỢP ĐÁNH GIÁ, XẾP LOẠI CÁN BỘ, CÔNG CHỨC, VIÊN CHỨC NĂM ${year}\n` +
     `Đơn vị: ${summary?.unitName || 'Khoa'}\n` +
     `Tổng số cán bộ: ${summary?.totalStaff || evaluations.length} | Xuất sắc: ${summary?.excellentCount || 0} (${summary?.excellentPercentage || 0}%) | Tốt: ${summary?.goodCount || 0} | Hoàn thành: ${summary?.satisfactoryCount || 0} | Không hoàn thành: ${summary?.unsatisfactoryCount || 0}\n\n` +
     [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
@@ -103,7 +118,7 @@ export function exportEvaluationsToCsv(evaluations, summary, year) {
   link.setAttribute('href', url);
   link.setAttribute(
     'download',
-    `Bang_Danh_Gia_Xep_Loai_ND90_${summary?.unitName ? summary.unitName.replace(/\s+/g, '_') : 'DonVi'}_${year}.csv`
+    `Bang_Danh_Gia_Xep_Loai_${summary?.unitName ? summary.unitName.replace(/\s+/g, '_') : 'DonVi'}_${year}.csv`
   );
   document.body.appendChild(link);
   link.click();

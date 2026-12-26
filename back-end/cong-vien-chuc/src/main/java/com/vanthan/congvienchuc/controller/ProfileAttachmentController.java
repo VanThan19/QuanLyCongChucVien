@@ -1,12 +1,11 @@
 package com.vanthan.congvienchuc.controller;
 
+import com.vanthan.congvienchuc.dto.AttachmentFileDTO;
 import com.vanthan.congvienchuc.dto.ProfileAttachmentDTO;
-import com.vanthan.congvienchuc.entity.ProfileAttachment;
 import com.vanthan.congvienchuc.service.ProfileAttachmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Positive;
-import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -63,47 +62,37 @@ public class ProfileAttachmentController {
     @Operation(summary = "Tải xuống tệp tin đính kèm")
     public ResponseEntity<Resource> download(
             @PathVariable @Positive(message = "ID tệp tin phải lớn hơn 0") Long id) {
-        ProfileAttachment entity = profileAttachmentService.getEntity(id);
-        Resource resource = profileAttachmentService.loadFileAsResource(id);
-
-        String encodedFilename = URLEncoder.encode(
-                entity.getOriginalFileName() != null ? entity.getOriginalFileName() : entity.getFileName(),
-                StandardCharsets.UTF_8
-        ).replace("+", "%20");
-
-        MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
-        if (entity.getFileType() != null) {
-            try {
-                mediaType = MediaType.parseMediaType(entity.getFileType());
-            } catch (Exception ignored) {
-            }
-        }
-
-        return ResponseEntity.ok()
-                .contentType(mediaType)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedFilename)
-                .body(resource);
+        AttachmentFileDTO file = profileAttachmentService.loadFile(id);
+        String encodedFilename = URLEncoder.encode(file.fileName(), StandardCharsets.UTF_8).replace("+", "%20");
+        return respond(file, "attachment; filename*=UTF-8''" + encodedFilename);
     }
 
     @GetMapping("/api/attachments/{id}/view")
     @Operation(summary = "Xem tệp tin đính kèm trực tiếp trên trình duyệt")
     public ResponseEntity<Resource> view(
             @PathVariable @Positive(message = "ID tệp tin phải lớn hơn 0") Long id) {
-        ProfileAttachment entity = profileAttachmentService.getEntity(id);
-        Resource resource = profileAttachmentService.loadFileAsResource(id);
+        return respond(profileAttachmentService.loadFile(id), "inline");
+    }
 
-        MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
-        if (entity.getFileType() != null) {
-            try {
-                mediaType = MediaType.parseMediaType(entity.getFileType());
-            } catch (Exception ignored) {
-            }
-        }
-
+    private ResponseEntity<Resource> respond(AttachmentFileDTO file, String disposition) {
         return ResponseEntity.ok()
-                .contentType(mediaType)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
-                .body(resource);
+                .contentType(mediaTypeOf(file.fileName()))
+                .header("X-Content-Type-Options", "nosniff")
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition)
+                .body(file.resource());
+    }
+
+    /**
+     * Loại nội dung lấy theo đuôi tệp đã được kiểm tra, không lấy theo giá trị người tải gửi lên,
+     * để một tệp chứa HTML không chạy được mã khi người khác bấm xem.
+     */
+    private static MediaType mediaTypeOf(String fileName) {
+        String name = fileName == null ? "" : fileName.toLowerCase();
+        if (name.endsWith(".pdf")) return MediaType.APPLICATION_PDF;
+        if (name.endsWith(".png")) return MediaType.IMAGE_PNG;
+        if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return MediaType.IMAGE_JPEG;
+        if (name.endsWith(".webp")) return MediaType.parseMediaType("image/webp");
+        return MediaType.APPLICATION_OCTET_STREAM;
     }
 
     @DeleteMapping("/api/attachments/{id}")

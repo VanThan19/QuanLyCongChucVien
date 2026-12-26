@@ -88,6 +88,7 @@ erDiagram
         date DateOfBirth
         string Gender
         string CurrentPosition
+        string StaffCategory
         string CivilServiceRank
         string HighestQualification
         string ProfileStatus
@@ -224,6 +225,7 @@ QuanLyCongChucVien/
 │   ├── package.json
 │   └── vite.config.js
 ├── CSDL.sql                          # Kịch bản DDL/DML khởi tạo cơ sở dữ liệu SQL Server
+├── CSDL_them_loai_can_bo.sql         # Nâng cấp cơ sở dữ liệu tạo trước ngày 23/12/2026
 ├── ERD_DIAGRAM.md                    # Tài liệu Sơ đồ thực thể quan hệ chi tiết
 ├── PROJECT_TASKS_ISSUES.md           # Bảng phân rã 28 Task = 28 Issue chi tiết
 └── README.md                         # Tài liệu giới thiệu tổng quan dự án

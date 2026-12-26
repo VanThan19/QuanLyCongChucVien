@@ -1,34 +1,40 @@
 import { useEffect, useState, useCallback } from 'react';
 import {
-  Sparkles, Cpu, Award, GraduationCap, Users, Clock,
-  ShieldCheck, AlertTriangle, CheckCircle2, FileDown, Printer,
-  RefreshCw, TrendingUp, AlertCircle, BookmarkCheck, FileText
+  Sparkles, Cpu, Clock,
+  AlertTriangle, CheckCircle2, FileDown, Printer,
+  RefreshCw, TrendingUp, FileText
 } from 'lucide-react';
 import { useAuth } from '@/shared/auth/useAuth';
 import { useToast } from '@/shared/toast/ToastContext';
+import LoadError from '@/shared/components/LoadError';
+import { currentYear, evaluationYears } from '@/shared/data/evaluationYears';
+import { formatDate } from '@/roles/employee/data/positionHistory';
 import { fetchUnitExecutiveReport } from '../api/aiExecutiveApi';
 
 export default function UnitAiReportTab() {
   const { token } = useAuth();
   const toast = useToast();
 
-  const [selectedYear, setSelectedYear] = useState(2026);
+  const [selectedYear, setSelectedYear] = useState(currentYear);
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const loadReport = useCallback(async (year, signal) => {
     setLoading(true);
+    setLoadError('');
     try {
       const data = await fetchUnitExecutiveReport(year, token, signal);
       setReportData(data);
     } catch (err) {
       if (err?.name !== 'AbortError') {
-        toast.error(err?.message || 'Không thể tải báo cáo chiến lược từ AI');
+        setReportData(null);
+        setLoadError(err?.message || 'Lỗi máy chủ');
       }
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
-  }, [token, toast]);
+  }, [token]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -89,14 +95,14 @@ export default function UnitAiReportTab() {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-slate-900">
-                  Trợ Lý AI: Phân Tích Chiến Lược & Báo Cáo Đơn Vị
+                  Báo cáo đơn vị theo mẫu
                 </h2>
                 <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-bold text-purple-700 border border-purple-200">
-                  <Sparkles className="h-3 w-3" /> AI Copilot
+                  <AlertTriangle className="h-3 w-3" /> Nhận định mẫu
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                Tổng hợp đa chiều 100 cán bộ, dự báo biến động hưu trí và tự động sinh Báo cáo tổng kết đơn vị
+                Tổng hợp số liệu cán bộ, dự báo nghỉ hưu và tạo bản nháp báo cáo tổng kết đơn vị
               </p>
             </div>
           </div>
@@ -109,8 +115,9 @@ export default function UnitAiReportTab() {
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
                 className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 shadow-2xs focus:border-purple-500 focus:outline-hidden"
               >
-                <option value={2026}>2026 (Năm học hiện tại)</option>
-                <option value={2025}>2025 (Năm trước)</option>
+                {evaluationYears().map((year) => (
+                  <option key={year} value={year}>{year}</option>
+                ))}
               </select>
             </div>
 
@@ -147,12 +154,17 @@ export default function UnitAiReportTab() {
           </div>
         </div>
 
+        <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+          Các con số được tính từ hồ sơ của đơn vị. Phần nhận định, nhãn đánh giá và khuyến nghị là văn bản mẫu soạn
+          sẵn, chưa có AI phân tích. Cần kiểm tra và sửa lại trước khi dùng.
+        </p>
+
         {/* Executive Summary Box */}
         {reportData && (
           <div className="mt-4 rounded-xl bg-purple-50/60 p-4 border border-purple-100 text-xs text-purple-900 leading-relaxed flex items-start gap-3">
             <Sparkles className="h-5 w-5 text-purple-600 shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold block mb-0.5 text-purple-950">Nhận Định Tổng Thể Của AI:</span>
+              <span className="font-bold block mb-0.5 text-purple-950">Nhận định tổng thể (văn bản mẫu):</span>
               <p className="text-purple-800">{reportData.executiveSummary}</p>
             </div>
           </div>
@@ -163,7 +175,7 @@ export default function UnitAiReportTab() {
         <div className="flex flex-col items-center justify-center py-20 gap-3 bg-white rounded-2xl border border-slate-200">
           <RefreshCw className="h-8 w-8 animate-spin text-purple-600" />
           <span className="text-sm font-semibold text-slate-600">
-            Trợ lý AI đang quét và phân tích dữ liệu 100 cán bộ đơn vị...
+            Đang tổng hợp số liệu của đơn vị...
           </span>
         </div>
       ) : reportData ? (
@@ -223,7 +235,7 @@ export default function UnitAiReportTab() {
                 <span className="text-2xl font-black text-amber-900">{reportData.retiringSoonCount}</span>
                 <span className="text-xs text-amber-700">cán bộ</span>
               </div>
-              <p className="text-[11px] text-amber-600 mt-1">Lộ trình hưu trí 2026-2028</p>
+              <p className="text-[11px] text-amber-600 mt-1">Lộ trình hưu trí {currentYear()}-{currentYear() + 2}</p>
             </div>
           </div>
 
@@ -238,7 +250,7 @@ export default function UnitAiReportTab() {
                   </h3>
                 </div>
                 <span className="text-xs font-medium text-amber-700">
-                  Theo Bộ luật Lao động (Nam 62 tuổi, Nữ 60 tuổi)
+                  Tuổi nghỉ hưu tăng dần theo NĐ 135/2020/NĐ-CP
                 </span>
               </div>
 
@@ -250,9 +262,9 @@ export default function UnitAiReportTab() {
                       <th className="py-2.5 px-4">Họ và Tên</th>
                       <th className="py-2.5 px-4">Chức vụ hiện tại</th>
                       <th className="py-2.5 px-4">Năm sinh</th>
-                      <th className="py-2.5 px-4">Năm nghỉ hưu</th>
+                      <th className="py-2.5 px-4">Ngày nghỉ hưu</th>
                       <th className="py-2.5 px-4">Thời gian còn lại</th>
-                      <th className="py-2.5 px-4 text-right">Khuyến nghị của AI</th>
+                      <th className="py-2.5 px-4 text-right">Khuyến nghị (mẫu)</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -262,10 +274,10 @@ export default function UnitAiReportTab() {
                         <td className="py-3 px-4 font-bold text-slate-900">{staff.fullName}</td>
                         <td className="py-3 px-4 text-slate-600">{staff.currentPosition}</td>
                         <td className="py-3 px-4 text-slate-600">{staff.birthYear}</td>
-                        <td className="py-3 px-4 font-bold text-amber-900">{staff.retirementYear}</td>
+                        <td className="py-3 px-4 font-bold text-amber-900">{formatDate(staff.retirementDate)}</td>
                         <td className="py-3 px-4">
                           <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
-                            Còn {staff.yearsRemaining} năm
+                            {staff.timeLeftLabel}
                           </span>
                         </td>
                         <td className="py-3 px-4 text-right text-slate-600 font-medium">
@@ -353,7 +365,11 @@ export default function UnitAiReportTab() {
             </div>
           </div>
         </>
-      ) : null}
+      ) : (
+        <div className="rounded-2xl border border-slate-200 bg-white">
+          <LoadError what={`báo cáo năm ${selectedYear}`} message={loadError || 'Máy chủ không trả về dữ liệu.'} />
+        </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 package com.vanthan.congvienchuc.service;
 
+import com.vanthan.congvienchuc.dto.AttachmentFileDTO;
 import com.vanthan.congvienchuc.dto.ProfileAttachmentDTO;
 import com.vanthan.congvienchuc.entity.ProfileAttachment;
 import com.vanthan.congvienchuc.entity.User;
@@ -38,6 +39,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Transactional(readOnly = true)
 public class ProfileAttachmentServiceImpl implements ProfileAttachmentService {
 
+    private static final String SECTION = "Hồ sơ số hóa";
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
             "pdf", "doc", "docx", "jpg", "jpeg", "png", "webp"
     );
@@ -46,6 +48,7 @@ public class ProfileAttachmentServiceImpl implements ProfileAttachmentService {
     private final EmployeeProfileRepository employeeProfileRepository;
     private final UserRepository userRepository;
     private final EmployeeAccess employeeAccess;
+    private final ProfileEditTracker profileEditTracker;
 
     @Value("${app.upload.dir:uploads/attachments}")
     private String uploadDir;
@@ -132,12 +135,13 @@ public class ProfileAttachmentServiceImpl implements ProfileAttachmentService {
         ProfileAttachment saved = profileAttachmentRepository.save(entity);
         saved.setFileUrl("/api/attachments/" + saved.getAttachmentId() + "/download");
         profileAttachmentRepository.save(saved);
+        profileEditTracker.sectionChanged(employeeId, SECTION, null, describe(saved));
 
         return toDto(saved, currentUser.getUser());
     }
 
     @Override
-    public Resource loadFileAsResource(Long attachmentId) {
+    public AttachmentFileDTO loadFile(Long attachmentId) {
         ProfileAttachment attachment = getEntity(attachmentId);
 
         if (!employeeAccess.canView(attachment.getEmployeeId())) {
@@ -148,7 +152,9 @@ public class ProfileAttachmentServiceImpl implements ProfileAttachmentService {
             Path filePath = this.uploadPath.resolve(attachment.getFileName()).normalize();
             Resource resource = new UrlResource(filePath.toUri());
             if (resource.exists() && resource.isReadable()) {
-                return resource;
+                String fileName = attachment.getOriginalFileName() != null
+                        ? attachment.getOriginalFileName() : attachment.getFileName();
+                return new AttachmentFileDTO(resource, fileName, attachment.getFileType());
             } else {
                 throw new ResourceNotFoundException("Không tìm thấy tệp tin trên hệ thống lưu trữ");
             }
@@ -157,8 +163,11 @@ public class ProfileAttachmentServiceImpl implements ProfileAttachmentService {
         }
     }
 
-    @Override
-    public ProfileAttachment getEntity(Long attachmentId) {
+    private String describe(ProfileAttachment attachment) {
+        return AuditText.of(null, "", attachment.getOriginalFileName(), "loại", attachment.getDescription());
+    }
+
+    private ProfileAttachment getEntity(Long attachmentId) {
         return profileAttachmentRepository.findByAttachmentIdAndIsDeletedFalse(attachmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ số hóa với ID: " + attachmentId));
     }
@@ -174,6 +183,7 @@ public class ProfileAttachmentServiceImpl implements ProfileAttachmentService {
 
         attachment.setDeleted(true);
         profileAttachmentRepository.save(attachment);
+        profileEditTracker.sectionChanged(attachment.getEmployeeId(), SECTION, describe(attachment), null);
     }
 
     private void ensureEmployeeExists(Integer employeeId) {

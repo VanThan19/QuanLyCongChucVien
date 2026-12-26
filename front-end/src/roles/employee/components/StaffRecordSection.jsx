@@ -1,26 +1,30 @@
-export default function StaffRecordSection({ index, title, children }) {
+import { TABLE_CLASSES } from '@/shared/components/DataTable'
+
+export default function StaffRecordSection({ index, title, id, children }) {
   const order = String(index).padStart(2, '0')
 
   return (
-    <section className="break-inside-avoid border-t border-slate-200 pt-6 print:break-inside-auto">
-      <h2 className="flex items-center gap-3 text-base font-semibold text-slate-900">
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-blue-50 text-xs font-bold text-brand">
-          {order}
-        </span>
-        {title}
+    <section id={id} className="scroll-mt-24 break-inside-avoid border-t border-gray-300 pt-4 first:border-t-0 first:pt-0 print:break-inside-auto">
+      <h2 className="text-sm font-bold uppercase tracking-wide text-gray-900">
+        {order}. {title}
       </h2>
-      <div className="mt-5">{children}</div>
+      <div className="mt-2.5">{children}</div>
     </section>
   )
 }
 
 export function FactList({ items }) {
   return (
-    <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+    <dl className="grid grid-cols-1 border-t border-gray-200 sm:grid-cols-2">
       {items.map((item) => (
-        <div key={item.label} className={item.wide ? 'sm:col-span-2' : ''}>
-          <dt className="text-xs text-slate-500">{item.label}</dt>
-          <dd className="mt-1 text-sm font-medium whitespace-pre-wrap text-slate-900">{item.value || '—'}</dd>
+        <div
+          key={item.label}
+          className={`flex flex-wrap items-baseline gap-x-1.5 border-b border-gray-200 py-1.5 pr-4 text-[13px] ${
+            item.wide ? 'sm:col-span-2' : ''
+          }`}
+        >
+          <dt className="text-gray-700">{item.label}:</dt>
+          <dd className="font-medium whitespace-pre-wrap text-gray-900">{item.value || '—'}</dd>
         </div>
       ))}
     </dl>
@@ -29,29 +33,35 @@ export function FactList({ items }) {
 
 export function RecordTable({ columns, rows, emptyLabel }) {
   if (rows.length === 0) {
-    return <p className="text-sm text-slate-500">{emptyLabel}</p>
+    return <p className="text-[13px] text-gray-500">{emptyLabel}</p>
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[680px] border-collapse text-left">
+    <div className="overflow-x-auto border border-gray-200">
+      <table className={`${TABLE_CLASSES.table} min-w-[680px]`}>
         <thead>
-          <tr className="border-b border-slate-200 text-xs text-slate-500">
-            {columns.map((column) => (
-              <th key={column.key} className={`px-3 py-2 font-medium ${column.className ?? ''}`}>
-                {column.label}
-              </th>
-            ))}
+          <tr className={TABLE_CLASSES.theadRow}>
+            {columns.map((column, idx) => {
+              const isLast = idx === columns.length - 1
+              return (
+                <th key={column.key} className={`${isLast ? TABLE_CLASSES.thLast : TABLE_CLASSES.th} ${column.className ?? ''}`}>
+                  {column.label}
+                </th>
+              )
+            })}
           </tr>
         </thead>
-        <tbody>
+        <tbody className={TABLE_CLASSES.tbody}>
           {rows.map((row) => (
-            <tr key={row.key} className="border-b border-slate-100 align-top break-inside-avoid last:border-b-0">
-              {columns.map((column) => (
-                <td key={column.key} className={`px-3 py-2.5 text-sm text-slate-700 ${column.cellClassName ?? ''}`}>
-                  {row.cells[column.key] || '—'}
-                </td>
-              ))}
+            <tr key={row.key} className={`${TABLE_CLASSES.tr} break-inside-avoid`}>
+              {columns.map((column, idx) => {
+                const isLast = idx === columns.length - 1
+                return (
+                  <td key={column.key} className={`${isLast ? TABLE_CLASSES.tdLast : TABLE_CLASSES.td} text-gray-700 ${column.cellClassName ?? ''}`}>
+                    {row.cells[column.key] || '—'}
+                  </td>
+                )
+              })}
             </tr>
           ))}
         </tbody>

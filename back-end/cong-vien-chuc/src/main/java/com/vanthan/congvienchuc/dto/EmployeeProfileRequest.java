@@ -1,6 +1,7 @@
 package com.vanthan.congvienchuc.dto;
 
 import com.vanthan.congvienchuc.entity.ProfileStatus;
+import com.vanthan.congvienchuc.entity.StaffCategory;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
@@ -26,6 +27,9 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class EmployeeProfileRequest {
+
+    /** contentVersion của lần đọc hồ sơ gần nhất. Bỏ trống thì không kiểm tra. */
+    private String contentVersion;
 
     /** Bỏ trống khi cán bộ tự lưu hồ sơ thì hệ thống lấy đơn vị đã có. */
     @Positive(message = "Mã đơn vị phải lớn hơn 0")
@@ -81,6 +85,9 @@ public class EmployeeProfileRequest {
 
     @Size(max = 1000, message = "Công việc chính tối đa 1000 ký tự")
     private String mainDuty;
+
+    /** Chỉ Phòng TCCB đổi được, cán bộ gửi lên thì bỏ qua. */
+    private StaffCategory staffCategory;
 
     @Size(max = 200, message = "Ngạch công chức tối đa 200 ký tự")
     private String civilServiceRank;
@@ -178,6 +185,6 @@ public class EmployeeProfileRequest {
     @Size(max = 20000, message = "Nhận xét của cơ quan tối đa 20000 ký tự")
     private String agencyAssessment;
 
-    /** Bỏ trống khi tạo mới thì hệ thống gán DRAFT. */
+    /** Hệ thống bỏ qua giá trị này. Trạng thái chỉ đổi khi nộp, phê duyệt hoặc trả lại hồ sơ. */
     private ProfileStatus profileStatus;
 }

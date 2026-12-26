@@ -1,10 +1,5 @@
 import { useEffect, useState } from 'react'
 import {
-  ArrowLeft,
-  Ban,
-  Check,
-  Clock3,
-  Eye,
   FilePlus2,
   Filter,
   Loader2,
@@ -13,8 +8,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import PageHeader from '@/shared/components/PageHeader'
+import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import { useAuth } from '@/shared/auth/useAuth'
 import { resolveEmployeeId } from '../api/personalProfileApi'
 import {
@@ -26,19 +20,13 @@ import SupplementRequestDetails from '../components/SupplementRequestDetails'
 import SupplementRequestModal from '../components/SupplementRequestModal'
 import AiCertificateScannerModal from '../components/AiCertificateScannerModal'
 
-const breadcrumbs = [
-  { label: 'Trang chủ', to: '/', icon: 'home' },
-  { label: 'Hồ sơ cá nhân', to: '/employee/ho-so-ca-nhan', icon: 'profile' },
-  { label: 'Bổ sung lý lịch viên chức', icon: 'profile', current: true },
-]
-
 const filterTabs = ['Tất cả', 'Chờ duyệt', 'Đã duyệt', 'Từ chối', 'Đã hủy']
 
 const statusStyles = {
-  'Chờ duyệt': 'border-amber-200 bg-amber-50 text-amber-700',
-  'Đã duyệt': 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  'Từ chối': 'border-rose-200 bg-rose-50 text-rose-700',
-  'Đã hủy': 'border-slate-200 bg-slate-100 text-slate-600',
+  'Chờ duyệt': 'border-amber-300 bg-amber-50 text-amber-800',
+  'Đã duyệt': 'border-emerald-300 bg-emerald-50 text-emerald-800',
+  'Từ chối': 'border-rose-300 bg-rose-50 text-rose-800',
+  'Đã hủy': 'border-gray-300 bg-gray-100 text-gray-700',
 }
 
 function formatDate(value) {
@@ -49,18 +37,12 @@ function formatDate(value) {
 }
 
 function StatusBadge({ status }) {
-  let Icon = Clock3
-  if (status === 'Đã duyệt') Icon = Check
-  else if (status === 'Từ chối') Icon = X
-  else if (status === 'Đã hủy') Icon = Ban
-
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+      className={`inline-flex items-center rounded-sm border px-1.5 py-0.5 text-[11px] font-medium ${
         statusStyles[status] || statusStyles['Đã hủy']
       }`}
     >
-      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
       {status}
     </span>
   )
@@ -145,11 +127,22 @@ export default function StaffRecordSupplementPage() {
   }
 
   function handleApplyAiData(parsedResult) {
+    const mismatchFlag =
+      parsedResult?.ownerMatched === false
+        ? ` [Cảnh báo: Chưa khớp họ tên chủ sở hữu (${parsedResult.ownerExpectedName || 'hồ sơ hiện tại'}) — cần đối chiếu bản gốc]`
+        : ''
+    setErrorMessage('')
     setAiInitialValues({
       field: 'Quá trình đào tạo',
-      currentValue: 'Chưa có thông tin bổ sung',
-      requestedValue: `${parsedResult.certificateName} do ${parsedResult.issuer} cấp ngày ${parsedResult.issueDate}. Số hiệu: ${parsedResult.certificateNumber}. Chuyên ngành: ${parsedResult.major}. Xếp loại: ${parsedResult.degreeClassification}.`,
-      reason: 'Bổ sung văn bằng / chứng chỉ mới đạt được theo kết quả bóc tách tự động của Trợ lý AI OCR.',
+      sampleData: true,
+      data: {
+        certificate: parsedResult.certificateName || '',
+        schoolName: parsedResult.issuer || '',
+        major: parsedResult.major || '',
+        toDate: parsedResult.issueDate || '',
+        notes: `Số hiệu: ${parsedResult.certificateNumber}. Xếp loại: ${parsedResult.degreeClassification}.`,
+      },
+      reason: `[DỮ LIỆU MẪU - chưa đối chiếu bản gốc] Bổ sung văn bằng / chứng chỉ.${mismatchFlag}`,
     })
     setIsModalOpen(true)
   }
@@ -189,80 +182,62 @@ export default function StaffRecordSupplementPage() {
   })
 
   return (
-    <div className="page-canvas min-h-screen">
-      <PageHeader items={breadcrumbs} />
-      <main className="px-4 py-6 sm:px-6 sm:py-8">
+    <div className="min-h-screen bg-gray-50/50">
+      <EnterpriseHeader
+        title="Bổ sung lý lịch"
+        subtitle="Gửi đề xuất điều chỉnh thông tin lý lịch (Mẫu 2C). Đơn vị quản lý nhân sự sẽ xem xét và phản hồi."
+        actions={
+          <>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => loadData()}
+              title="Tải lại danh sách"
+              className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <span className="hidden sm:inline">Làm mới</span>
+            </button>
+            <button
+              type="button"
+              disabled={loading || !employeeId}
+              onClick={() => setIsAiModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              title="Bản thử nghiệm: trả về dữ liệu mẫu, chưa đọc nội dung văn bằng"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-blue-700" aria-hidden="true" />
+              <span>Quét văn bằng (dữ liệu mẫu)</span>
+            </button>
+            <button
+              type="button"
+              disabled={loading || !employeeId}
+              onClick={() => {
+                setNotice('')
+                setErrorMessage('')
+                setAiInitialValues(null)
+                setIsModalOpen(true)
+              }}
+              className="inline-flex items-center gap-1.5 rounded-md bg-blue-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Tạo yêu cầu bổ sung
+            </button>
+          </>
+        }
+      />
+      <main className="px-4 py-4 sm:px-6">
         <div className="mx-auto max-w-6xl">
-          {/* Header Trang */}
-          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <Link
-                to="/employee/ho-so-ca-nhan"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-brand"
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                Hồ sơ cá nhân
-              </Link>
-              <div className="mt-3">
-                <p className="text-xs font-semibold tracking-wide text-brand uppercase">HỒ SƠ VIÊN CHỨC</p>
-                <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-                  Bổ sung lý lịch viên chức
-                </h1>
-                <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
-                  Gửi đề xuất điều chỉnh thông tin lý lịch (Mẫu 2C). Đơn vị quản lý nhân sự sẽ xem xét và phản hồi.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => loadData()}
-                title="Tải lại danh sách"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-                <span className="hidden sm:inline">Làm mới</span>
-              </button>
-              <button
-                type="button"
-                disabled={loading || !employeeId}
-                onClick={() => {
-                  setNotice('')
-                  setErrorMessage('')
-                  setAiInitialValues(null)
-                  setIsModalOpen(true)
-                }}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <FilePlus2 className="h-4 w-4" aria-hidden="true" />
-                Tạo yêu cầu bổ sung
-              </button>
-              <button
-                type="button"
-                disabled={loading || !employeeId}
-                onClick={() => setIsAiModalOpen(true)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-purple-500/20 transition hover:from-purple-700 hover:to-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-                title="Bóc tách tự động thông tin chứng chỉ bằng AI"
-              >
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>Quét Bằng Bằng AI</span>
-              </button>
-            </div>
-          </div>
-
           {/* Thông báo thành công */}
           {notice ? (
             <div
               role="status"
-              className="mb-5 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+              className="mb-3 flex items-center justify-between border border-emerald-300 bg-emerald-50 px-3 py-2 text-[13px] text-emerald-800"
             >
               <span>{notice}</span>
               <button
                 type="button"
                 onClick={() => setNotice('')}
-                className="text-xs font-semibold hover:underline"
+                className="text-xs font-medium hover:underline"
               >
                 Đóng
               </button>
@@ -273,13 +248,13 @@ export default function StaffRecordSupplementPage() {
           {errorMessage ? (
             <div
               role="alert"
-              className="mb-5 flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+              className="mb-3 flex items-center justify-between border border-red-300 bg-red-50 px-3 py-2 text-[13px] text-red-800"
             >
               <span>{errorMessage}</span>
               <button
                 type="button"
                 onClick={() => setErrorMessage('')}
-                className="text-xs font-semibold hover:underline"
+                className="text-xs font-medium hover:underline"
               >
                 Đóng
               </button>
@@ -287,10 +262,10 @@ export default function StaffRecordSupplementPage() {
           ) : null}
 
           {/* Thanh công cụ tìm kiếm & bộ lọc */}
-          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             {/* Bộ lọc trạng thái tabs */}
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-500 uppercase">
+              <span className="mr-1 inline-flex items-center gap-1 text-xs font-medium text-gray-500 uppercase">
                 <Filter className="h-3.5 w-3.5" aria-hidden="true" />
                 Lọc:
               </span>
@@ -306,16 +281,16 @@ export default function StaffRecordSupplementPage() {
                     key={tab}
                     type="button"
                     onClick={() => setActiveFilter(tab)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
                       isActive
-                        ? 'bg-brand text-white shadow-xs'
-                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                        ? 'bg-blue-700 text-white'
+                        : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
                     }`}
                   >
                     {tab}
                     <span
-                      className={`rounded-full px-1.5 py-0.2 text-[10px] font-semibold ${
-                        isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                      className={`rounded-sm px-1 text-[11px] font-medium ${
+                        isActive ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600'
                       }`}
                     >
                       {count}
@@ -327,19 +302,19 @@ export default function StaffRecordSupplementPage() {
 
             {/* Ô tìm kiếm từ khóa */}
             <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
                 placeholder="Tìm nội dung yêu cầu..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-3 pl-9 text-xs text-slate-900 placeholder:text-slate-400 focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none"
+                className="w-full rounded-md border border-gray-300 bg-white py-1.5 pr-7 pl-8 text-xs text-gray-900 placeholder:text-gray-400 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus:outline-none"
               />
               {searchTerm ? (
                 <button
                   type="button"
                   onClick={() => setSearchTerm('')}
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -348,21 +323,21 @@ export default function StaffRecordSupplementPage() {
           </div>
 
           {/* Danh sách yêu cầu đã gửi */}
-          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex flex-col gap-1 border-b border-slate-100 px-5 py-4 sm:px-6">
-              <h2 className="font-semibold text-slate-900">Danh sách yêu cầu bổ sung đã gửi</h2>
-              <p className="text-xs text-slate-500">
+          <section className="overflow-hidden border border-gray-200 bg-white">
+            <div className="flex flex-col gap-0.5 border-b border-gray-200 bg-gray-100 px-4 py-2">
+              <h2 className="text-[13px] font-semibold text-gray-800">Danh sách yêu cầu bổ sung đã gửi</h2>
+              <p className="text-xs text-gray-500">
                 Theo dõi tiến độ xét duyệt và nhận xét từ đơn vị quản lý nhân sự.
               </p>
             </div>
 
             {loading ? (
-              <div className="flex flex-col items-center justify-center py-16 text-slate-500">
-                <Loader2 className="h-8 w-8 animate-spin text-brand" />
-                <p className="mt-3 text-sm font-medium">Đang tải danh sách yêu cầu bổ sung...</p>
+              <div className="flex flex-col items-center justify-center py-12 text-gray-500">
+                <Loader2 className="h-6 w-6 animate-spin text-blue-700" />
+                <p className="mt-2.5 text-[13px]">Đang tải danh sách yêu cầu bổ sung...</p>
               </div>
             ) : filteredRequests.length ? (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-gray-200">
                 {filteredRequests.map((request) => {
                   const isPending = request.status === 'Chờ duyệt' || request.rawStatus === 'PENDING'
                   const isCancelling = cancellingId === request.id
@@ -370,17 +345,26 @@ export default function StaffRecordSupplementPage() {
                   return (
                     <li
                       key={request.id}
-                      className="flex flex-col gap-3 px-5 py-4 transition hover:bg-slate-50/50 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                      className="flex flex-col gap-2 px-4 py-3 hover:bg-gray-50/70 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-semibold text-slate-900">{request.field}</h3>
+                          <h3 className="text-[13px] font-semibold text-gray-900">{request.field}</h3>
                           <StatusBadge status={request.status} />
                         </div>
-                        <p className="mt-1 line-clamp-2 text-sm text-slate-700">
-                          {request.requestedValue}
-                        </p>
-                        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                        <div className="mt-1.5 grid grid-cols-1 gap-2 border border-gray-200 bg-gray-50/60 p-2 text-xs sm:grid-cols-2">
+                          <div>
+                            <span className="text-[11px] font-medium text-gray-500">Trước (Hiện tại):</span>
+                            <p className="mt-0.5 text-gray-700 line-through decoration-gray-400">
+                              {request.currentValue || 'Chưa có thông tin'}
+                            </p>
+                          </div>
+                          <div className="border-t border-gray-200 pt-1.5 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-2.5">
+                            <span className="text-[11px] font-medium text-blue-700">Sau (Đề xuất mới):</span>
+                            <p className="mt-0.5 font-medium text-gray-900">{request.requestedValue}</p>
+                          </div>
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-gray-500">
                           <span>Ngày gửi: {formatDate(request.submittedAt)}</span>
                           {request.reason ? (
                             <span>• Lý do: {request.reason}</span>
@@ -393,28 +377,25 @@ export default function StaffRecordSupplementPage() {
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
+                      <div className="flex shrink-0 items-center gap-3 self-start text-[13px] sm:self-center">
                         {isPending ? (
                           <button
                             type="button"
                             disabled={isCancelling}
                             onClick={() => handleCancelRequest(request.id)}
-                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 font-medium text-red-600 hover:underline disabled:opacity-50"
                           >
                             {isCancelling ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                            ) : (
-                              <Ban className="h-3.5 w-3.5" aria-hidden="true" />
-                            )}
+                            ) : null}
                             Hủy yêu cầu
                           </button>
                         ) : null}
                         <button
                           type="button"
                           onClick={() => setSelectedRequest(request)}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-brand hover:bg-blue-50 hover:text-brand focus-visible:ring-2 focus-visible:ring-brand focus-visible:outline-none"
+                          className="font-medium text-blue-700 hover:underline"
                         >
-                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                           Xem chi tiết
                         </button>
                       </div>
@@ -423,10 +404,10 @@ export default function StaffRecordSupplementPage() {
                 })}
               </ul>
             ) : (
-              <div className="px-6 py-14 text-center">
-                <FilePlus2 className="mx-auto h-10 w-10 text-slate-300" aria-hidden="true" />
-                <p className="mt-3 text-sm font-medium text-slate-800">Chưa có yêu cầu bổ sung nào</p>
-                <p className="mt-1 text-xs text-slate-500">
+              <div className="px-4 py-12 text-center">
+                <FilePlus2 className="mx-auto h-8 w-8 text-gray-300" aria-hidden="true" />
+                <p className="mt-2.5 text-[13px] font-medium text-gray-800">Chưa có yêu cầu bổ sung nào</p>
+                <p className="mt-1 text-xs text-gray-500">
                   {searchTerm
                     ? `Không tìm thấy yêu cầu phù hợp với từ khóa "${searchTerm}".`
                     : activeFilter === 'Tất cả'
@@ -445,6 +426,7 @@ export default function StaffRecordSupplementPage() {
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleCreateRequest}
         submitting={submitting}
+        submitError={errorMessage}
         initialValues={aiInitialValues}
       />
 

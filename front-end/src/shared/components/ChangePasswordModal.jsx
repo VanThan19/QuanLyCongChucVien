@@ -1,12 +1,11 @@
-import { useToast } from '@/shared/toast/ToastContext'
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { KeyRound, Loader2, X } from 'lucide-react'
 import { useAuth } from '@/shared/auth/useAuth'
 import { changePasswordApi } from '@/shared/auth/authApi'
 
-export default function ChangePasswordModal({ isOpen, onClose }) {
-  const toast = useToast()
-  const { token } = useAuth()
+/** required: bắt buộc đổi trước khi dùng hệ thống, chỉ có thể đổi hoặc đăng xuất. */
+export default function ChangePasswordModal({ isOpen, onClose, required = false }) {
+  const { token, logout, markPasswordChanged } = useAuth()
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -25,7 +24,7 @@ export default function ChangePasswordModal({ isOpen, onClose }) {
   }
 
   function handleClose() {
-    if (loading) return
+    if (loading || required) return
     resetForm()
     onClose()
   }
@@ -43,6 +42,10 @@ export default function ChangePasswordModal({ isOpen, onClose }) {
       setError('Mật khẩu mới phải có tối thiểu 6 ký tự.')
       return
     }
+    if (newPassword === currentPassword) {
+      setError('Mật khẩu mới phải khác mật khẩu hiện tại.')
+      return
+    }
     if (newPassword !== confirmPassword) {
       setError('Mật khẩu xác nhận không khớp.')
       return
@@ -50,7 +53,8 @@ export default function ChangePasswordModal({ isOpen, onClose }) {
 
     setLoading(true)
     try {
-      await changePasswordApi({ currentPassword, newPassword, confirmPassword }, token)
+      markPasswordChanged(await changePasswordApi({ currentPassword, newPassword, confirmPassword }, token))
+      if (required) return
       setSuccess('Đổi mật khẩu thành công!')
       setTimeout(() => {
         handleClose()
@@ -79,19 +83,28 @@ export default function ChangePasswordModal({ isOpen, onClose }) {
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-brand">
               <KeyRound className="h-5 w-5" />
             </div>
-            <h2 className="text-base font-bold text-slate-900">Đổi mật khẩu cá nhân</h2>
+            <h2 className="text-base font-bold text-slate-900">
+              {required ? 'Đổi mật khẩu trước khi sử dụng' : 'Đổi mật khẩu cá nhân'}
+            </h2>
           </div>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={handleClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          {!required ? (
+            <button
+              type="button"
+              disabled={loading}
+              onClick={handleClose}
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          ) : null}
         </header>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
+          {required ? (
+            <p className="text-xs text-slate-600">
+              Mật khẩu hiện tại do quản trị viên cấp. Vui lòng đặt mật khẩu của riêng bạn để tiếp tục.
+            </p>
+          ) : null}
           {error ? (
             <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
               {error}
@@ -143,10 +156,10 @@ export default function ChangePasswordModal({ isOpen, onClose }) {
             <button
               type="button"
               disabled={loading}
-              onClick={handleClose}
+              onClick={required ? logout : handleClose}
               className="rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
             >
-              Hủy
+              {required ? 'Đăng xuất' : 'Hủy'}
             </button>
             <button
               type="submit"

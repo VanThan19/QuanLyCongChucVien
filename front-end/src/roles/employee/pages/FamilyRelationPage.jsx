@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Loader2, Plus } from 'lucide-react'
-import PageHeader from '@/shared/components/PageHeader'
+import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import { useToast } from '@/shared/toast/ToastContext'
 import { useProfileStatus } from '../hooks/useProfileStatus'
 import ProfileLockBanner from '../components/ProfileLockBanner'
@@ -15,12 +15,6 @@ import {
 import FamilyMemberForm from '../components/FamilyMemberForm'
 import FamilyMemberTable from '../components/FamilyMemberTable'
 import { familyGroups, sortFamilyMembers } from '../data/familyRelations'
-
-const breadcrumbs = [
-  { label: 'Trang chủ', to: '/', icon: 'home' },
-  { label: 'Hồ sơ cá nhân', to: '/employee/ho-so-ca-nhan', icon: 'profile' },
-  { label: 'Quan hệ gia đình', icon: 'profile', current: true },
-]
 
 const emptyDraft = {
   id: '',
@@ -50,7 +44,8 @@ function validate(draft) {
 export default function FamilyRelationPage() {
   const { user, token } = useAuth()
   const toast = useToast()
-  const { isPending, isApproved, isLocked } = useProfileStatus()
+  const { isPending, isApproved, isLocked, isEditWindowActive, editWindowUntil, isRejected, rejectReason } =
+    useProfileStatus()
   const [employeeId, setEmployeeId] = useState(null)
   const [members, setMembers] = useState([])
   const [loading, setLoading] = useState(true)
@@ -207,113 +202,108 @@ export default function FamilyRelationPage() {
   }
 
   return (
-    <div className="page-canvas min-h-screen">
-      <PageHeader items={breadcrumbs} />
-      <main className="px-4 py-5 sm:px-6">
-        <div className="mx-auto max-w-6xl">
-          {/* Lock Banner */}
-          <ProfileLockBanner isPending={isPending} isApproved={isApproved} />
-
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="text-xl font-semibold text-slate-900">Quan hệ gia đình</h1>
-              <p className="mt-1 text-sm text-slate-500">Mẫu lý lịch 2C-BNV/2008</p>
-            </div>
-            {!isLocked && (
+    <div className="min-h-screen bg-[#F1F5F9] pb-12 font-sans text-gray-800 antialiased">
+      <EnterpriseHeader
+        title="Quan hệ gia đình"
+        subtitle="Mẫu lý lịch 2C-BNV/2008 · Khai báo thành phần gia đình bản thân và bên vợ/chồng"
+        actions={
+          !isLocked && (
             <button
               type="button"
               disabled={loading || !employeeId}
               onClick={() => openCreate('self')}
-              className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3.5 py-2 text-sm font-medium text-white transition hover:bg-[#1e3a8a] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-md bg-blue-700 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Thêm mới
             </button>
-          )}
+          )
+        }
+      />
+
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 pt-2.5 space-y-2.5">
+        <ProfileLockBanner
+          isPending={isPending}
+          isApproved={isApproved}
+          isEditWindowActive={isEditWindowActive}
+          editWindowUntil={editWindowUntil}
+          isRejected={isRejected}
+          rejectReason={rejectReason}
+        />
+
+        {notice ? (
+          <div
+            role="status"
+            className="flex items-center justify-between border border-gray-300 border-l-4 border-l-blue-700 bg-white px-3.5 py-2 text-xs text-gray-800"
+          >
+            <span>{notice}</span>
+            <button type="button" onClick={() => setNotice('')} className="text-xs font-medium text-blue-700 hover:underline">
+              Đóng
+            </button>
           </div>
+        ) : null}
 
-          {/* Thông báo thành công */}
-          {notice ? (
-            <div
-              role="status"
-              className="mb-4 flex items-center justify-between rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-            >
-              <span>{notice}</span>
-              <button
-                type="button"
-                onClick={() => setNotice('')}
-                className="text-xs font-semibold hover:underline"
-              >
-                Đóng
-              </button>
-            </div>
-          ) : null}
+        {errorMessage ? (
+          <div
+            role="alert"
+            className="flex items-center justify-between border border-rose-300 border-l-4 border-l-rose-700 bg-rose-50 px-3.5 py-2 text-xs text-rose-800"
+          >
+            <span>{errorMessage}</span>
+            <button type="button" onClick={() => setErrorMessage('')} className="text-xs font-medium hover:underline">
+              Đóng
+            </button>
+          </div>
+        ) : null}
 
-          {/* Thông báo lỗi */}
-          {errorMessage ? (
-            <div
-              role="alert"
-              className="mb-4 flex items-center justify-between rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-            >
-              <span>{errorMessage}</span>
-              <button
-                type="button"
-                onClick={() => setErrorMessage('')}
-                className="text-xs font-semibold hover:underline"
-              >
-                Đóng
-              </button>
-            </div>
-          ) : null}
-
-          {/* Hiển thị Loading hoặc Danh sách bảng */}
-          {loading ? (
-            <div className="flex flex-col items-center justify-center rounded-md border border-[#e6e8ee] bg-white py-14 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-              <Loader2 className="h-8 w-8 animate-spin text-brand" />
-              <p className="mt-3 text-sm text-slate-500">Đang tải danh sách quan hệ gia đình...</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {familyGroups.map((group, index) => {
-                const rows = sortFamilyMembers(members.filter((member) => member.groupId === group.id))
-                return (
-                  <section
-                    key={group.id}
-                    className="overflow-hidden rounded-md border border-[#e6e8ee] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
-                  >
-                    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-5 py-3">
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-semibold text-brand">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <div>
-                          <h2 className="text-sm font-semibold text-slate-900">{group.title}</h2>
-                          <p className="text-xs text-slate-500">{group.description}</p>
-                        </div>
+        {loading ? (
+          <div className="flex flex-col items-center justify-center border border-gray-200 bg-white py-12">
+            <Loader2 className="h-5 w-5 animate-spin text-blue-700" />
+            <p className="mt-2 text-xs text-gray-500">Đang tải danh sách quan hệ gia đình...</p>
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {familyGroups.map((group, index) => {
+              const rows = sortFamilyMembers(members.filter((member) => member.groupId === group.id))
+              return (
+                <section
+                  key={group.id}
+                  className="overflow-hidden border border-gray-200 bg-white"
+                >
+                  <header className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-4 py-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-xs font-mono font-semibold text-blue-700">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <div>
+                        <h2 className="text-[13px] font-semibold text-gray-900">{group.title}</h2>
+                        <p className="text-[11px] text-gray-500">{group.description}</p>
                       </div>
+                    </div>
+                    {!isLocked && (
                       <button
                         type="button"
                         disabled={!employeeId}
                         onClick={() => openCreate(group.id)}
-                        className="text-sm font-medium text-brand hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                        className="text-xs font-medium text-blue-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        Thêm vào nhóm
+                        + Thêm vào nhóm
                       </button>
-                    </header>
-                    <FamilyMemberTable
-                      members={rows}
-                      pendingDeleteId={pendingDeleteId}
-                      onEdit={openEdit}
-                      onAskDelete={setPendingDeleteId}
-                      onConfirmDelete={confirmDelete}
-                      onCancelDelete={() => setPendingDeleteId('')}
-                    />
-                  </section>
-                )
-              })}
-            </div>
-          )}
-        </div>
+                    )}
+                  </header>
+                  <FamilyMemberTable
+                    readOnly={isLocked}
+                    members={rows}
+                    pendingDeleteId={pendingDeleteId}
+                    onEdit={openEdit}
+                    onAskDelete={setPendingDeleteId}
+                    onConfirmDelete={confirmDelete}
+                    onCancelDelete={() => setPendingDeleteId('')}
+                  />
+                </section>
+              )
+            })}
+          </div>
+        )}
       </main>
 
       {draft ? (

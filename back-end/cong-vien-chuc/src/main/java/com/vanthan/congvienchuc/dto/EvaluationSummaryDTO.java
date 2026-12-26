@@ -1,6 +1,8 @@
 package com.vanthan.congvienchuc.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.vanthan.congvienchuc.entity.EvaluationStatus;
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -26,7 +28,19 @@ public class EvaluationSummaryDTO {
     private int unratedCount;
     private double excellentPercentage;
     private int maxExcellentAllowed;
+    /** true: chấm thang 100 điểm, trần xuất sắc tính trên số người Hoàn thành tốt. */
+    private boolean scored;
+    @JsonProperty("isExceedingLimit")
     private boolean isExceedingLimit;
     private EvaluationStatus status;
     private String statusLabel;
+    @JsonProperty("isLocked")
+    private boolean isLocked;
+    private boolean canWithdraw;
+    private String hrNote;
+    private String hrReviewedByName;
+    private LocalDateTime hrReviewedAt;
+    private LocalDateTime submittedAt;
+    private LocalDateTime rejectedAt;
+    private LocalDateTime approvedAt;
 }

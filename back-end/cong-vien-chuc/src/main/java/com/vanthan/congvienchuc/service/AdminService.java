@@ -3,12 +3,13 @@ package com.vanthan.congvienchuc.service;
 import com.vanthan.congvienchuc.dto.AdminDashboardStatsDTO;
 import com.vanthan.congvienchuc.dto.CreateUnitRequest;
 import com.vanthan.congvienchuc.dto.CreateUserRequest;
+import com.vanthan.congvienchuc.dto.LinkableProfileDTO;
 import com.vanthan.congvienchuc.dto.ResetPasswordRequest;
+import com.vanthan.congvienchuc.dto.RoleDTO;
+import com.vanthan.congvienchuc.dto.UnitDTO;
 import com.vanthan.congvienchuc.dto.UpdateUnitRequest;
 import com.vanthan.congvienchuc.dto.UpdateUserRequest;
 import com.vanthan.congvienchuc.dto.UserSummaryDTO;
-import com.vanthan.congvienchuc.entity.Role;
-import com.vanthan.congvienchuc.entity.Unit;
 import java.util.List;
 
 public interface AdminService {
@@ -27,12 +28,15 @@ public interface AdminService {
 
     void toggleUserStatus(Integer userId);
 
-    List<Unit> getAllUnits();
+    List<UnitDTO> getAllUnits();
 
-    Unit createUnit(CreateUnitRequest request);
+    UnitDTO createUnit(CreateUnitRequest request);
 
-    Unit updateUnit(Integer unitId, UpdateUnitRequest request);
+    UnitDTO updateUnit(Integer unitId, UpdateUnitRequest request);
 
-    List<Role> getAllRoles();
+    List<RoleDTO> getAllRoles();
+
+    /** Hồ sơ chưa nối tài khoản có mã hoặc họ tên chứa từ khóa. */
+    List<LinkableProfileDTO> searchLinkableProfiles(String keyword);
 }
 
