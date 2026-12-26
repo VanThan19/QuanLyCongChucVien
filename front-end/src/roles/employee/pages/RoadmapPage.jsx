@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '@/shared/auth/useAuth'
 import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import { fetchRoadmap } from '@/shared/api/roadmapApi'
-import { formatDate } from '../data/positionHistory'
+import { formatDate } from '@/shared/data/positionHistory'
 
 const SCENARIOS = [
   ['NONE', 'Không giả định'],

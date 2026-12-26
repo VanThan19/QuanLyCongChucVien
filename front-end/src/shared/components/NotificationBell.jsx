@@ -10,8 +10,8 @@ import {
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/shared/auth/useAuth'
-import { getEmployee, resolveEmployeeId } from '@/roles/employee/api/personalProfileApi'
-import { getProfileUpdateRequests } from '@/roles/employee/api/profileUpdateRequestApi'
+import { getEmployee, resolveEmployeeId } from '@/shared/api/personalProfileApi'
+import { getProfileUpdateRequests } from '@/shared/api/profileUpdateRequestApi'
 
 function formatTime(dateStr) {
   if (!dateStr) return 'Gần đây'

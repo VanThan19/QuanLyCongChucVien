@@ -1,6 +1,6 @@
 ﻿import { useId } from 'react'
 import { ImagePlus, UserRound, X } from 'lucide-react'
-import PortraitImage from './PortraitImage'
+import PortraitImage from '@/shared/components/PortraitImage'
 
 const acceptedTypes = ['image/jpeg', 'image/png', 'image/webp']
 const maxBytes = 2 * 1024 * 1024

@@ -10,12 +10,12 @@ import {
 } from 'lucide-react'
 import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import { useAuth } from '@/shared/auth/useAuth'
-import { resolveEmployeeId } from '../api/personalProfileApi'
+import { resolveEmployeeId } from '@/shared/api/personalProfileApi'
 import {
   cancelProfileUpdateRequest,
   createProfileUpdateRequest,
   getProfileUpdateRequests,
-} from '../api/profileUpdateRequestApi'
+} from '@/shared/api/profileUpdateRequestApi'
 import SupplementRequestDetails from '../components/SupplementRequestDetails'
 import SupplementRequestModal from '../components/SupplementRequestModal'
 import AiCertificateScannerModal from '../components/AiCertificateScannerModal'

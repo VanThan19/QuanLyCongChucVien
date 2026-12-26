@@ -1,5 +1,5 @@
 import { Loader2 } from 'lucide-react'
-import { formatMonthYear } from '../data/workHistory'
+import { formatMonthYear } from '@/shared/data/workHistory'
 import { TABLE_CLASSES } from '@/shared/components/DataTable'
 
 export default function WorkHistoryTable({

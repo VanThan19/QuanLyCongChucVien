@@ -9,11 +9,11 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/shared/auth/useAuth'
 import { currentYear } from '@/shared/data/evaluationYears'
-import StaffRecordModal from '@/roles/unit-manager/components/StaffRecordModal'
+import StaffRecordModal from '@/shared/components/StaffRecordModal'
 import StaffFilesModal from '@/shared/components/StaffFilesModal'
 import TransferEmployeeModal from '../components/TransferEmployeeModal'
 import RetiringSoonModal from '../components/RetiringSoonModal'
-import { exportStaffList } from '../utils/exportStaffList'
+import { exportStaffList } from '@/shared/utils/exportStaffList'
 import { SeparateEmployeeModal, SeparatedListModal } from '../components/SeparationModals'
 import {
   fetchHrDashboardStats,
@@ -31,7 +31,7 @@ import {
   fetchUnits,
   fetchProfileRequests,
   reviewProfileRequest,
-} from '../api/hrManagerApi'
+} from '@/shared/api/hrManagerApi'
 import { confirmDialog } from '@/shared/utils/confirmDialog'
 import {
   LEADER_RATINGS,

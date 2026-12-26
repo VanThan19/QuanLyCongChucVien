@@ -8,7 +8,7 @@ import { useAuth } from '@/shared/auth/useAuth';
 import { useToast } from '@/shared/toast/ToastContext';
 import LoadError from '@/shared/components/LoadError';
 import { currentYear, evaluationYears } from '@/shared/data/evaluationYears';
-import { formatDate } from '@/roles/employee/data/positionHistory';
+import { formatDate } from '@/shared/data/positionHistory';
 import { fetchUnitExecutiveReport } from '../api/aiExecutiveApi';
 
 export default function UnitAiReportTab() {

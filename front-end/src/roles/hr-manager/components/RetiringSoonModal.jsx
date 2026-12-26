@@ -1,8 +1,8 @@
 import { useState, useEffect, useMemo } from 'react'
 import { X, Calendar, Download, RefreshCw, Search, Building2, AlertTriangle } from 'lucide-react'
-import { formatDate } from '@/roles/employee/data/positionHistory'
+import { formatDate } from '@/shared/data/positionHistory'
 import LoadError from '@/shared/components/LoadError'
-import { fetchRetiringSoonEmployees } from '../api/hrManagerApi'
+import { fetchRetiringSoonEmployees } from '@/shared/api/hrManagerApi'
 import { formatDay } from '@/shared/utils/date'
 
 export default function RetiringSoonModal({ isOpen, onClose, token }) {

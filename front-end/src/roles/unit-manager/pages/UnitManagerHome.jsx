@@ -15,8 +15,8 @@ import {
 import { useAuth } from '@/shared/auth/useAuth'
 import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import StatsBar from '@/shared/components/StatsBar'
-import { exportStaffList } from '@/roles/hr-manager/utils/exportStaffList'
-import StaffRecordModal from '../components/StaffRecordModal'
+import { exportStaffList } from '@/shared/utils/exportStaffList'
+import StaffRecordModal from '@/shared/components/StaffRecordModal'
 import UnitEvaluationTab from '../components/UnitEvaluationTab'
 import UnitAiReportTab from '../components/UnitAiReportTab'
 import {
@@ -28,7 +28,7 @@ import {
   lockProfileEdit,
   bulkUnlockProfileEdit,
   bulkLockProfileEdit,
-} from '../api/unitEmployeeApi'
+} from '@/shared/api/unitEmployeeApi'
 import { confirmDialog } from '@/shared/utils/confirmDialog'
 import {
   isTccbExclusiveField,

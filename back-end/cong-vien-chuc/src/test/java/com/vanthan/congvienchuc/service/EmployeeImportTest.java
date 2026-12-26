@@ -37,11 +37,11 @@ class EmployeeImportTest {
     @Mock
     private UnitRepository unitRepository;
 
-    private EmployeeImportService service;
+    private EmployeeImportServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new EmployeeImportService(employeeProfileService, employeeProfileRepository, unitRepository,
+        service = new EmployeeImportServiceImpl(employeeProfileService, employeeProfileRepository, unitRepository,
                 Validation.buildDefaultValidatorFactory().getValidator());
     }
 

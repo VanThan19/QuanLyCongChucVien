@@ -1,4 +1,4 @@
-import { familyGroups } from './familyRelations'
+import { familyGroups } from '@/shared/data/familyRelations'
 
 /**
  * Các mục cán bộ được đề nghị cập nhật.

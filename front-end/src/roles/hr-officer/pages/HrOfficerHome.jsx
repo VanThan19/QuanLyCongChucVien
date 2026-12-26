@@ -17,7 +17,7 @@ import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import { staffCategoryLabel } from '@/shared/data/staffCategory'
 import StatsBar from '@/shared/components/StatsBar'
 import { csvCell } from '@/shared/utils/csv'
-import StaffRecordModal from '@/roles/unit-manager/components/StaffRecordModal'
+import StaffRecordModal from '@/shared/components/StaffRecordModal'
 import StaffFilesModal from '@/shared/components/StaffFilesModal'
 import {
   fetchEmployees,
@@ -31,8 +31,8 @@ import {
   submitEmployeeProfile,
   approveEmployeeProfile,
   rejectEmployeeProfile,
-} from '@/roles/hr-manager/api/hrManagerApi'
-import { exportStaffList } from '@/roles/hr-manager/utils/exportStaffList'
+} from '@/shared/api/hrManagerApi'
+import { exportStaffList } from '@/shared/utils/exportStaffList'
 import {
   fetchUpcomingPayRises,
   createSalaryRecord,

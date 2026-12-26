@@ -1,11 +1,11 @@
-import { familyGroups, sortFamilyMembers } from '../data/familyRelations'
-import { formatDate, sortPositionRecords } from '../data/positionHistory'
-import { formatMonthYear as formatTrainingMonth, sortTrainingRecords } from '../data/trainingHistory'
-import { formatMonthYear, sortWorkRecords } from '../data/workHistory'
-import { decisionText, gradeLabel } from '../api/staffRecordExtras'
+import { familyGroups, sortFamilyMembers } from '@/shared/data/familyRelations'
+import { formatDate, sortPositionRecords } from '@/shared/data/positionHistory'
+import { formatMonthYear as formatTrainingMonth, sortTrainingRecords } from '@/shared/data/trainingHistory'
+import { formatMonthYear, sortWorkRecords } from '@/shared/data/workHistory'
+import { decisionText, gradeLabel } from '@/shared/api/staffRecordExtras'
 import { ORGANIZATION } from '@/shared/data/organization'
-import PortraitImage from './PortraitImage'
-import StaffRecordSection, { FactList, RecordTable } from './StaffRecordSection'
+import PortraitImage from '@/shared/components/PortraitImage'
+import StaffRecordSection, { FactList, RecordTable } from '@/shared/components/StaffRecordSection'
 
 function period(start, end, format) {
   const from = format(start)

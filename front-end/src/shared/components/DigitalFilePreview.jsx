@@ -1,6 +1,6 @@
 import { useEffect, useId } from 'react'
 import { X } from 'lucide-react'
-import { formatUploadDate } from '../data/digitalFiles'
+import { formatUploadDate } from '@/shared/data/digitalFiles'
 
 function isImage(file) {
   return Boolean(file.objectUrl) && (file.mime?.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(file.name))

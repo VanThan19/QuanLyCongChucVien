@@ -20,7 +20,7 @@ class RoadmapAndDataCheckTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 26);
 
     private final SalaryHistoryService salary = mock(SalaryHistoryService.class);
-    private final RoadmapService roadmap = new RoadmapService(null, null, salary,
+    private final RoadmapServiceImpl roadmap = new RoadmapServiceImpl(null, null, salary,
             mock(ContractRepository.class), mock(DisciplineAndRewardRepository.class),
             mock(com.vanthan.congvienchuc.repository.PositionHistoryRepository.class));
 
@@ -76,7 +76,7 @@ class RoadmapAndDataCheckTest {
         e.setPartyJoinDate(LocalDate.of(2010, 6, 1));
         e.setOfficialPartyDate(LocalDate.of(2009, 6, 1));
 
-        var issues = DataCheckService.check(e, List.of(), List.of(), TODAY);
+        var issues = DataCheckServiceImpl.check(e, List.of(), List.of(), TODAY);
 
         assertEquals(2, issues.stream().filter(i -> i.error()).count());
     }
@@ -92,8 +92,8 @@ class RoadmapAndDataCheckTest {
         var gap = List.of(work(LocalDate.of(2005, 1, 1), LocalDate.of(2007, 1, 1)),
                 work(LocalDate.of(2010, 1, 1), null));
 
-        assertTrue(DataCheckService.check(e, continuous, List.of(), TODAY).isEmpty());
-        assertEquals(1, DataCheckService.check(e, overlapping, List.of(), TODAY).size());
-        assertEquals(1, DataCheckService.check(e, gap, List.of(), TODAY).size());
+        assertTrue(DataCheckServiceImpl.check(e, continuous, List.of(), TODAY).isEmpty());
+        assertEquals(1, DataCheckServiceImpl.check(e, overlapping, List.of(), TODAY).size());
+        assertEquals(1, DataCheckServiceImpl.check(e, gap, List.of(), TODAY).size());
     }
 }

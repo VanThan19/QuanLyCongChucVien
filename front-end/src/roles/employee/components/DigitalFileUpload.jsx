@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Loader2, Upload, X } from 'lucide-react'
-import { fileCategories, isAllowedFile } from '../data/digitalFiles'
+import { fileCategories, isAllowedFile } from '@/shared/data/digitalFiles'
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024
 

@@ -1,7 +1,7 @@
 import { apiRequest } from '@/shared/api/http'
 import { ApiError } from '@/shared/auth/authApi'
-import { toFormProfile } from './personalProfileMap'
-import { normalizeStaffRecordExtras } from './staffRecordExtras'
+import { toFormProfile } from '@/shared/api/personalProfileMap'
+import { normalizeStaffRecordExtras } from '@/shared/api/staffRecordExtras'
 
 /**
  * Chuẩn hóa dữ liệu trả về từ GET /api/employees/{employeeId}/staff-record

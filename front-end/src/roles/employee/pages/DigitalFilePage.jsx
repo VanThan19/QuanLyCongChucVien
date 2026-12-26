@@ -5,18 +5,18 @@ import { useToast } from '@/shared/toast/ToastContext'
 import { useProfileStatus } from '../hooks/useProfileStatus'
 import ProfileLockBanner from '../components/ProfileLockBanner'
 import { useAuth } from '@/shared/auth/useAuth'
-import { resolveEmployeeId } from '../api/personalProfileApi'
+import { resolveEmployeeId } from '@/shared/api/personalProfileApi'
 import {
   deleteDigitalFile,
   downloadDigitalFile,
   fetchFileBlob,
   getDigitalFiles,
   uploadDigitalFile,
-} from '../api/digitalFileApi'
-import DigitalFilePreview from '../components/DigitalFilePreview'
+} from '@/shared/api/digitalFileApi'
+import DigitalFilePreview from '@/shared/components/DigitalFilePreview'
 import DigitalFileTable from '../components/DigitalFileTable'
 import DigitalFileUpload from '../components/DigitalFileUpload'
-import { sortDigitalFiles } from '../data/digitalFiles'
+import { sortDigitalFiles } from '@/shared/data/digitalFiles'
 
 export default function DigitalFilePage() {
   const { user, token } = useAuth()

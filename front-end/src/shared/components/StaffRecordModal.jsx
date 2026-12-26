@@ -12,10 +12,10 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/shared/auth/useAuth'
 import { useToast } from '@/shared/toast/ToastContext'
-import { getStaffRecord } from '@/roles/employee/api/staffRecordApi'
-import { fetchPortraitBlob } from '@/roles/employee/api/personalProfileApi'
-import StaffRecordDocument from '@/roles/employee/components/StaffRecordDocument'
-import { exportStaffRecordToWord } from '@/roles/employee/utils/exportStaffRecordWord'
+import { getStaffRecord } from '@/shared/api/staffRecordApi'
+import { fetchPortraitBlob } from '@/shared/api/personalProfileApi'
+import StaffRecordDocument from '@/shared/components/StaffRecordDocument'
+import { exportStaffRecordToWord } from '@/shared/utils/exportStaffRecordWord'
 import { DocumentSkeleton } from '@/shared/components/Skeleton'
 
 // Hộp được gắn thẳng vào body: khi in chỉ cần ẩn ứng dụng phía sau, hồ sơ chảy đủ các trang

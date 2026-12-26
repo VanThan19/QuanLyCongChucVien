@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, Eye, X } from 'lucide-react'
 import { useAuth } from '@/shared/auth/useAuth'
-import { downloadDigitalFile, fetchFileBlob, getDigitalFiles } from '@/roles/employee/api/digitalFileApi'
-import DigitalFilePreview from '@/roles/employee/components/DigitalFilePreview'
-import { formatUploadDate, sortDigitalFiles } from '@/roles/employee/data/digitalFiles'
+import { downloadDigitalFile, fetchFileBlob, getDigitalFiles } from '@/shared/api/digitalFileApi'
+import DigitalFilePreview from '@/shared/components/DigitalFilePreview'
+import { formatUploadDate, sortDigitalFiles } from '@/shared/data/digitalFiles'
 
 /** Phòng TCCB xem và tải tệp số hóa của một cán bộ để thẩm tra. Chỉ xem, không sửa. */
 export default function StaffFilesModal({ staff, onClose }) {

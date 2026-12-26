@@ -7,10 +7,10 @@ import { useAuth } from '@/shared/auth/useAuth'
 import { useToast } from '@/shared/toast/ToastContext'
 import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import ChangePasswordModal from '@/shared/components/ChangePasswordModal'
-import { resolveEmployeeId } from '../api/personalProfileApi'
-import { getStaffRecord } from '../api/staffRecordApi'
-import { createProfileUpdateRequest } from '../api/profileUpdateRequestApi'
-import { apiRequest } from '@/shared/api/http'
+import { resolveEmployeeId } from '@/shared/api/personalProfileApi'
+import { getStaffRecord } from '@/shared/api/staffRecordApi'
+import { createProfileUpdateRequest } from '@/shared/api/profileUpdateRequestApi'
+import { fetchCurrentAccount } from '@/shared/api/accountApi'
 import { useNavigate } from 'react-router-dom'
 
 export default function AccountInfoPage() {
@@ -40,7 +40,7 @@ export default function AccountInfoPage() {
       try {
         // 1. Tải thông tin tài khoản trực tiếp từ API GET /api/auth/me (dữ liệu thật từ bảng Users)
         try {
-          const me = await apiRequest('/api/auth/me', { token })
+          const me = await fetchCurrentAccount(token)
           if (me) {
             setUserData(me)
           }

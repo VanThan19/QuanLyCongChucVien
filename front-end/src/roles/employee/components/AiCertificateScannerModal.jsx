@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { useAuth } from '@/shared/auth/useAuth';
-import { formatDate } from '../data/positionHistory';
+import { formatDate } from '@/shared/data/positionHistory';
 import { parseCertificateWithAi } from '../api/aiApi';
 
 const FIELDS = [

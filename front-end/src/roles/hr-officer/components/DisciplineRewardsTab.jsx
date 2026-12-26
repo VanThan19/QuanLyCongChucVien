@@ -6,7 +6,7 @@ import LoadError from '@/shared/components/LoadError'
 import StatsBar from '@/shared/components/StatsBar'
 import { TABLE_CLASSES } from '@/shared/components/DataTable'
 import EmployeePicker from '@/shared/components/EmployeePicker'
-import { formatDate } from '@/roles/employee/data/positionHistory'
+import { formatDate } from '@/shared/data/positionHistory'
 import {
   fetchAllDisciplineAndRewards,
   createDisciplineAndReward,

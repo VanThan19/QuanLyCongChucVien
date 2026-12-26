@@ -5,7 +5,7 @@ import { useToast } from '@/shared/toast/ToastContext'
 import { useProfileStatus } from '../hooks/useProfileStatus'
 import ProfileLockBanner from '../components/ProfileLockBanner'
 import { useAuth } from '@/shared/auth/useAuth'
-import { resolveEmployeeId } from '../api/personalProfileApi'
+import { resolveEmployeeId } from '@/shared/api/personalProfileApi'
 import {
   createForeignLanguage,
   deleteForeignLanguage,

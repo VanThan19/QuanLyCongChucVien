@@ -5,7 +5,7 @@ import { useToast } from '@/shared/toast/ToastContext'
 import { useProfileStatus } from '../hooks/useProfileStatus'
 import ProfileLockBanner from '../components/ProfileLockBanner'
 import { useAuth } from '@/shared/auth/useAuth'
-import { resolveEmployeeId } from '../api/personalProfileApi'
+import { resolveEmployeeId } from '@/shared/api/personalProfileApi'
 import {
   createTrainingHistory,
   deleteTrainingHistory,
@@ -14,7 +14,7 @@ import {
 } from '../api/trainingHistoryApi'
 import TrainingRecordForm from '../components/TrainingRecordForm'
 import TrainingRecordTable from '../components/TrainingRecordTable'
-import { sortTrainingRecords } from '../data/trainingHistory'
+import { sortTrainingRecords } from '@/shared/data/trainingHistory'
 
 const emptyDraft = {
   id: '',

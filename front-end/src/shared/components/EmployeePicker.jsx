@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Search, UserRound } from 'lucide-react'
-import { fetchEmployees } from '@/roles/hr-manager/api/hrManagerApi'
+import { fetchEmployees } from '@/shared/api/hrManagerApi'
 
 const RESULT_LIMIT = 8
 

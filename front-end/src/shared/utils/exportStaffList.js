@@ -1,6 +1,6 @@
 import { staffCategoryLabel } from '@/shared/data/staffCategory'
 import { downloadCsv } from '@/shared/utils/csv'
-import { fetchEmployees } from '../api/hrManagerApi'
+import { fetchEmployees } from '@/shared/api/hrManagerApi'
 import { profileStatus } from '@/shared/data/profileStatus'
 
 const PAGE_SIZE = 500

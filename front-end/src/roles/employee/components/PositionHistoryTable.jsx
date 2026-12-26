@@ -1,5 +1,5 @@
 import { Loader2 } from 'lucide-react'
-import { formatDate } from '../data/positionHistory'
+import { formatDate } from '@/shared/data/positionHistory'
 import { TABLE_CLASSES } from '@/shared/components/DataTable'
 
 export default function PositionHistoryTable({

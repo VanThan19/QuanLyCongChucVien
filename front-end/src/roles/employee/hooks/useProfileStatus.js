@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/shared/auth/useAuth'
-import { getEmployee, resolveEmployeeId } from '../api/personalProfileApi'
+import { getEmployee, resolveEmployeeId } from '@/shared/api/personalProfileApi'
 
 export function useProfileStatus() {
   const { user, token } = useAuth()

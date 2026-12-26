@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { useAuth } from '@/shared/auth/useAuth'
-import { fetchSeparatedEmployees, separateEmployee } from '../api/hrManagerApi'
+import { fetchSeparatedEmployees, separateEmployee } from '@/shared/api/hrManagerApi'
 
 const LEAVE_TYPES = { RETIRED: 'Nghỉ hưu', RESIGNED: 'Thôi việc', MOVED_OUT: 'Chuyển ra ngoài cơ quan' }
 const inputClass = 'mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-xs'

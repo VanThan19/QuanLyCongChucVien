@@ -71,7 +71,7 @@ class AiAssistantTest {
     @Test
     @DisplayName("Câu hỏi rỗng hoặc quá dài thì không gọi AI")
     void validatesQuestion() {
-        var assistant = new RegulationAssistantService(gemini);
+        var assistant = new RegulationAssistantServiceImpl(gemini);
 
         assertThrows(BadRequestException.class, () -> assistant.answer("  "));
         assertThrows(BadRequestException.class, () -> assistant.answer("a".repeat(501)));

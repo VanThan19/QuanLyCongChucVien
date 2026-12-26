@@ -23,18 +23,18 @@ import {
   submitProfile,
   updateEmployee,
   uploadPortrait,
-} from '../api/personalProfileApi'
+} from '@/shared/api/personalProfileApi'
 import {
   createEmptyProfile,
   keepPortraitPreview,
   mapApiFieldErrors,
   toEmployeeRequest,
   toFormProfile,
-} from '../api/personalProfileMap'
+} from '@/shared/api/personalProfileMap'
 import PortraitPhoto from '../components/PortraitPhoto'
 import ProfileFormField from '../components/ProfileFormField'
 import ProfileFormSection from '../components/ProfileFormSection'
-import { personalProfileSections } from '../data/personalProfileForm'
+import { personalProfileSections } from '@/shared/data/personalProfileForm'
 import { formatDateTime } from '@/shared/utils/date'
 import { confirmDialog } from '@/shared/utils/confirmDialog'
 import { profileStatus } from '@/shared/data/profileStatus'

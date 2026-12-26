@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import LoadError from '@/shared/components/LoadError'
 import { staffCategoryLabel } from '@/shared/data/staffCategory'
-import { formatDate } from '@/roles/employee/data/positionHistory'
+import { formatDate } from '@/shared/data/positionHistory'
 import { profileStatus } from '@/shared/data/profileStatus'
 import {
   getInitials,

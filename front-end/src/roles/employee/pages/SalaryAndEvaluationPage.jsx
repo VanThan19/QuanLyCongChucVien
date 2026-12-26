@@ -5,11 +5,11 @@ import LoadError from '@/shared/components/LoadError'
 import StatsBar from '@/shared/components/StatsBar'
 import { TABLE_CLASSES } from '@/shared/components/DataTable'
 import { useAuth } from '@/shared/auth/useAuth'
-import { apiRequest } from '@/shared/api/http'
+import { fetchEvaluationsByEmployee } from '@/shared/api/evaluationApi'
 import { fetchSalaryHistories } from '@/shared/api/salaryApi'
 import { fetchContractsByEmployee } from '@/shared/api/contractApi'
 import { fetchDisciplineAndRewardsByEmployee } from '@/shared/api/disciplineRewardApi'
-import { resolveEmployeeId } from '../api/personalProfileApi'
+import { resolveEmployeeId } from '@/shared/api/personalProfileApi'
 
 function formatDate(val) {
   if (!val) return '—'
@@ -64,7 +64,7 @@ export default function SalaryAndEvaluationPage() {
         const [salRes, conRes, evalRes, drRes] = await Promise.allSettled([
           fetchSalaryHistories(empId, token, controller.signal),
           fetchContractsByEmployee(empId, token, controller.signal),
-          apiRequest(`/api/unit-manager/evaluations/employee/${empId}`, { token, signal: controller.signal }),
+          fetchEvaluationsByEmployee(empId, token, controller.signal),
           fetchDisciplineAndRewardsByEmployee(empId, token, controller.signal),
         ])
 

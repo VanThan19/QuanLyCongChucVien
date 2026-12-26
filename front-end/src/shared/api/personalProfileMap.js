@@ -1,4 +1,4 @@
-import { personalProfileSections } from '../data/personalProfileForm'
+import { personalProfileSections } from '@/shared/data/personalProfileForm'
 
 const DATE_FIELDS = new Set([
   'dateOfBirth',

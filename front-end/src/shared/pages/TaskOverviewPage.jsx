@@ -5,8 +5,8 @@ import { useAuth } from '@/shared/auth/useAuth'
 import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import { fetchReminders } from '@/shared/api/reminderApi'
 import { currentYear } from '@/shared/data/evaluationYears'
-import { fetchEmployees, fetchHrAllUnitsEvaluations, fetchProfileRequests } from '@/roles/hr-manager/api/hrManagerApi'
-import { fetchUnitRequests } from '@/roles/unit-manager/api/unitEmployeeApi'
+import { fetchEmployees, fetchHrAllUnitsEvaluations, fetchProfileRequests } from '@/shared/api/hrManagerApi'
+import { fetchUnitRequests } from '@/shared/api/unitEmployeeApi'
 
 const pendingProfiles = (token, signal) =>
   fetchEmployees({ profileStatus: 'PENDING', size: 1 }, token, signal).then(

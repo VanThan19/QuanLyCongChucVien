@@ -1,4 +1,4 @@
-import { formatMonthYear } from '../data/trainingHistory'
+import { formatMonthYear } from '@/shared/data/trainingHistory'
 import { TABLE_CLASSES } from '@/shared/components/DataTable'
 
 export default function TrainingRecordTable({

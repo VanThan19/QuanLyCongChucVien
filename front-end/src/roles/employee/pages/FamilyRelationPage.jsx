@@ -5,7 +5,7 @@ import { useToast } from '@/shared/toast/ToastContext'
 import { useProfileStatus } from '../hooks/useProfileStatus'
 import ProfileLockBanner from '../components/ProfileLockBanner'
 import { useAuth } from '@/shared/auth/useAuth'
-import { resolveEmployeeId } from '../api/personalProfileApi'
+import { resolveEmployeeId } from '@/shared/api/personalProfileApi'
 import {
   createFamilyRelation,
   deleteFamilyRelation,
@@ -14,7 +14,7 @@ import {
 } from '../api/familyRelationApi'
 import FamilyMemberForm from '../components/FamilyMemberForm'
 import FamilyMemberTable from '../components/FamilyMemberTable'
-import { familyGroups, sortFamilyMembers } from '../data/familyRelations'
+import { familyGroups, sortFamilyMembers } from '@/shared/data/familyRelations'
 
 const emptyDraft = {
   id: '',

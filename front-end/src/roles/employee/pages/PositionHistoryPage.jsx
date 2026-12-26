@@ -5,7 +5,7 @@ import { useToast } from '@/shared/toast/ToastContext'
 import { useProfileStatus } from '../hooks/useProfileStatus'
 import ProfileLockBanner from '../components/ProfileLockBanner'
 import { useAuth } from '@/shared/auth/useAuth'
-import { resolveEmployeeId } from '../api/personalProfileApi'
+import { resolveEmployeeId } from '@/shared/api/personalProfileApi'
 import {
   createPositionHistory,
   deletePositionHistory,
@@ -14,7 +14,7 @@ import {
 } from '../api/positionHistoryApi'
 import PositionHistoryForm from '../components/PositionHistoryForm'
 import PositionHistoryTable from '../components/PositionHistoryTable'
-import { sortPositionRecords } from '../data/positionHistory'
+import { sortPositionRecords } from '@/shared/data/positionHistory'
 
 const emptyDraft = {
   id: '',

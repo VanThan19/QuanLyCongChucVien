@@ -1,5 +1,5 @@
 import { Loader2 } from 'lucide-react'
-import { fileExtension, formatUploadDate } from '../data/digitalFiles'
+import { fileExtension, formatUploadDate } from '@/shared/data/digitalFiles'
 import { TABLE_CLASSES } from '@/shared/components/DataTable'
 
 export default function DigitalFileTable({

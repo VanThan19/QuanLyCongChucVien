@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { ArrowRightLeft, X, AlertTriangle, Building2, CheckCircle2 } from 'lucide-react'
-import { transferEmployee } from '../api/hrManagerApi'
+import { transferEmployee } from '@/shared/api/hrManagerApi'
 
 // Ngày theo giờ máy, dạng yyyy-MM-dd
 const today = () => new Date().toLocaleDateString('en-CA')

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/shared/auth/useAuth'
-import { fetchPortraitBlob } from '../api/personalProfileApi'
+import { fetchPortraitBlob } from '@/shared/api/personalProfileApi'
 
 const STORED_PORTRAIT = /^\/api\/employees\/(\d+)\/portrait/
 
