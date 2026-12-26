@@ -180,12 +180,11 @@ export default function SupplementRequestModal({
             </p>
           ) : null}
 
-          {initialValues?.sampleData ? (
+          {initialValues?.fromAi ? (
             <p className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
-                Các ô dưới đây đang điền sẵn <strong>dữ liệu mẫu</strong>, không phải nội dung văn bằng của bạn. Hãy
-                sửa lại theo bản gốc trước khi gửi.
+                Các ô dưới đây do <strong>AI đọc từ tệp</strong>, có thể sai. Hãy đối chiếu với bản gốc trước khi gửi.
               </span>
             </p>
           ) : null}

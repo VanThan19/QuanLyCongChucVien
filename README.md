@@ -303,3 +303,12 @@ Mỗi Task quy định rõ ràng:
 - **GitHub:** [https://github.com/VanThan19](https://github.com/VanThan19)
 - **Mã nguồn dự án:** [https://github.com/VanThan19/QuanLyCongChucVien](https://github.com/VanThan19/QuanLyCongChucVien)
 
+## Trợ lý AI (tùy chọn)
+
+Quét văn bằng, nhận định báo cáo đơn vị và hỏi đáp quy định dùng Google Gemini. Tạo khóa tại https://aistudio.google.com/apikey, ghi vào `back-end/cong-vien-chuc/ai-key.local` (git bỏ qua tệp này) rồi khởi động lại backend:
+
+```properties
+app.ai.api-key=KHÓA_CỦA_BẠN
+```
+
+Ở mức miễn phí, Google có thể dùng nội dung gửi lên để cải thiện sản phẩm, nên chỉ thử bằng văn bằng giả. Hỏi đáp chỉ trả lời theo `src/main/resources/ai/quy-dinh.md`.

@@ -24,23 +24,32 @@ import org.springframework.web.multipart.MultipartFile;
 public class AiAssistantController {
 
     private final AiAssistantService aiAssistantService;
+    private final com.vanthan.congvienchuc.service.RegulationAssistantService regulationAssistantService;
 
     @PostMapping(value = "/parse-certificate", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('EMPLOYEE', 'UNIT_MANAGER', 'HR_OFFICER', 'HR_MANAGER', 'ADMIN')")
     @Operation(summary = "Quét & Bóc tách thông tin văn bằng / chứng chỉ bằng AI")
     public ResponseEntity<AiCertificateParseResult> parseCertificate(
-            @RequestPart(value = "file", required = false) MultipartFile file,
-            @RequestParam(value = "sampleType", required = false) String sampleType,
-            @RequestParam(value = "ocrText", required = false) String ocrText) {
-        return ResponseEntity.ok(aiAssistantService.parseCertificateDocument(file, sampleType, ocrText));
+            @RequestPart("file") MultipartFile file) {
+        return ResponseEntity.ok(aiAssistantService.parseCertificateDocument(file));
+    }
+
+    @PostMapping("/ask")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Hỏi đáp quy định công chức, viên chức")
+    public ResponseEntity<java.util.Map<String, String>> ask(
+            @org.springframework.web.bind.annotation.RequestBody java.util.Map<String, String> body) {
+        return ResponseEntity.ok(java.util.Map.of(
+                "answer", regulationAssistantService.answer(body.get("question"))));
     }
 
     @GetMapping("/unit-executive-report")
     @PreAuthorize("hasAnyRole('UNIT_MANAGER', 'HR_MANAGER')")
     @Operation(summary = "Trợ lý AI phân tích chiến lược đội ngũ và tự động sinh Báo cáo tổng kết đơn vị")
     public ResponseEntity<AiUnitReportDTO> getUnitExecutiveReport(
-            @RequestParam(required = false) Integer year) {
-        return ResponseEntity.ok(aiAssistantService.generateUnitExecutiveReport(year));
+            @RequestParam(required = false) Integer year,
+            @RequestParam(defaultValue = "false") boolean analysis) {
+        return ResponseEntity.ok(aiAssistantService.generateUnitExecutiveReport(year, analysis));
     }
 }
 

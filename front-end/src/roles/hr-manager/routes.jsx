@@ -2,12 +2,16 @@ import HrOfficerHome from '@/roles/hr-officer/pages/HrOfficerHome'
 import HrManagerHome from './pages/HrManagerHome'
 import RemindersPage from '@/shared/pages/RemindersPage'
 import EmployeeImportPage from '@/shared/pages/EmployeeImportPage'
+import RegulationQaPage from '@/shared/pages/RegulationQaPage'
+import DataCheckPage from '@/shared/pages/DataCheckPage'
 
 export const hrManagerRoutes = {
   path: 'hr-manager',
   children: [
     { index: true, element: <HrManagerHome /> },
+    { path: 'soat-ho-so', element: <DataCheckPage /> },
     { path: 'nhap-excel', element: <EmployeeImportPage /> },
+    { path: 'hoi-dap', element: <RegulationQaPage /> },
     { path: 'nhac-viec', element: <RemindersPage /> },
     // Trưởng phòng TCCB dùng chung màn hình nghiệp vụ với cán bộ nhân sự
     {
@@ -21,6 +25,7 @@ export const boardRoutes = {
   path: 'board',
   children: [
     { index: true, element: <HrManagerHome board /> },
+    { path: 'hoi-dap', element: <RegulationQaPage /> },
     { path: 'nhac-viec', element: <RemindersPage /> },
   ],
 }

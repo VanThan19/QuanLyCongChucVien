@@ -1,50 +1,24 @@
-/**
- * Gọi API bóc tách văn bằng / chứng chỉ bằng AI
- * @param {File|null} file - Tệp ảnh hoặc PDF tải lên
- * @param {string|null} sampleType - Loại chứng chỉ mẫu demo: IELTS, MASTER, DOCTOR, POLITICAL_THEORY, MANAGEMENT
- * @param {string} token
- * @param {AbortSignal} signal
- */
-export async function parseCertificateWithAi(file, sampleType, token, signal, ocrText) {
+import { ApiError } from '@/shared/auth/authApi';
+
+/** Đọc văn bằng bằng AI: POST /api/ai/parse-certificate (ảnh hoặc PDF) */
+export async function parseCertificateWithAi(file, token) {
   const formData = new FormData();
-  if (file) {
-    formData.append('file', file);
-  }
-  if (sampleType) {
-    formData.append('sampleType', sampleType);
-  }
-  if (ocrText) {
-    formData.append('ocrText', ocrText);
-  }
+  formData.append('file', file);
 
-  const url = sampleType
-    ? `/api/ai/parse-certificate?sampleType=${encodeURIComponent(sampleType)}`
-    : '/api/ai/parse-certificate';
-
-  const headers = {};
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
+  let response;
+  try {
+    response = await fetch('/api/ai/parse-certificate', {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: formData,
+    });
+  } catch {
+    throw new ApiError('Không thể kết nối máy chủ. Vui lòng thử lại.', 0);
   }
 
-  const response = await fetch(url, {
-    method: 'POST',
-    headers,
-    body: formData,
-    signal,
-  });
-
+  const data = await response.json().catch(() => null);
   if (!response.ok) {
-    const text = await response.text();
-    let msg = 'Không thể quét văn bằng bằng AI';
-    try {
-      const data = JSON.parse(text);
-      msg = data.detail || data.message || data.title || data.error || msg;
-    } catch {
-      if (text) msg = text;
-    }
-    throw new Error(msg);
+    throw new ApiError(data?.detail || data?.title || 'Không đọc được văn bằng.', response.status);
   }
-
-  return await response.json();
+  return data;
 }
-

@@ -1,10 +1,8 @@
 import { apiRequest } from '@/shared/api/http';
 
 /**
- * Lấy Báo cáo phân tích chiến lược đội ngũ & Dự báo hưu trí từ Trợ lý AI
+ * Báo cáo đơn vị. analysis=true thì máy chủ gửi số liệu tổng hợp cho AI viết phần nhận định.
  */
-export async function fetchUnitExecutiveReport(year, token, signal) {
-  const url = year ? `/api/ai/unit-executive-report?year=${year}` : '/api/ai/unit-executive-report';
-  return await apiRequest(url, { token, signal });
+export async function fetchUnitExecutiveReport(year, token, signal, analysis = false) {
+  return await apiRequest(`/api/ai/unit-executive-report?year=${year}&analysis=${analysis}`, { token, signal });
 }
-

@@ -76,6 +76,8 @@ export default function AppMasterLayout() {
               { label: 'Thẩm định Bổ sung Lý lịch', to: '/hr-manager', icon: FileText, hash: '#requests' },
               { label: 'Nhắc việc đến hạn', to: '/hr-manager/nhac-viec', icon: Calendar },
               { label: 'Nhập cán bộ từ Excel', to: '/hr-manager/nhap-excel', icon: FileText },
+              { label: 'Soát mâu thuẫn hồ sơ', to: '/hr-manager/soat-ho-so', icon: FileCheck },
+              { label: 'Hỏi đáp quy định', to: '/hr-manager/hoi-dap', icon: Sparkles },
             ],
           },
           {
@@ -98,6 +100,7 @@ export default function AppMasterLayout() {
               { label: 'Danh bạ Cán bộ', to: '/board', icon: Users, hash: '#employees' },
               { label: 'Phê duyệt Đánh giá', to: '/board', icon: Award, hash: '#evaluations' },
               { label: 'Nhắc việc đến hạn', to: '/board/nhac-viec', icon: Calendar },
+              { label: 'Hỏi đáp quy định', to: '/board/hoi-dap', icon: Sparkles },
             ],
           },
         ]
@@ -111,6 +114,7 @@ export default function AppMasterLayout() {
               { label: 'Xét duyệt Bổ sung Lý lịch', to: '/unit-manager', icon: FileText, hash: '#requests' },
               { label: 'Báo cáo & Tổng hợp AI', to: '/unit-manager', icon: Sparkles, hash: '#ai-report' },
               { label: 'Nhắc việc đến hạn', to: '/unit-manager/nhac-viec', icon: Calendar },
+              { label: 'Hỏi đáp quy định', to: '/unit-manager/hoi-dap', icon: Sparkles },
             ],
           },
         ]
@@ -127,6 +131,8 @@ export default function AppMasterLayout() {
               { label: 'Nhật ký lưu vết', to: '/hr-officer', icon: Shield, hash: '#audit-trail' },
               { label: 'Nhắc việc đến hạn', to: '/hr-officer/nhac-viec', icon: Calendar },
               { label: 'Nhập cán bộ từ Excel', to: '/hr-officer/nhap-excel', icon: FileText },
+              { label: 'Soát mâu thuẫn hồ sơ', to: '/hr-officer/soat-ho-so', icon: FileCheck },
+              { label: 'Hỏi đáp quy định', to: '/hr-officer/hoi-dap', icon: Sparkles },
             ],
           },
         ]
@@ -156,7 +162,9 @@ export default function AppMasterLayout() {
             label: 'NGHIỆP VỤ',
             items: [
               { label: 'Lương & Thi đua', to: '/employee/ho-so-ca-nhan/luong-thi-dua', icon: BarChart3 },
+              { label: 'Lộ trình của tôi', to: '/employee/lo-trinh', icon: Calendar },
               { label: 'Yêu cầu bổ sung lý lịch', to: '/employee/ho-so-ca-nhan/bo-sung-ly-lich', icon: FileEdit },
+              { label: 'Hỏi đáp quy định', to: '/employee/hoi-dap', icon: Sparkles },
             ],
           },
           {

@@ -134,15 +134,18 @@ export default function StaffRecordSupplementPage() {
     setErrorMessage('')
     setAiInitialValues({
       field: 'Quá trình đào tạo',
-      sampleData: true,
+      fromAi: true,
       data: {
         certificate: parsedResult.certificateName || '',
         schoolName: parsedResult.issuer || '',
         major: parsedResult.major || '',
         toDate: parsedResult.issueDate || '',
-        notes: `Số hiệu: ${parsedResult.certificateNumber}. Xếp loại: ${parsedResult.degreeClassification}.`,
+        notes: [
+          parsedResult.certificateNumber && `Số hiệu: ${parsedResult.certificateNumber}.`,
+          parsedResult.degreeClassification && `Xếp loại: ${parsedResult.degreeClassification}.`,
+        ].filter(Boolean).join(' '),
       },
-      reason: `[DỮ LIỆU MẪU - chưa đối chiếu bản gốc] Bổ sung văn bằng / chứng chỉ.${mismatchFlag}`,
+      reason: `Bổ sung văn bằng / chứng chỉ (AI đọc từ tệp, đã kiểm tra lại).${mismatchFlag}`,
     })
     setIsModalOpen(true)
   }
@@ -203,10 +206,10 @@ export default function StaffRecordSupplementPage() {
               disabled={loading || !employeeId}
               onClick={() => setIsAiModalOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-              title="Bản thử nghiệm: trả về dữ liệu mẫu, chưa đọc nội dung văn bằng"
+              title="Gửi ảnh hoặc PDF tới Google Gemini để đọc, bạn kiểm tra lại trước khi gửi"
             >
               <Sparkles className="h-3.5 w-3.5 text-blue-700" aria-hidden="true" />
-              <span>Quét văn bằng (dữ liệu mẫu)</span>
+              <span>Quét văn bằng bằng AI</span>
             </button>
             <button
               type="button"

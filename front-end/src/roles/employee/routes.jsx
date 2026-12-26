@@ -12,11 +12,15 @@ import WorkHistoryPage from './pages/WorkHistoryPage'
 import PersonalProfile from './pages/PersonalProfile'
 import ProfileSectionPage from './pages/ProfileSectionPage'
 import SalaryAndEvaluationPage from './pages/SalaryAndEvaluationPage'
+import RegulationQaPage from '@/shared/pages/RegulationQaPage'
+import RoadmapPage from './pages/RoadmapPage'
 
 export const employeeRoutes = {
   path: 'employee',
   children: [
     { index: true, element: <Navigate to="ho-so-ca-nhan" replace /> },
+    { path: 'hoi-dap', element: <RegulationQaPage /> },
+    { path: 'lo-trinh', element: <RoadmapPage /> },
     { path: 'tai-khoan', element: <AccountInfoPage /> },
     { path: 'thong-tin-tai-khoan', element: <AccountInfoPage /> },
     { path: 'ho-so-ca-nhan', element: <PersonalProfile /> },

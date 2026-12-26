@@ -211,6 +211,28 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService {
         return record.getCategory() == null ? "" : record.getCategory().trim().toLowerCase();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public PayRiseForecast forecastPayRise(EmployeeProfile emp) {
+        List<SalaryHistory> histories = salaryHistoryRepository.findByEmployeeIdOrderByMonthYearDesc(emp.getEmployeeId());
+        SalaryHistory latest = histories.isEmpty() ? null : histories.get(0);
+        String rankCode = latest != null && latest.getRankCode() != null && !latest.getRankCode().isBlank()
+                ? latest.getRankCode() : emp.getRankCode();
+        RankSpec spec = resolveRankSpec(rankCode, emp.getCivilServiceRank(),
+                latest != null ? latest.getCoefficient() : null);
+        // Chưa có lịch sử lương thì ước tính như danh sách đến hạn: từ ngày bổ nhiệm ngạch hoặc ngày tuyển dụng
+        LocalDate gradeStart = latest != null ? gradeStartDate(latest, histories)
+                : emp.getRankAppointmentDate() != null ? emp.getRankAppointmentDate() : emp.getRecruitmentDate();
+        if (gradeStart == null) {
+            return null;
+        }
+        String digits = latest == null || latest.getGrade() == null ? "" : latest.getGrade().replaceAll("[^0-9]", "");
+        boolean atMaxGrade = !digits.isEmpty() && Integer.parseInt(digits) >= spec.maxGrade();
+        Postponement postponement = postponementSince(emp, gradeStart);
+        return new PayRiseForecast(gradeStart, spec.rankName(), spec.cycleYears(), atMaxGrade,
+                postponement.months(), postponement.note(), postponement.dismissed());
+    }
+
     /**
      * Ngày bắt đầu hưởng bậc lương của một mốc. Mốc chỉ ghi thêm phụ cấp hoặc cập nhật lại mức đang hưởng
      * vẫn cùng ngạch, cùng bậc nên không làm thời gian giữ bậc tính lại từ đầu.
