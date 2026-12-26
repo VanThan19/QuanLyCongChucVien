@@ -225,7 +225,6 @@ QuanLyCongChucVien/
 │   ├── package.json
 │   └── vite.config.js
 ├── CSDL.sql                          # Kịch bản DDL/DML khởi tạo cơ sở dữ liệu SQL Server
-├── CSDL_them_loai_can_bo.sql         # Nâng cấp cơ sở dữ liệu tạo trước ngày 23/12/2026
 ├── ERD_DIAGRAM.md                    # Tài liệu Sơ đồ thực thể quan hệ chi tiết
 ├── PROJECT_TASKS_ISSUES.md           # Bảng phân rã 28 Task = 28 Issue chi tiết
 └── README.md                         # Tài liệu giới thiệu tổng quan dự án
@@ -238,7 +237,7 @@ QuanLyCongChucVien/
 ### 5.1. Khởi tạo Cơ sở dữ liệu SQL Server
 1. Mở công cụ **SQL Server Management Studio (SSMS)** hoặc **Azure Data Studio**.
 2. Kết nối tới SQL Server instance của bạn (ví dụ: `localhost`).
-3. Mở tệp tin `CSDL.sql` và bấm **Execute (F5)** để tự động tạo cơ sở dữ liệu `QuanLyCongChuc`, các bảng và dữ liệu mẫu (10 đơn vị, 5 vai trò).
+3. Mở tệp tin `CSDL.sql` và bấm **Execute (F5)** để tự động tạo cơ sở dữ liệu `QuanLyCongChuc`, các bảng và dữ liệu mẫu (10 đơn vị, 6 vai trò). Đã có cơ sở dữ liệu từ bản cũ thì cũng chạy lại chính tệp này để nâng cấp, dữ liệu được giữ nguyên.
 
 ### 5.2. Chạy ứng dụng Backend (Spring Boot)
 1. Mở thư mục `back-end/cong-vien-chuc`.

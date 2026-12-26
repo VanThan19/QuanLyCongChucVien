@@ -3,6 +3,7 @@
 -- DATABASE QUAN LY CONG CHUC, VIEN CHUC
 -- SQL SERVER + SPRING BOOT + REACT
 -- PHIEN BAN DA CHINH SUA
+-- Dung chung cho tao moi va nang cap: chay lai nhieu lan khong loi, khong mat du lieu.
 -- =========================================================
 
 IF DB_ID(N'QuanLyCongChuc') IS NULL
@@ -18,6 +19,7 @@ GO
 -- 1. BANG DON VI
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.Units', N'U') IS NULL
 CREATE TABLE Units (
     UnitId INT IDENTITY(1,1) PRIMARY KEY,
     UnitCode VARCHAR(20) NOT NULL UNIQUE,
@@ -32,6 +34,7 @@ GO
 -- 2. BANG VAI TRO
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.Roles', N'U') IS NULL
 CREATE TABLE Roles (
     RoleId INT IDENTITY(1,1) PRIMARY KEY,
     RoleCode VARCHAR(30) NOT NULL UNIQUE,
@@ -45,6 +48,7 @@ GO
 -- 3. BANG TAI KHOAN
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.Users', N'U') IS NULL
 CREATE TABLE Users (
     UserId INT IDENTITY(1,1) PRIMARY KEY,
     UnitId INT NULL,
@@ -68,6 +72,7 @@ GO
 -- 4. MOT TAI KHOAN CO THE CO NHIEU VAI TRO
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.UserRoles', N'U') IS NULL
 CREATE TABLE UserRoles (
     UserId INT NOT NULL,
     RoleId INT NOT NULL,
@@ -87,6 +92,7 @@ GO
 -- 5. BANG HO SO LY LICH CHINH
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.EmployeeProfiles', N'U') IS NULL
 CREATE TABLE EmployeeProfiles (
     EmployeeId INT IDENTITY(1,1) PRIMARY KEY,
 
@@ -244,6 +250,7 @@ GO
 -- 6. LIEN KET TAI KHOAN VOI HO SO CA NHAN
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.UserEmployeeLinks', N'U') IS NULL
 CREATE TABLE UserEmployeeLinks (
     UserId INT NOT NULL PRIMARY KEY,
     EmployeeId INT NOT NULL UNIQUE,
@@ -263,6 +270,7 @@ GO
 -- Da doi FromDate, ToDate sang DATE
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.TrainingHistories', N'U') IS NULL
 CREATE TABLE TrainingHistories (
     TrainingId INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -292,6 +300,7 @@ GO
 -- 8. QUA TRINH CONG TAC
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.WorkHistories', N'U') IS NULL
 CREATE TABLE WorkHistories (
     WorkId INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -320,6 +329,7 @@ GO
 -- 9. QUAN HE GIA DINH
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.FamilyRelations', N'U') IS NULL
 CREATE TABLE FamilyRelations (
     RelationId INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -357,6 +367,7 @@ GO
 -- Vi du: 2026-10-01
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.SalaryHistories', N'U') IS NULL
 CREATE TABLE SalaryHistories (
     SalaryHistoryId INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -389,6 +400,7 @@ GO
 -- 11. LICH SU CHUC VU
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.PositionHistories', N'U') IS NULL
 CREATE TABLE PositionHistories (
     PositionHistoryId INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -419,6 +431,7 @@ GO
 -- FileUrl co the la duong dan luu tru hoac URL
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.ProfileAttachments', N'U') IS NULL
 CREATE TABLE ProfileAttachments (
     AttachmentId BIGINT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -449,6 +462,7 @@ GO
 -- 13. YEU CAU BO SUNG / CAP NHAT LY LICH
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.ProfileUpdateRequests', N'U') IS NULL
 CREATE TABLE ProfileUpdateRequests (
     RequestId BIGINT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -501,6 +515,7 @@ GO
 -- 14. NHAT KY HOAT DONG HE THONG
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.AuditLogs', N'U') IS NULL
 CREATE TABLE AuditLogs (
     AuditLogId BIGINT IDENTITY(1,1) PRIMARY KEY,
     UserId INT NULL,
@@ -521,6 +536,7 @@ GO
 -- 15. HOP DONG LAM VIEC / LAO DONG
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.Contracts', N'U') IS NULL
 CREATE TABLE Contracts (
     ContractId INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -548,6 +564,7 @@ GO
 -- RecordType: REWARD (khen thuong) hoac DISCIPLINE (ky luat)
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.DisciplineAndRewards', N'U') IS NULL
 CREATE TABLE DisciplineAndRewards (
     RecordId INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -572,6 +589,7 @@ GO
 -- 17. NGOAI NGU
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.ForeignLanguages', N'U') IS NULL
 CREATE TABLE ForeignLanguages (
     LanguageId INT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -592,6 +610,7 @@ GO
 -- Moi can bo chi co mot ket qua trong mot nam
 -- =========================================================
 
+IF OBJECT_ID(N'dbo.StaffEvaluations', N'U') IS NULL
 CREATE TABLE StaffEvaluations (
     EvaluationId BIGINT IDENTITY(1,1) PRIMARY KEY,
     EmployeeId INT NOT NULL,
@@ -646,11 +665,59 @@ CREATE TABLE StaffEvaluations (
 GO
 
 -- =========================================================
+-- NANG CAP CO SO DU LIEU TAO TU PHIEN BAN CU
+-- CSDL tao moi da co san, cac lenh duoi day khong doi gi.
+-- Sau khi nang cap, ho so chua co muc Cong chuc / Vien chuc thi chon tren web.
+-- =========================================================
+
+IF COL_LENGTH(N'dbo.EmployeeProfiles', N'LeaveType') IS NULL
+    ALTER TABLE dbo.EmployeeProfiles ADD LeaveType NVARCHAR(20) NULL;
+GO
+
+IF COL_LENGTH(N'dbo.EmployeeProfiles', N'LeaveDate') IS NULL
+    ALTER TABLE dbo.EmployeeProfiles ADD LeaveDate DATE NULL;
+GO
+
+IF COL_LENGTH(N'dbo.EmployeeProfiles', N'LeaveDecisionNumber') IS NULL
+    ALTER TABLE dbo.EmployeeProfiles ADD LeaveDecisionNumber NVARCHAR(100) NULL;
+GO
+
+IF COL_LENGTH(N'dbo.EmployeeProfiles', N'StaffCategory') IS NULL
+    ALTER TABLE dbo.EmployeeProfiles
+        ADD StaffCategory NVARCHAR(20) NULL
+            CONSTRAINT CK_EmployeeProfiles_StaffCategory
+            CHECK (StaffCategory IN (N'CONG_CHUC', N'VIEN_CHUC'));
+GO
+
+-- Ma bat dau bang "V." la ma chuc danh nghe nghiep, chi vien chuc moi co
+UPDATE dbo.EmployeeProfiles
+SET StaffCategory = N'VIEN_CHUC'
+WHERE StaffCategory IS NULL AND RankCode LIKE N'V.%';
+GO
+
+IF COL_LENGTH(N'dbo.StaffEvaluations', N'GeneralScore') IS NULL
+    ALTER TABLE dbo.StaffEvaluations ADD GeneralScore DECIMAL(5,2) NULL;
+GO
+
+IF COL_LENGTH(N'dbo.StaffEvaluations', N'ResultScore') IS NULL
+    ALTER TABLE dbo.StaffEvaluations ADD ResultScore DECIMAL(5,2) NULL;
+GO
+
+IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_StaffEvaluations_Status')
+    ALTER TABLE dbo.StaffEvaluations DROP CONSTRAINT CK_StaffEvaluations_Status;
+GO
+
+ALTER TABLE dbo.StaffEvaluations ADD CONSTRAINT CK_StaffEvaluations_Status
+    CHECK (Status IN (N'DRAFT', N'SUBMITTED', N'REVIEWED', N'REJECTED', N'APPROVED'));
+GO
+
+-- =========================================================
 -- 19. DU LIEU MAU VAI TRO
 -- =========================================================
 
 INSERT INTO Roles (RoleCode, RoleName, Description)
-VALUES
+SELECT V.RoleCode, V.RoleName, V.Description
+FROM (VALUES
 (
     'BOARD',
     N'Ban Giám hiệu',
@@ -680,29 +747,34 @@ VALUES
     'EMPLOYEE',
     N'Cán bộ',
     N'Xem hồ sơ cá nhân và gửi yêu cầu cập nhật'
-);
+)
+) AS V (RoleCode, RoleName, Description)
+WHERE NOT EXISTS (SELECT 1 FROM Roles R WHERE R.RoleCode = V.RoleCode);
 GO
 
 -- =========================================================
 -- 20. TAO 10 DON VI MAU
 -- =========================================================
 
-DECLARE @i INT = 1;
-DECLARE @UnitCode VARCHAR(20);
-
-WHILE @i <= 10
+IF NOT EXISTS (SELECT 1 FROM Units)
 BEGIN
-    SET @UnitCode =
-        'DV' + RIGHT('00' + CAST(@i AS VARCHAR(2)), 2);
+    DECLARE @i INT = 1;
+    DECLARE @UnitCode VARCHAR(20);
 
-    INSERT INTO Units (UnitCode, UnitName, Description)
-    VALUES (
-        @UnitCode,
-        CONCAT(N'Đơn vị ', @i),
-        CONCAT(N'Đơn vị mẫu số ', @i)
-    );
+    WHILE @i <= 10
+    BEGIN
+        SET @UnitCode =
+            'DV' + RIGHT('00' + CAST(@i AS VARCHAR(2)), 2);
 
-    SET @i = @i + 1;
+        INSERT INTO Units (UnitCode, UnitName, Description)
+        VALUES (
+            @UnitCode,
+            CONCAT(N'Đơn vị ', @i),
+            CONCAT(N'Đơn vị mẫu số ', @i)
+        );
+
+        SET @i = @i + 1;
+    END;
 END;
 GO
 
@@ -710,62 +782,77 @@ GO
 -- 21. CHI MUC TIM KIEM
 -- =========================================================
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_EmployeeProfiles_UnitId' AND object_id = OBJECT_ID(N'dbo.EmployeeProfiles'))
 CREATE INDEX IX_EmployeeProfiles_UnitId
 ON EmployeeProfiles(UnitId);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_EmployeeProfiles_BirthName' AND object_id = OBJECT_ID(N'dbo.EmployeeProfiles'))
 CREATE INDEX IX_EmployeeProfiles_BirthName
 ON EmployeeProfiles(BirthName);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_EmployeeProfiles_IsDeleted' AND object_id = OBJECT_ID(N'dbo.EmployeeProfiles'))
 CREATE INDEX IX_EmployeeProfiles_IsDeleted
 ON EmployeeProfiles(IsDeleted);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_TrainingHistories_EmployeeId' AND object_id = OBJECT_ID(N'dbo.TrainingHistories'))
 CREATE INDEX IX_TrainingHistories_EmployeeId
 ON TrainingHistories(EmployeeId);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_WorkHistories_EmployeeId' AND object_id = OBJECT_ID(N'dbo.WorkHistories'))
 CREATE INDEX IX_WorkHistories_EmployeeId
 ON WorkHistories(EmployeeId);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_FamilyRelations_EmployeeId' AND object_id = OBJECT_ID(N'dbo.FamilyRelations'))
 CREATE INDEX IX_FamilyRelations_EmployeeId
 ON FamilyRelations(EmployeeId);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SalaryHistories_EmployeeId' AND object_id = OBJECT_ID(N'dbo.SalaryHistories'))
 CREATE INDEX IX_SalaryHistories_EmployeeId
 ON SalaryHistories(EmployeeId);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_PositionHistories_EmployeeId' AND object_id = OBJECT_ID(N'dbo.PositionHistories'))
 CREATE INDEX IX_PositionHistories_EmployeeId
 ON PositionHistories(EmployeeId);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Contracts_EmployeeId' AND object_id = OBJECT_ID(N'dbo.Contracts'))
 CREATE INDEX IX_Contracts_EmployeeId
 ON Contracts(EmployeeId);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_DisciplineAndRewards_EmployeeId' AND object_id = OBJECT_ID(N'dbo.DisciplineAndRewards'))
 CREATE INDEX IX_DisciplineAndRewards_EmployeeId
 ON DisciplineAndRewards(EmployeeId);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ForeignLanguages_EmployeeId' AND object_id = OBJECT_ID(N'dbo.ForeignLanguages'))
 CREATE INDEX IX_ForeignLanguages_EmployeeId
 ON ForeignLanguages(EmployeeId);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_StaffEvaluations_Unit_Year' AND object_id = OBJECT_ID(N'dbo.StaffEvaluations'))
 CREATE INDEX IX_StaffEvaluations_Unit_Year
 ON StaffEvaluations(UnitId, EvaluationYear);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ProfileAttachments_EmployeeId' AND object_id = OBJECT_ID(N'dbo.ProfileAttachments'))
 CREATE INDEX IX_ProfileAttachments_EmployeeId
 ON ProfileAttachments(EmployeeId);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_ProfileUpdateRequests_Status' AND object_id = OBJECT_ID(N'dbo.ProfileUpdateRequests'))
 CREATE INDEX IX_ProfileUpdateRequests_Status
 ON ProfileUpdateRequests(RequestStatus);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_AuditLogs_CreatedAt' AND object_id = OBJECT_ID(N'dbo.AuditLogs'))
 CREATE INDEX IX_AuditLogs_CreatedAt
 ON AuditLogs(CreatedAt);
 GO
