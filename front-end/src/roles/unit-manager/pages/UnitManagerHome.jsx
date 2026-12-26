@@ -1,13 +1,8 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Users, Search,
-  Filter, X, CheckCircle2,
-  RefreshCw, ChevronLeft, ChevronRight, AlertCircle,
-  Award, Check, FileSpreadsheet,
-  FileCheck, Clock, ArrowRight, Sparkles,
-  Unlock, Lock, CheckSquare, Building2
-} from 'lucide-react';
+  Search, Filter, X, CheckCircle2, RefreshCw, ChevronLeft, ChevronRight, AlertCircle, Check, FileSpreadsheet, FileCheck, Clock, ArrowRight, Unlock, Lock, CheckSquare, Building2,
+} from 'lucide-react'
 import { useAuth } from '@/shared/auth/useAuth';
 import EnterpriseHeader from '@/shared/components/EnterpriseHeader';
 import LoadError from '@/shared/components/LoadError';
@@ -27,6 +22,8 @@ import {
   bulkUnlockProfileEdit,
   bulkLockProfileEdit,
 } from '../api/unitEmployeeApi';
+import { formatDateTime, formatDay } from '@/shared/utils/date'
+import { confirmDialog } from '@/shared/utils/confirmDialog'
 
 const getInitials = (fullName = '') => {
   if (!fullName) return 'CB';
@@ -558,7 +555,7 @@ export default function UnitManagerHome() {
       confirmMsg = `Bạn có chắc chắn muốn KHÓA NGAY quyền chỉnh sửa của TOÀN BỘ cán bộ trong đơn vị?`;
     }
 
-    if (!window.confirm(confirmMsg)) return;
+    if (!(await confirmDialog(confirmMsg, { danger: true }))) return;
 
     setSubmittingUnlock(true);
     try {
@@ -594,7 +591,7 @@ export default function UnitManagerHome() {
 
   const handleBulkLockSelected = async () => {
     if (selectedStaffIds.length === 0) return;
-    if (!window.confirm(`Bạn có chắc chắn muốn KHÓA NGAY quyền chỉnh sửa của ${selectedStaffIds.length} cán bộ đã chọn?`)) return;
+    if (!(await confirmDialog(`Bạn có chắc chắn muốn KHÓA NGAY quyền chỉnh sửa của ${selectedStaffIds.length} cán bộ đã chọn?`, { danger: true }))) return;
     try {
       const res = await bulkLockProfileEdit({ employeeIds: selectedStaffIds }, token);
       showToast(res?.message || `Đã khóa quyền chỉnh sửa cho ${selectedStaffIds.length} cán bộ!`);
@@ -644,7 +641,7 @@ export default function UnitManagerHome() {
       {/* ==================== 1. TIÊU ĐỀ ĐƠN VỊ GỌN ==================== */}
       <EnterpriseHeader
         title={`${unitInfo?.unitCode || `DV${String(user?.unitId || 1).padStart(2, '0')}`} — ${unitInfo?.unitName || user?.unitName || 'Đơn vị quản lý'}`}
-        subtitle={`Trưởng đơn vị: ${user?.fullName || 'Trưởng đơn vị'} (@${user?.username || 'unit_manager'}) • Quản lý nhân sự, đánh giá xếp loại & hồ sơ 2C-BNV`}
+        subtitle={`Trưởng đơn vị: ${user?.fullName || 'Trưởng đơn vị'} (@${user?.username || 'unit_manager'})`}
         actions={
           <>
             <button
@@ -706,62 +703,6 @@ export default function UnitManagerHome() {
           }
         />
 
-        {/* ==================== 3. SUB-TABS ==================== */}
-        <div className="flex items-center border-b border-gray-200 overflow-x-auto gap-0.5">
-          <button
-            onClick={() => handleTabChange('STAFF', '#staff')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'STAFF'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <Users className="w-3.5 h-3.5" />
-            <span>Danh Sách Cán Bộ ({totalElements})</span>
-          </button>
-
-          <button
-            onClick={() => handleTabChange('EVALUATION', '#evaluations')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'EVALUATION'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>Đánh Giá Thi Đua</span>
-          </button>
-
-          <button
-            onClick={() => handleTabChange('REQUESTS', '#requests')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'REQUESTS'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <FileCheck className="w-3.5 h-3.5" />
-            <span>Xét Duyệt Bổ Sung Lý Lịch</span>
-            {pendingRequestsCount > 0 && (
-              <span className="ml-1 px-1 rounded-[2px] text-[10px] bg-rose-700 text-white font-bold tabular-nums">
-                {pendingRequestsCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={() => handleTabChange('AI_REPORT', '#ai-report')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'AI_REPORT'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Báo Cáo &amp; Tổng Hợp AI</span>
-          </button>
-        </div>
-
         {/* ==================== 4. TAB 1: DANH SÁCH CÁN BỘ ==================== */}
         {activeTab === 'STAFF' && (
           <div className="space-y-2.5">
@@ -810,8 +751,8 @@ export default function UnitManagerHome() {
 
               {/* Lọc nhanh theo chức vụ, ngạch & nhóm đối tượng */}
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pt-2 border-t border-gray-200">
-                <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
-                  <span className="text-[11px] font-medium text-gray-400 flex items-center gap-1 shrink-0 mr-1">
+                <div className="flex flex-wrap items-center gap-1 min-w-0">
+                  <span className="text-xs font-medium text-gray-400 flex items-center gap-1 shrink-0 mr-1">
                     <Filter className="h-3 w-3" /> Lọc nhanh:
                   </span>
                   {[
@@ -828,7 +769,7 @@ export default function UnitManagerHome() {
                     <button
                       key={tab.id}
                       onClick={() => setQuickFilter(tab.id)}
-                      className={`px-2 py-0.5 rounded-md text-[11.5px] font-medium transition shrink-0 ${
+                      className={`px-2 py-0.5 rounded-md text-xs font-medium transition shrink-0 ${
                         quickFilter === tab.id
                           ? 'bg-blue-700 text-white'
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-gray-200'
@@ -949,7 +890,7 @@ export default function UnitManagerHome() {
                             type="checkbox"
                             checked={isAllSelected}
                             onChange={handleToggleSelectAll}
-                            className="h-3.5 w-3.5 rounded border-gray-300 text-blue-700 focus:ring-blue-700 cursor-pointer"
+                            className="h-3.5 w-3.5 rounded-md border-gray-300 text-blue-700 focus:ring-blue-700 cursor-pointer"
                             title="Chọn tất cả cán bộ trên trang này"
                           />
                         </th>
@@ -978,7 +919,7 @@ export default function UnitManagerHome() {
                                 checked={selectedStaffIds.includes(staff.employeeId)}
                                 disabled={staff.isSelf}
                                 onChange={() => handleToggleSelectStaff(staff.employeeId)}
-                                className="h-3.5 w-3.5 rounded border-gray-300 text-blue-700 focus:ring-blue-700 cursor-pointer"
+                                className="h-3.5 w-3.5 rounded-md border-gray-300 text-blue-700 focus:ring-blue-700 cursor-pointer"
                               />
                             </td>
                             <td className="px-2.5 py-2 text-center text-xs text-gray-500 font-mono tabular-nums border-r border-gray-200">
@@ -987,7 +928,7 @@ export default function UnitManagerHome() {
 
                             <td className={TABLE_CLASSES.td}>
                               <div className="flex items-center gap-2">
-                                <div className="h-6 w-6 shrink-0 rounded-sm flex items-center justify-center font-semibold text-[10px] bg-gray-100 border border-gray-300 text-gray-700">
+                                <div className="h-6 w-6 shrink-0 rounded-md flex items-center justify-center font-semibold text-xs bg-gray-100 border border-gray-300 text-gray-700">
                                   {initials}
                                 </div>
                                 <div className="min-w-0">
@@ -999,19 +940,19 @@ export default function UnitManagerHome() {
                                       {staff.fullName}
                                     </button>
                                     {staff.isPartyMember && (
-                                      <span className="rounded-sm bg-gray-100 px-1 py-0 text-[10px] font-medium text-gray-700 border border-gray-300" title="Đảng viên">
+                                      <span className="rounded-md bg-gray-100 px-1 py-0 text-xs font-medium text-gray-700 border border-gray-300" title="Đảng viên">
                                         ĐV
                                       </span>
                                     )}
                                   </div>
-                                  <div className="flex items-center gap-1.5 text-[11px] text-gray-500">
+                                  <div className="flex items-center gap-1.5 text-xs text-gray-500">
                                     <span className="font-mono">{staff.staffCode}</span>
                                     <span>•</span>
                                     <span>{staff.gender}</span>
                                     {staff.dateOfBirth && (
                                       <>
                                         <span>•</span>
-                                        <span>{new Date(staff.dateOfBirth).toLocaleDateString('vi-VN')}</span>
+                                        <span>{formatDay(staff.dateOfBirth)}</span>
                                       </>
                                     )}
                                   </div>
@@ -1021,12 +962,12 @@ export default function UnitManagerHome() {
 
                             <td className={`${TABLE_CLASSES.td} text-xs`}>
                               <p className="font-medium text-gray-800">{staff.position}</p>
-                              <span className="text-[11px] text-gray-500">{staff.rank}</span>
+                              <span className="text-xs text-gray-500">{staff.rank}</span>
                             </td>
 
                             <td className={`${TABLE_CLASSES.td} text-xs`}>
                               <span className="font-medium text-gray-800">{staff.education}</span>
-                              <p className="text-[11px] text-gray-500 truncate max-w-[200px]" title={staff.specialization}>
+                              <p className="text-xs text-gray-500 truncate max-w-[200px]" title={staff.specialization}>
                                 {staff.specialization}
                               </p>
                             </td>
@@ -1040,13 +981,13 @@ export default function UnitManagerHome() {
                                 <button
                                   type="button"
                                   onClick={() => handleOpenUnlockModal(staff)}
-                                  className="inline-block px-1.5 py-0 rounded-sm bg-amber-50 text-[11px] font-medium text-amber-800 border border-amber-300 leading-5 hover:bg-amber-100"
-                                  title={`Thời hạn mở: ${staff.editWindowUntil ? new Date(staff.editWindowUntil).toLocaleString('vi-VN') : ''}\nLý do: ${staff.editUnlockReason || '---'}`}
+                                  className="inline-block px-1.5 py-0 rounded-md bg-amber-50 text-xs font-medium text-amber-800 border border-amber-300 leading-5 hover:bg-amber-100"
+                                  title={`Thời hạn mở: ${staff.editWindowUntil ? formatDateTime(staff.editWindowUntil) : ''}\nLý do: ${staff.editUnlockReason || '---'}`}
                                 >
                                   Mở sửa ({staff.remainingDays > 0 ? `${staff.remainingDays}d` : `${staff.remainingHours || 0}h`})
                                 </button>
                               ) : (
-                                <span className="inline-block px-1.5 py-0 rounded-sm bg-gray-100 text-[11px] font-medium text-gray-700 border border-gray-300 leading-5">
+                                <span className="inline-block px-1.5 py-0 rounded-md bg-gray-100 text-xs font-medium text-gray-700 border border-gray-300 leading-5">
                                   {PROFILE_STATUS_LABELS[staff.status] || PROFILE_STATUS_LABELS.DRAFT}
                                 </span>
                               )}
@@ -1189,8 +1130,8 @@ export default function UnitManagerHome() {
                               <p className="font-medium text-gray-900">
                                 {req.requesterName || `CB${String(req.employeeId || '').padStart(3, '0')}`}
                               </p>
-                              <span className="text-[11px] text-gray-400">
-                                {req.createdAt ? new Date(req.createdAt).toLocaleString('vi-VN') : '---'}
+                              <span className="text-xs text-gray-400">
+                                {req.createdAt ? formatDateTime(req.createdAt) : '---'}
                               </span>
                             </td>
 
@@ -1203,7 +1144,7 @@ export default function UnitManagerHome() {
                                 {req.requestTitle || 'Đề nghị bổ sung thông tin'}
                               </button>
                               {req.requestDescription && (
-                                <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-2 max-w-xs">
+                                <p className="text-xs text-gray-500 mt-0.5 line-clamp-2 max-w-xs">
                                   {req.requestDescription}
                                 </p>
                               )}
@@ -1215,7 +1156,7 @@ export default function UnitManagerHome() {
                                   <span className="font-medium text-gray-700 block">
                                     {changes.field}
                                   </span>
-                                  <div className="flex items-center gap-1.5 text-[11px]">
+                                  <div className="flex items-center gap-1.5 text-xs">
                                     <span className="line-through text-gray-400 truncate max-w-[120px]">
                                       {changes.currentValue}
                                     </span>
@@ -1232,7 +1173,7 @@ export default function UnitManagerHome() {
 
                             <td className={`${TABLE_CLASSES.td} text-center`}>
                               <span
-                                className={`inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium border leading-5 ${
+                                className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border leading-5 ${
                                   isApproved
                                     ? 'bg-gray-800 text-white border-gray-800'
                                     : isRejected
@@ -1259,7 +1200,7 @@ export default function UnitManagerHome() {
                                     {isRequestTccbExclusive(req) ? (
                                       <span
                                         title="Thay đổi Lương, Chức vụ, CCCD, Khen thưởng/Kỷ luật hoặc Tuyển dụng thuộc thẩm quyền phê duyệt của Phòng TCCB"
-                                        className="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800"
+                                        className="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800"
                                       >
                                         Thẩm quyền TCCB
                                       </span>
@@ -1313,14 +1254,14 @@ export default function UnitManagerHome() {
 
       {/* ==================== 8. MODAL: XÉT DUYỆT / TỪ CHỐI YÊU CẦU ==================== */}
       {reviewModalOpen && selectedRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in">
-          <div className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-xl border border-slate-200 animate-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
+          <div className="relative w-full max-w-lg overflow-hidden rounded-md bg-white shadow-xl border border-slate-200">
             {/* Header */}
             <div className={`flex items-center justify-between border-b px-6 py-4 ${
               reviewAction === 'APPROVED' ? 'bg-emerald-50/80 border-emerald-100' : 'bg-rose-50/80 border-rose-100'
             }`}>
               <div className="flex items-center gap-2.5">
-                <div className={`flex h-9 w-9 items-center justify-center rounded-lg text-white font-bold ${
+                <div className={`flex h-9 w-9 items-center justify-center rounded-md text-white font-bold ${
                   reviewAction === 'APPROVED' ? 'bg-emerald-600' : 'bg-rose-600'
                 }`}>
                   {reviewAction === 'APPROVED' ? <Check className="h-5 w-5 stroke-[3]" /> : <X className="h-5 w-5 stroke-[3]" />}
@@ -1334,7 +1275,7 @@ export default function UnitManagerHome() {
               </div>
               <button
                 onClick={() => setReviewModalOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-slate-600"
+                className="rounded-md p-1.5 text-slate-400 hover:bg-white hover:text-slate-600"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1342,7 +1283,7 @@ export default function UnitManagerHome() {
 
             {/* Form review */}
             <form onSubmit={handleSubmitReview} className="p-6 space-y-4">
-              <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-2 text-xs">
+              <div className="bg-slate-50 p-3.5 rounded-md border border-slate-200/80 space-y-2 text-xs">
                 <p><span className="font-semibold text-slate-600">Cán bộ đề nghị:</span> <span className="font-bold text-slate-900 text-sm">{selectedRequest.requesterName}</span></p>
                 <p><span className="font-semibold text-slate-600">Tiêu đề:</span> <span className="font-medium text-slate-800">{selectedRequest.requestTitle}</span></p>
                 {selectedRequest.requestDescription && (
@@ -1364,12 +1305,12 @@ export default function UnitManagerHome() {
                       ? 'Nhập ý kiến thẩm định (VD: Đã đối chiếu văn bằng gốc hợp lệ, đồng ý cập nhật)...'
                       : 'Nêu rõ lý do từ chối (VD: Bản scan văn bằng bị mờ, cần bổ sung bản công chứng)...'
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/10"
+                  className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/10"
                 />
               </div>
 
               {reviewAction === 'APPROVED' && (
-                <div className="flex items-start gap-2 p-2.5 rounded-lg bg-emerald-50 text-emerald-800 text-xs border border-emerald-200">
+                <div className="flex items-start gap-2 p-2.5 rounded-md bg-emerald-50 text-emerald-800 text-xs border border-emerald-200">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
                   <span>Sau khi phê duyệt, dữ liệu mới sẽ được cập nhật trực tiếp vào hồ sơ lý lịch.</span>
                 </div>
@@ -1380,14 +1321,14 @@ export default function UnitManagerHome() {
                 <button
                   type="button"
                   onClick={() => setReviewModalOpen(false)}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  className="rounded-md border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
                   disabled={submittingReview}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold text-white shadow-xs transition disabled:opacity-50 ${
+                  className={`inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-bold text-white shadow-xs transition disabled:opacity-50 ${
                     reviewAction === 'APPROVED' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'
                   }`}
                 >
@@ -1412,15 +1353,15 @@ export default function UnitManagerHome() {
 
       {/* ==================== 8B. MODAL: MỞ / KHÓA CỔNG CHỈNH SỬA HỒ SƠ CÓ THỜI HẠN ==================== */}
       {unlockModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+          <div className="w-full max-w-lg rounded-md bg-white p-6 shadow-2xl border border-slate-100">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className={`p-2 rounded-xl ${
+                <div className={`p-2 rounded-md ${
                   unlockTargetMode === 'SINGLE' && selectedStaffForUnlock?.isEditWindowActive
                     ? 'bg-amber-100 text-amber-700'
                     : unlockTargetMode === 'ALL_UNIT'
-                    ? 'bg-indigo-100 text-indigo-700'
+                    ? 'bg-blue-100 text-blue-700'
                     : 'bg-blue-100 text-blue-700'
                 }`}>
                   {unlockTargetMode === 'SINGLE' && selectedStaffForUnlock?.isEditWindowActive ? (
@@ -1448,7 +1389,7 @@ export default function UnitManagerHome() {
               </div>
               <button
                 onClick={() => setUnlockModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
+                className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1456,24 +1397,24 @@ export default function UnitManagerHome() {
 
             <div className="mt-4 space-y-4">
               {unlockTargetMode === 'SINGLE' && selectedStaffForUnlock?.isEditWindowActive ? (
-                <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-900">
+                <div className="rounded-md border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-900">
                   <div className="flex items-center gap-2 font-bold text-amber-950">
                     <Clock className="h-4 w-4 text-amber-600 animate-spin" />
                     Cổng chỉnh sửa hiện đang MỞ
                   </div>
                   <p className="mt-1">
-                    Thời hạn đến: <strong>{new Date(selectedStaffForUnlock.editWindowUntil).toLocaleString('vi-VN')}</strong>
+                    Thời hạn đến: <strong>{formatDateTime(selectedStaffForUnlock.editWindowUntil)}</strong>
                     {selectedStaffForUnlock.remainingDays > 0 ? ` (Còn ${selectedStaffForUnlock.remainingDays} ngày)` : ` (Còn ${selectedStaffForUnlock.remainingHours || 0} giờ)`}.
                   </p>
                   {selectedStaffForUnlock.editUnlockReason && (
                     <p className="mt-0.5 text-slate-600">Lý do: &quot;{selectedStaffForUnlock.editUnlockReason}&quot;</p>
                   )}
-                  <p className="mt-2 text-[11px] text-amber-800">
+                  <p className="mt-2 text-xs text-amber-800">
                     Bạn có thể gia hạn thêm thời gian hoặc chủ động KHÓA NGAY bên dưới.
                   </p>
                 </div>
               ) : unlockTargetMode === 'ALL_UNIT' ? (
-                <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-900">
+                <div className="rounded-md border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-900">
                   <div className="flex items-center gap-2 font-bold text-amber-950">
                     <Building2 className="h-4 w-4 text-amber-700" />
                     Chế độ áp dụng toàn bộ đơn vị
@@ -1483,7 +1424,7 @@ export default function UnitManagerHome() {
                   </p>
                 </div>
               ) : unlockTargetMode === 'SELECTED' ? (
-                <div className="rounded-xl border border-blue-200 bg-blue-50/80 p-3.5 text-xs text-blue-900">
+                <div className="rounded-md border border-blue-200 bg-blue-50/80 p-3.5 text-xs text-blue-900">
                   <div className="flex items-center gap-2 font-bold text-blue-950">
                     <CheckSquare className="h-4 w-4 text-blue-700" />
                     Chế độ áp dụng cho cán bộ đã chọn ({selectedStaffIds.length} người)
@@ -1493,7 +1434,7 @@ export default function UnitManagerHome() {
                   </p>
                 </div>
               ) : (
-                <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-xs text-blue-800">
+                <div className="rounded-md border border-blue-100 bg-blue-50/60 p-3 text-xs text-blue-800">
                   Hồ sơ sau khi được duyệt sẽ khóa chỉnh sửa để đảm bảo tính pháp lý. Khi mở quyền này, cán bộ có thể trực tiếp cập nhật, bổ sung các thông tin trong hồ sơ. Sau khi hết thời hạn, hệ thống sẽ tự động khóa lại.
                 </div>
               )}
@@ -1509,7 +1450,7 @@ export default function UnitManagerHome() {
                       key={d}
                       type="button"
                       onClick={() => setUnlockDays(d)}
-                      className={`py-2 text-xs font-semibold rounded-lg border transition ${
+                      className={`py-2 text-xs font-semibold rounded-md border transition ${
                         unlockDays === d
                           ? 'border-blue-600 bg-blue-50 text-blue-700 ring-2 ring-blue-500/20'
                           : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -1531,7 +1472,7 @@ export default function UnitManagerHome() {
                   value={unlockReason}
                   onChange={(e) => setUnlockReason(e.target.value)}
                   placeholder="Ví dụ: Cập nhật bằng cấp, rà soát hồ sơ theo yêu cầu..."
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -1542,7 +1483,7 @@ export default function UnitManagerHome() {
                   type="button"
                   disabled={submittingUnlock}
                   onClick={handleLockNow}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition"
                 >
                   <Lock className="h-4 w-4" />
                   {submittingUnlock ? 'Đang khóa...' : 'Khóa cổng ngay'}
@@ -1552,7 +1493,7 @@ export default function UnitManagerHome() {
                   type="button"
                   disabled={submittingUnlock}
                   onClick={handleLockNow}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition"
                   title="Khóa ngay quyền sửa của toàn bộ đơn vị"
                 >
                   <Lock className="h-4 w-4" />
@@ -1565,7 +1506,7 @@ export default function UnitManagerHome() {
                   type="button"
                   disabled={submittingUnlock}
                   onClick={() => setUnlockModalOpen(false)}
-                  className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
+                  className="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
                 >
                   Đóng
                 </button>
@@ -1573,7 +1514,7 @@ export default function UnitManagerHome() {
                   type="button"
                   disabled={submittingUnlock}
                   onClick={handleConfirmUnlock}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 shadow-sm transition"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 shadow-sm transition"
                 >
                   <Unlock className="h-4 w-4" />
                   {submittingUnlock
@@ -1590,12 +1531,12 @@ export default function UnitManagerHome() {
 
       {/* ==================== 10. MODAL: XEM CHI TIẾT YÊU CẦU BỔ SUNG LÝ LỊCH ==================== */}
       {requestDetailModalOpen && detailRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs animate-in fade-in">
-          <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200 animate-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45">
+          <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-md bg-white shadow-2xl border border-slate-200">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/90 px-6 py-4 shrink-0">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs">
+                <div className="flex h-10 w-10 items-center justify-center rounded-md bg-blue-600 text-white shadow-xs">
                   <FileCheck className="h-5 w-5" />
                 </div>
                 <div>
@@ -1604,29 +1545,29 @@ export default function UnitManagerHome() {
                       Chi Tiết Đề Nghị Bổ Sung Lý Lịch #{detailRequest.requestId}
                     </h3>
                     {detailRequest.requestStatus === 'PENDING' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 border border-amber-200">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800 border border-amber-200">
                         Chờ duyệt
                       </span>
                     ) : detailRequest.requestStatus === 'APPROVED' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 border border-emerald-200">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-200">
                         Đã duyệt
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-800 border border-rose-200">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-800 border border-rose-200">
                         Từ chối
                       </span>
                     )}
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Cán bộ đề nghị: <strong className="text-slate-700">{detailRequest.requesterName || `CB${String(detailRequest.employeeId || '').padStart(3, '0')}`}</strong>
-                    {detailRequest.createdAt && ` • Gửi lúc ${new Date(detailRequest.createdAt).toLocaleString('vi-VN')}`}
+                    {detailRequest.createdAt && ` • Gửi lúc ${formatDateTime(detailRequest.createdAt)}`}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setRequestDetailModalOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/60 hover:text-slate-600 transition"
+                className="rounded-md p-1.5 text-slate-400 hover:bg-slate-200/60 hover:text-slate-600 transition"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1635,38 +1576,38 @@ export default function UnitManagerHome() {
             {/* Body */}
             <div className="p-6 overflow-y-auto space-y-5 text-sm">
               {/* Tiêu đề & Giải trình đầy đủ */}
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="rounded-md border border-slate-200/80 bg-slate-50/70 p-4 space-y-2">
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   Nội dung đề xuất
                 </div>
                 <h4 className="font-bold text-slate-900 text-sm sm:text-base">
                   {detailRequest.requestTitle || 'Đề nghị bổ sung thông tin lý lịch'}
                 </h4>
-                <div className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-white p-3 rounded-lg border border-slate-200/70">
+                <div className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap bg-white p-3 rounded-md border border-slate-200/70">
                   {detailRequest.requestDescription || 'Không có mô tả giải trình bổ sung.'}
                 </div>
               </div>
 
               {/* Đối chiếu thay đổi đầy đủ (Full Visual Diff) */}
               <div className="space-y-2.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Bảng đối chiếu dữ liệu chi tiết (Hiện tại → Đề xuất mới)
                 </div>
 
                 {parseAllChanges(detailRequest.requestedChanges).length === 0 ? (
-                  <div className="rounded-xl border border-slate-200 p-4 text-xs text-slate-500 text-center">
+                  <div className="rounded-md border border-slate-200 p-4 text-xs text-slate-500 text-center">
                     Không có dữ liệu đối chiếu trường cụ thể.
                   </div>
                 ) : (
                   <div className="space-y-2.5">
                     {parseAllChanges(detailRequest.requestedChanges).map((diff, i) => (
-                      <div key={i} className="rounded-xl border border-slate-200 overflow-hidden bg-white">
+                      <div key={i} className="rounded-md border border-slate-200 overflow-hidden bg-white">
                         <div className="bg-blue-50/70 px-3.5 py-2 border-b border-blue-100 text-xs font-bold text-blue-800 uppercase tracking-wide">
                           Mục thay đổi: {diff.field}
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                           <div className="p-3.5 bg-slate-50/50">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
                               Giá trị hiện tại trong hồ sơ
                             </span>
                             <p className="text-xs sm:text-sm text-slate-600 line-through break-words whitespace-pre-wrap">
@@ -1674,7 +1615,7 @@ export default function UnitManagerHome() {
                             </p>
                           </div>
                           <div className="p-3.5 bg-emerald-50/30">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 block mb-1">
+                            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 block mb-1">
                               Thông tin đề xuất cập nhật mới
                             </span>
                             <p className="text-xs sm:text-sm font-semibold text-emerald-800 break-words whitespace-pre-wrap">
@@ -1690,17 +1631,17 @@ export default function UnitManagerHome() {
 
               {/* Kết quả thẩm định (nếu đã duyệt / từ chối) */}
               {detailRequest.requestStatus !== 'PENDING' && (
-                <div className={`rounded-xl border p-4 space-y-1.5 text-xs ${
+                <div className={`rounded-md border p-4 space-y-1.5 text-xs ${
                   detailRequest.requestStatus === 'APPROVED'
                     ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
                     : 'bg-rose-50/70 border-rose-200 text-rose-900'
                 }`}>
-                  <div className="font-bold uppercase tracking-wider text-[11px]">
+                  <div className="font-bold uppercase tracking-wider text-xs">
                     Thông tin xử lý / Thẩm định
                   </div>
                   <p>
                     Người xử lý: <strong>{detailRequest.reviewerName || 'Trưởng đơn vị'}</strong>
-                    {detailRequest.reviewedAt && ` • Ngày ${new Date(detailRequest.reviewedAt).toLocaleString('vi-VN')}`}
+                    {detailRequest.reviewedAt && ` • Ngày ${formatDateTime(detailRequest.reviewedAt)}`}
                   </p>
                   {detailRequest.reviewComment && (
                     <p className="italic pt-1">Ý kiến: "{detailRequest.reviewComment}"</p>
@@ -1714,7 +1655,7 @@ export default function UnitManagerHome() {
               <button
                 type="button"
                 onClick={() => setRequestDetailModalOpen(false)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
+                className="rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition"
               >
                 Đóng lại
               </button>
@@ -1724,7 +1665,7 @@ export default function UnitManagerHome() {
                   <button
                     type="button"
                     onClick={() => handleOpenReviewModal(detailRequest, 'REJECTED')}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-white px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
                   >
                     <X className="h-4 w-4" />
                     <span>Từ chối</span>
@@ -1732,7 +1673,7 @@ export default function UnitManagerHome() {
                   {isRequestTccbExclusive(detailRequest) ? (
                     <span
                       title="Thay đổi Lương, Chức vụ, CCCD, Khen thưởng/Kỷ luật hoặc Tuyển dụng thuộc thẩm quyền phê duyệt của Phòng TCCB"
-                      className="inline-flex items-center rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800"
+                      className="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800"
                     >
                       Thuộc thẩm quyền duyệt của TCCB
                     </span>
@@ -1740,7 +1681,7 @@ export default function UnitManagerHome() {
                     <button
                       type="button"
                       onClick={() => handleOpenReviewModal(detailRequest, 'APPROVED')}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition"
                     >
                       <Check className="h-4 w-4 stroke-[3]" />
                       <span>Phê duyệt cập nhật</span>

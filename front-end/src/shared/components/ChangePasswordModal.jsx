@@ -68,7 +68,7 @@ export default function ChangePasswordModal({ isOpen, onClose, required = false 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !loading) handleClose()
       }}
@@ -76,11 +76,11 @@ export default function ChangePasswordModal({ isOpen, onClose, required = false 
       <section
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-md rounded-2xl bg-white shadow-2xl"
+        className="w-full max-w-md rounded-md bg-white shadow-2xl"
       >
         <header className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-brand">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-blue-50 text-brand">
               <KeyRound className="h-5 w-5" />
             </div>
             <h2 className="text-base font-bold text-slate-900">
@@ -92,7 +92,7 @@ export default function ChangePasswordModal({ isOpen, onClose, required = false 
               type="button"
               disabled={loading}
               onClick={handleClose}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
             >
               <X className="h-4 w-4" />
             </button>
@@ -106,12 +106,12 @@ export default function ChangePasswordModal({ isOpen, onClose, required = false 
             </p>
           ) : null}
           {error ? (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+            <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700">
               {error}
             </div>
           ) : null}
           {success ? (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700">
+            <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700">
               {success}
             </div>
           ) : null}
@@ -123,7 +123,7 @@ export default function ChangePasswordModal({ isOpen, onClose, required = false 
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Nhập mật khẩu đang dùng"
-              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+              className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
               disabled={loading}
             />
           </div>
@@ -135,7 +135,7 @@ export default function ChangePasswordModal({ isOpen, onClose, required = false 
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Tối thiểu 6 ký tự"
-              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+              className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
               disabled={loading}
             />
           </div>
@@ -147,7 +147,7 @@ export default function ChangePasswordModal({ isOpen, onClose, required = false 
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Nhập lại mật khẩu mới"
-              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+              className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
               disabled={loading}
             />
           </div>
@@ -157,14 +157,14 @@ export default function ChangePasswordModal({ isOpen, onClose, required = false 
               type="button"
               disabled={loading}
               onClick={required ? logout : handleClose}
-              className="rounded-lg border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              className="rounded-md border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
             >
               {required ? 'Đăng xuất' : 'Hủy'}
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1e3a8a] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1e3a8a] disabled:opacity-50"
             >
               {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
               {loading ? 'Đang đổi...' : 'Xác nhận đổi'}

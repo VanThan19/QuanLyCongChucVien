@@ -1,4 +1,4 @@
-import { ShieldCheck, Phone, Mail, Clock, Lock, AlertCircle, Building2 } from 'lucide-react'
+import { ShieldCheck, Phone, Mail, Clock, Lock, Building2 } from 'lucide-react'
 import { ORGANIZATION } from '@/shared/data/organization'
 
 export default function LoginSupport() {
@@ -11,24 +11,11 @@ export default function LoginSupport() {
 
       {/* 1. HƯỚNG DẪN BẢO MẬT */}
       <div className="mt-5 space-y-3 text-xs leading-relaxed text-slate-600">
-        <div className="flex gap-2.5">
-          <span className="mt-1 h-1.5 w-1.5 rounded-full shrink-0 bg-blue-600" aria-hidden="true" />
-          <p>
-            Đăng nhập bằng tài khoản và mật khẩu công vụ do Cơ quan cấp cho cán bộ, công chức, viên chức.
-          </p>
-        </div>
 
         <div className="flex gap-2.5">
           <span className="mt-1 h-1.5 w-1.5 rounded-full shrink-0 bg-blue-600" aria-hidden="true" />
           <p>
             Tuyệt đối không cung cấp tài khoản, mật khẩu hoặc mã xác thực cho bất kỳ ai để bảo vệ an toàn thông tin hồ sơ lý lịch.
-          </p>
-        </div>
-
-        <div className="flex gap-2.5">
-          <span className="mt-1 h-1.5 w-1.5 rounded-full shrink-0 bg-blue-600" aria-hidden="true" />
-          <p>
-            Khuyến nghị đổi mật khẩu định kỳ và luôn đăng xuất khỏi hệ thống sau khi kết thúc phiên làm việc trên máy tính công cộng.
           </p>
         </div>
       </div>
@@ -39,7 +26,7 @@ export default function LoginSupport() {
           Bộ phận hỗ trợ kỹ thuật
         </h3>
 
-        <div className="space-y-2.5 text-xs text-slate-700 bg-white p-3.5 rounded-xl border border-slate-200/90 shadow-2xs">
+        <div className="space-y-2.5 text-xs text-slate-700 bg-white p-3.5 rounded-md border border-slate-200/90 shadow-2xs">
           <div className="flex items-center gap-2.5">
             <Lock className="h-4 w-4 text-amber-600 shrink-0" />
             <span>Quên mật khẩu: Liên hệ Quản trị viên để được hỗ trợ.</span>
@@ -64,19 +51,11 @@ export default function LoginSupport() {
 
           {ORGANIZATION.supportEmail ? (
             <div className="flex items-center gap-2.5">
-              <Mail className="h-4 w-4 text-indigo-600 shrink-0" />
+              <Mail className="h-4 w-4 text-blue-600 shrink-0" />
               <span>Email: <strong className="font-semibold text-slate-900">{ORGANIZATION.supportEmail}</strong></span>
             </div>
           ) : null}
         </div>
-      </div>
-
-      {/* 3. LƯU Ý PHÁP LÝ / NGHỊ ĐỊNH */}
-      <div className="mt-5 flex items-start gap-2 text-[11px] text-slate-500 bg-blue-50/60 p-2.5 rounded-lg border border-blue-100">
-        <AlertCircle className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
-        <p className="leading-snug">
-          Hồ sơ trong hệ thống là thông tin cá nhân của cán bộ, chỉ dùng cho công tác quản lý nhân sự.
-        </p>
       </div>
     </aside>
   )

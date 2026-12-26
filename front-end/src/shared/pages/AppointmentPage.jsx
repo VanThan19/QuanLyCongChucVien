@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '@/shared/auth/useAuth'
+import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import { useToast } from '@/shared/toast/ToastContext'
 import { fetchAppointments, recordAppointment } from '@/shared/api/appointmentApi'
 
@@ -99,7 +100,7 @@ export default function AppointmentPage() {
   const { token } = useAuth()
   const [people, setPeople] = useState(null)
   const [error, setError] = useState('')
-  const [filter, setFilter] = useState('DUE_SOON')
+  const [chosenFilter, setFilter] = useState(null)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
   const [editing, setEditing] = useState(null)
@@ -125,6 +126,8 @@ export default function AppointmentPage() {
   }
   if (!people) return <p className="p-4 text-sm text-gray-500">Đang tải...</p>
 
+  // Chưa bấm gì thì mở tab đang có việc
+  const filter = chosenFilter ?? (people.some((p) => p.status === 'DUE_SOON') ? 'DUE_SOON' : 'EXPIRED')
   const keyword = search.trim().toLowerCase()
   const shown = people.filter(
     (p) =>
@@ -134,9 +137,10 @@ export default function AppointmentPage() {
   const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE))
 
   return (
-    <div className="mx-auto max-w-4xl space-y-3 p-4">
+    <div>
+      <EnterpriseHeader title="Bổ nhiệm, bổ nhiệm lại" />
+      <div className="mx-auto max-w-4xl space-y-3 p-4">
       <div>
-        <h1 className="text-lg font-semibold text-gray-900">Bổ nhiệm, bổ nhiệm lại</h1>
         <p className="mt-1 text-xs text-gray-600">
           Nhiệm kỳ tối đa 5 năm, nhắc trước 6 tháng. Người chưa nhập quyết định mới được tính từ ngày bổ nhiệm trong hồ sơ.
           Quy tắc theo Nghị định 259/2026/NĐ-CP (viên chức), công chức cần đối chiếu quy định riêng.
@@ -222,6 +226,7 @@ export default function AppointmentPage() {
           </button>
         </div>
       )}
+      </div>
     </div>
   )
 }

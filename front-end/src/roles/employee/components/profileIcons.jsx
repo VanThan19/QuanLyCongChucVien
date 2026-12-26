@@ -77,7 +77,7 @@ export function PositionHistoryIcon() {
 export function DigitalProfileIcon() {
   return (
     <IconFrame>
-      <CloudUpload className="h-12 w-12 text-sky-400" strokeWidth={1.6} />
+      <CloudUpload className="h-12 w-12 text-blue-400" strokeWidth={1.6} />
     </IconFrame>
   )
 }

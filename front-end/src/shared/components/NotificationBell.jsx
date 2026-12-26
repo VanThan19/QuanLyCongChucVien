@@ -213,7 +213,7 @@ export default function NotificationBell() {
       >
         <Bell className="h-4.5 w-4.5" strokeWidth={1.75} aria-hidden="true" />
         {unreadCount > 0 ? (
-          <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white shadow-xs animate-in zoom-in-75">
+          <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-xs font-bold text-white shadow-xs">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         ) : null}
@@ -221,13 +221,13 @@ export default function NotificationBell() {
 
       {/* Popover Dropdown */}
       {isOpen ? (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-slate-200 bg-white shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-md border border-slate-200 bg-white shadow-2xl z-50 overflow-hidden duration-150">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold text-slate-800">Thông báo</span>
               {unreadCount > 0 ? (
-                <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
+                <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
                   {unreadCount} mới
                 </span>
               ) : null}
@@ -299,7 +299,7 @@ export default function NotificationBell() {
                       <p className="mt-0.5 text-xs text-slate-600 line-clamp-2 leading-relaxed">
                         {item.message}
                       </p>
-                      <span className="mt-1 block text-[10px] text-slate-400">
+                      <span className="mt-1 block text-xs text-slate-400">
                         {formatTime(item.time)}
                       </span>
                     </div>

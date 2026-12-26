@@ -20,7 +20,7 @@ export default function RequestedChangePreview({ request }) {
   ]
 
   return (
-    <dl className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
+    <dl className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-xs">
       {rows.map(([label, value]) => (
         <div key={label}>
           <dt className="text-slate-500">{label}</dt>

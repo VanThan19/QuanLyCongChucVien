@@ -1,12 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
+import RowMenu from '@/shared/components/RowMenu'
 import {
-  Building2, Users, Award, ShieldAlert, CheckCircle2,
-  AlertTriangle, ArrowRightLeft, Search, Filter, Eye, RefreshCw,
-  ChevronLeft, ChevronRight, Check, X, FileText,
-  BarChart3, AlertCircle, Calendar,
-  Shield, Download,
-  MessageSquare, XCircle, Lock, Paperclip
+  Building2, Award, ShieldAlert, CheckCircle2, AlertTriangle, ArrowRightLeft, Search, Filter, Eye, RefreshCw, ChevronLeft, ChevronRight, Check, X, AlertCircle, Calendar, Shield, Download, MessageSquare, XCircle, Lock, Paperclip,
+  LogOut,
 } from 'lucide-react'
 import { useAuth } from '@/shared/auth/useAuth'
 import RequestedChangePreview from '@/shared/components/RequestedChangePreview'
@@ -38,6 +36,8 @@ import {
   fetchProfileRequests,
   reviewProfileRequest,
 } from '../api/hrManagerApi'
+import { formatDay } from '@/shared/utils/date'
+import { confirmDialog } from '@/shared/utils/confirmDialog'
 
 // Avatar viết tắt
 const getInitials = (fullName = '') => {
@@ -55,12 +55,21 @@ const LEADER_RATINGS = [
 ]
 
 // Ban Giám hiệu dùng chung màn hình này: xem toàn cơ quan, xếp loại trưởng đơn vị và phê duyệt kết quả
+const TAB_TITLES = {
+  OVERVIEW: 'Tổng quan 10 đơn vị',
+  EMPLOYEES: 'Danh bạ cán bộ',
+  EVALUATIONS: 'Hội đồng Thi đua',
+  REQUESTS: 'Thẩm định bổ sung lý lịch',
+}
+
 export default function HrManagerHome({ board = false }) {
   const { token, user } = useAuth()
   const location = useLocation()
 
   // Tabs: OVERVIEW, EMPLOYEES, EVALUATIONS, REQUESTS
   const [activeTab, setActiveTab] = useState('OVERVIEW')
+  const navigate = useNavigate()
+  const goTab = (hash) => navigate(`${board ? '/board' : '/hr-manager'}${hash}`)
 
   useEffect(() => {
     const hash = location.hash
@@ -263,7 +272,7 @@ export default function HrManagerHome({ board = false }) {
     if (!classification || !evalDetailUnit) return
     const label = LEADER_RATINGS.find((option) => option.value === classification)?.label
     const unitApproved = evalDetailData?.summary?.status === 'APPROVED'
-    if (unitApproved && !window.confirm(`Đơn vị đã được duyệt nên kết quả "${label}" của ${item.fullName} có hiệu lực ngay và không sửa lại được. Tiếp tục?`)) {
+    if (unitApproved && !(await confirmDialog(`Đơn vị đã được duyệt nên kết quả "${label}" của ${item.fullName} có hiệu lực ngay và không sửa lại được. Tiếp tục?`))) {
       return
     }
     try {
@@ -302,7 +311,7 @@ export default function HrManagerHome({ board = false }) {
   }
 
   const handleApproveAll = async () => {
-    if (!window.confirm(`Xác nhận ${board ? 'phê duyệt' : 'thẩm định'} TẤT CẢ các đơn vị hợp lệ?`)) {
+    if (!(await confirmDialog(`Xác nhận ${board ? 'phê duyệt' : 'thẩm định'} TẤT CẢ các đơn vị hợp lệ?`))) {
       return
     }
     try {
@@ -383,7 +392,7 @@ export default function HrManagerHome({ board = false }) {
   const handleFilterByUnit = (unitId) => {
     setSelectedUnitFilter(String(unitId))
     setPage(0)
-    setActiveTab('EMPLOYEES')
+    goTab('#employees')
   }
 
   // 1. Xuất file Excel Danh bạ: tab Danh bạ xuất theo bộ lọc đang chọn, tab khác xuất toàn cơ quan
@@ -476,7 +485,7 @@ export default function HrManagerHome({ board = false }) {
     <div className="min-h-screen bg-[#F1F5F9] pb-12 font-sans text-slate-800 antialiased">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-16 right-5 z-50 flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2.5 shadow-md animate-in slide-in-from-top-2 duration-150">
+        <div className="fixed top-16 right-5 z-50 flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2.5 shadow-md duration-150">
           {toastMessage.type === 'error' ? (
             <AlertCircle className="h-4 w-4 text-rose-600" />
           ) : (
@@ -486,37 +495,11 @@ export default function HrManagerHome({ board = false }) {
         </div>
       )}
 
-      {/* ==================== 2. THANH TIÊU ĐỀ NGHIỆP VỤ GỌN ==================== */}
-      <div className="bg-white border-b border-gray-200 px-4 sm:px-6 py-3">
-        <div className="mx-auto max-w-7xl flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-          <div className="min-w-0">
-            <h1 className="text-base font-semibold text-gray-900 truncate">
-              {board ? 'Ban Giám hiệu: Phê duyệt Đánh giá và Theo dõi Nhân sự' : 'Quản trị Nhân sự Cấp Cơ quan và Hội đồng Thi đua'}
-            </h1>
-            <p className="text-xs text-gray-500 mt-0.5 truncate">
-              Phụ trách: {user?.fullName} (@{user?.username}) • Mẫu 2C-BNV
-            </p>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {!board && (
-            <button
-              onClick={() => setActiveTab('EMPLOYEES')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-blue-700 text-white rounded-md hover:bg-blue-800 transition"
-            >
-              <ArrowRightLeft className="h-3.5 w-3.5" />
-              <span>Điều chuyển</span>
-            </button>
-            )}
-
-            <button
-              onClick={() => setActiveTab('EVALUATIONS')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium border border-gray-300 bg-white text-gray-700 rounded-md hover:bg-gray-50 transition"
-            >
-              <Award className="h-3.5 w-3.5 text-blue-700" />
-              <span>Hội đồng Thi đua</span>
-            </button>
-
+      <EnterpriseHeader
+        title={board && activeTab === 'EVALUATIONS' ? 'Phê duyệt đánh giá' : TAB_TITLES[activeTab]}
+        actions={
+          <>
             <button
               onClick={handleExportStaffList}
               disabled={exportingStaff}
@@ -534,15 +517,15 @@ export default function HrManagerHome({ board = false }) {
               <Calendar className="h-3.5 w-3.5 text-gray-600" />
               <span>Nghỉ hưu</span>
               {dashboardStats?.totalRetiringSoon > 0 && (
-                <span className="px-1 rounded-[2px] text-[10px] font-bold bg-rose-700 text-white tabular-nums">
+                <span className="px-1 rounded-[2px] text-xs font-bold bg-rose-700 text-white tabular-nums">
                   {dashboardStats.totalRetiringSoon}
                 </span>
               )}
             </button>
             )}
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Main Container */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-2 space-y-1.5">
@@ -582,7 +565,7 @@ export default function HrManagerHome({ board = false }) {
           {!board && (
           <button
             type="button"
-            onClick={() => setActiveTab('REQUESTS')}
+            onClick={() => goTab('#requests')}
             className="inline-flex items-center gap-1.5 text-xs hover:underline"
           >
             <span className="text-gray-500">Hồ sơ chờ duyệt:</span>
@@ -590,69 +573,6 @@ export default function HrManagerHome({ board = false }) {
               {dashboardStats?.pendingProfileRequests ?? '—'}
             </span>
             <span className="text-blue-700 font-medium">Kiểm tra →</span>
-          </button>
-          )}
-        </div>
-
-        {/* ==================== 4. NAVIGATION TABS ==================== */}
-        <div className="flex items-center border-b border-gray-200 overflow-x-auto gap-0.5">
-          <button
-            onClick={() => setActiveTab('OVERVIEW')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'OVERVIEW'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <BarChart3 className="h-3.5 w-3.5" />
-            <span>Tổng Quan 10 Đơn Vị</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('EMPLOYEES')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'EMPLOYEES'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <Users className="h-3.5 w-3.5" />
-            <span>{board ? 'Danh Bạ Cán Bộ' : 'Danh Bạ & Điều Chuyển'}</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('EVALUATIONS')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'EVALUATIONS'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <Award className="h-3.5 w-3.5" />
-            <span>Hội Đồng Thi Đua</span>
-            {(evaluationData?.exceedingLimitCount || evaluationData?.totalViolatingUnits) > 0 && (
-              <span className="ml-1 px-1 rounded-[2px] text-[10px] bg-rose-700 text-white font-bold tabular-nums">
-                {evaluationData.exceedingLimitCount || evaluationData.totalViolatingUnits}
-              </span>
-            )}
-          </button>
-
-          {!board && (
-          <button
-            onClick={() => setActiveTab('REQUESTS')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'REQUESTS'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <FileText className="h-3.5 w-3.5" />
-            <span>Thẩm Định Lý Lịch</span>
-            {dashboardStats?.pendingProfileRequests > 0 && (
-              <span className="ml-1 px-1 rounded-[2px] text-[10px] bg-rose-700 text-white font-bold tabular-nums">
-                {dashboardStats.pendingProfileRequests}
-              </span>
-            )}
           </button>
           )}
         </div>
@@ -733,19 +653,19 @@ export default function HrManagerHome({ board = false }) {
                           </td>
                           <td className="px-3 py-2 text-right tabular-nums border-r border-gray-200">
                             <span className="font-semibold text-gray-900">{u.totalStaff}</span>
-                            <span className="text-[11px] text-gray-400 ml-1">({pct}%)</span>
+                            <span className="text-xs text-gray-400 ml-1">({pct}%)</span>
                           </td>
                           <td className="px-3 py-2 text-right tabular-nums border-r border-gray-200">
                             <span className="font-medium text-gray-800">{u.doctorCount}</span>
-                            <span className="text-[11px] text-gray-500 ml-1">({u.doctorPercentage}%)</span>
+                            <span className="text-xs text-gray-500 ml-1">({u.doctorPercentage}%)</span>
                           </td>
                           <td className="px-3 py-2 text-right tabular-nums border-r border-gray-200">
                             <span className="font-medium text-gray-800">{u.masterCount}</span>
-                            <span className="text-[11px] text-gray-500 ml-1">({u.masterPercentage}%)</span>
+                            <span className="text-xs text-gray-500 ml-1">({u.masterPercentage}%)</span>
                           </td>
                           <td className="px-3 py-2 text-right tabular-nums border-r border-gray-200">
                             <span className="font-medium text-gray-800">{u.partyMemberCount}</span>
-                            <span className="text-[11px] text-gray-500 ml-1">({u.partyMemberPercentage}%)</span>
+                            <span className="text-xs text-gray-500 ml-1">({u.partyMemberPercentage}%)</span>
                           </td>
                           <td className="px-3 py-2 text-right tabular-nums border-r border-gray-200">
                             {u.retiringSoonCount > 0 ? (
@@ -836,14 +756,6 @@ export default function HrManagerHome({ board = false }) {
                 <div className="text-xs text-gray-500 font-medium tabular-nums">
                   Tổng cộng: <span className="font-semibold text-gray-900">{totalElements}</span> cán bộ
                 </div>
-                <button
-                  onClick={handleExportStaffList}
-                  disabled={exportingStaff || loadingEmployees || employees.length === 0}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 rounded-md text-xs font-medium transition disabled:opacity-50"
-                >
-                  <Download className="w-3.5 h-3.5 text-gray-600" />
-                  <span>Xuất Excel</span>
-                </button>
                 {!board && (
                 <button
                   type="button"
@@ -888,12 +800,12 @@ export default function HrManagerHome({ board = false }) {
                         <tr key={emp.employeeId} className="hover:bg-gray-50 transition-colors">
                           <td className="px-3 py-2 border-r border-gray-200">
                             <div className="flex items-center gap-2">
-                              <div className="w-6 h-6 rounded-sm bg-gray-100 border border-gray-300 text-gray-700 font-semibold flex items-center justify-center text-[10px] shrink-0">
+                              <div className="w-6 h-6 rounded-md bg-gray-100 border border-gray-300 text-gray-700 font-semibold flex items-center justify-center text-xs shrink-0">
                                 {emp.birthName ? getInitials(emp.birthName) : 'CB'}
                               </div>
                               <div>
                                 <div className="font-medium text-gray-900 leading-tight">{emp.birthName}</div>
-                                <div className="text-[11px] text-gray-500">
+                                <div className="text-xs text-gray-500">
                                   {emp.gender || 'Nam'} • {formatDate(emp.dateOfBirth) || '—'}
                                 </div>
                               </div>
@@ -901,15 +813,15 @@ export default function HrManagerHome({ board = false }) {
                           </td>
                           <td className="px-3 py-2 font-mono text-xs tabular-nums border-r border-gray-200">
                             <div className="font-medium text-gray-800">{emp.employeeCode}</div>
-                            <div className="text-[11px] text-gray-500">{emp.identityNumber || '—'}</div>
+                            <div className="text-xs text-gray-500">{emp.identityNumber || '—'}</div>
                           </td>
                           <td className="px-3 py-2 text-xs text-gray-800 border-r border-gray-200">
                             {units.find((unit) => unit.unitId === emp.unitId)?.unitName || 'Chưa gán đơn vị'}
                           </td>
                           <td className="px-3 py-2 text-xs border-r border-gray-200">
                             <div className="font-medium text-gray-800">{emp.currentPosition || 'Cán bộ'}</div>
-                            <div className="text-[11px] text-gray-500">{emp.civilServiceRank || '—'}</div>
-                            <div className={`text-[11px] ${emp.staffCategory ? 'text-gray-500' : 'font-medium text-amber-700'}`}>
+                            <div className="text-xs text-gray-500">{emp.civilServiceRank || '—'}</div>
+                            <div className={`text-xs ${emp.staffCategory ? 'text-gray-500' : 'font-medium text-amber-700'}`}>
                               {staffCategoryLabel(emp.staffCategory)}
                             </div>
                           </td>
@@ -918,7 +830,7 @@ export default function HrManagerHome({ board = false }) {
                           </td>
                           <td className="px-3 py-2 text-center border-r border-gray-200">
                             <span
-                              className={`inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium border leading-5 ${
+                              className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border leading-5 ${
                                 emp.profileStatus === 'APPROVED'
                                   ? 'bg-gray-100 text-gray-700 border-gray-300'
                                   : 'bg-amber-50 text-amber-800 border-amber-300'
@@ -936,14 +848,6 @@ export default function HrManagerHome({ board = false }) {
                               >
                                 <Eye className="w-3.5 h-3.5" />
                               </button>
-                              <button
-                                onClick={() => setFilesStaff(emp)}
-                                title="Xem hồ sơ số hóa"
-                                aria-label={`Xem hồ sơ số hóa của ${emp.birthName}`}
-                                className="p-1 text-gray-600 hover:text-blue-700 hover:bg-gray-100 rounded-md border border-gray-300 transition"
-                              >
-                                <Paperclip className="w-3.5 h-3.5" />
-                              </button>
                               {!board && (
                               <button
                                 onClick={() => setTransferringEmployee(emp)}
@@ -954,16 +858,13 @@ export default function HrManagerHome({ board = false }) {
                                 Điều chuyển
                               </button>
                               )}
-                              {!board && (
-                              <button
-                                type="button"
-                                onClick={() => setLeavingEmployee(emp)}
-                                title="Ghi nhận nghỉ hưu, thôi việc, chuyển đi"
-                                className="px-2 py-1 text-xs font-medium text-rose-700 border border-rose-300 bg-white hover:bg-rose-50 rounded-md transition"
-                              >
-                                Cho nghỉ
-                              </button>
-                              )}
+                              <RowMenu
+                                label={`Thao tác khác với ${emp.birthName}`}
+                                items={[
+                                  { label: 'Hồ sơ số hóa', icon: Paperclip, onClick: () => setFilesStaff(emp) },
+                                  !board && { label: 'Cho nghỉ, chuyển đi', icon: LogOut, danger: true, onClick: () => setLeavingEmployee(emp) },
+                                ]}
+                              />
                             </div>
                           </td>
                         </tr>
@@ -1013,7 +914,7 @@ export default function HrManagerHome({ board = false }) {
                   <h3 className="font-semibold text-gray-900 text-[13px]">
                     Hội Đồng Thi Đua Cấp Cơ Quan — {board ? 'Phê Duyệt' : 'Thẩm Định'} Kết Quả Đánh Giá
                   </h3>
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-xs text-gray-500">
                     {evaluationData?.scored
                       ? 'Thang 100 điểm theo NĐ 233/2026 và NĐ 335/2025: số Hoàn thành xuất sắc nhiệm vụ (HTXSNV) không quá 20% số người Hoàn thành tốt.'
                       : 'Căn cứ Nghị định 90/2020/NĐ-CP: Tỷ lệ Hoàn thành xuất sắc nhiệm vụ (HTXSNV) không vượt quá 20% tổng số cán bộ.'}
@@ -1142,18 +1043,18 @@ export default function HrManagerHome({ board = false }) {
                           >
                             <td className="px-3 py-2 border-r border-gray-200">
                               <div className="font-medium text-gray-900 leading-tight">{u.unitName}</div>
-                              <div className="flex items-center gap-1 mt-0.5 text-[11px] text-gray-500">
+                              <div className="flex items-center gap-1 mt-0.5 text-xs text-gray-500">
                                 <span className="font-mono font-medium text-gray-600">{u.unitCode || `DV${String(u.unitId).padStart(2, '0')}`}</span>
                                 <span>•</span>
                                 <span className={u.missingLeader ? 'font-medium text-rose-700' : ''}>{u.leaderName || 'Trưởng đơn vị'}</span>
                               </div>
                               {u.missingLeader && (
-                                <div className="mt-0.5 text-[11px] text-rose-700">
+                                <div className="mt-0.5 text-xs text-rose-700">
                                   Không ai chấm được đơn vị này. Nhờ Quản trị hệ thống gán vai trò Trưởng đơn vị.
                                 </div>
                               )}
                               {u.viewerIsLeader && (
-                                <div className="mt-0.5 text-[11px] text-amber-800">
+                                <div className="mt-0.5 text-xs text-amber-800">
                                   Bạn là Trưởng đơn vị này nên không tự xếp loại được. Ban Giám hiệu sẽ xếp loại.
                                 </div>
                               )}
@@ -1163,13 +1064,13 @@ export default function HrManagerHome({ board = false }) {
                             </td>
                             <td className="px-2.5 py-2 text-right tabular-nums text-gray-700 border-r border-gray-200">
                               <span className="font-medium">{evaluated}</span>
-                              <span className="text-[11px] text-gray-400">/{total}</span>
+                              <span className="text-xs text-gray-400">/{total}</span>
                             </td>
                             <td className="px-2.5 py-2 text-right bg-gray-50/80 tabular-nums border-r border-gray-200">
                               <span className={`font-semibold ${isExceeding ? 'text-rose-700' : 'text-gray-900'}`}>
                                 {u.excellentCount ?? 0}
                               </span>
-                              <span className="text-[11px] text-gray-500 ml-1">({excPct}%)</span>
+                              <span className="text-xs text-gray-500 ml-1">({excPct}%)</span>
                             </td>
                             <td className="px-2.5 py-2 text-right text-gray-800 tabular-nums border-r border-gray-200">
                               {u.goodCount ?? 0}
@@ -1185,11 +1086,11 @@ export default function HrManagerHome({ board = false }) {
                             </td>
                             <td className="px-3 py-2 text-center border-r border-gray-200">
                               {isExceeding ? (
-                                <span className="inline-flex items-center gap-1 px-1.5 py-0 rounded-sm text-[11px] font-medium bg-rose-100 text-rose-800 border border-rose-300 leading-5">
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0 rounded-md text-xs font-medium bg-rose-100 text-rose-800 border border-rose-300 leading-5">
                                   <AlertTriangle className="w-3 h-3" /> Vượt ({excPct}%)
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-1.5 py-0 rounded-sm text-[11px] font-medium bg-gray-100 text-gray-700 border border-gray-300 leading-5">
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0 rounded-md text-xs font-medium bg-gray-100 text-gray-700 border border-gray-300 leading-5">
                                   <Check className="w-3 h-3 text-gray-600" /> Hợp lệ
                                 </span>
                               )}
@@ -1197,7 +1098,7 @@ export default function HrManagerHome({ board = false }) {
                             <td className="px-3 py-2 text-center border-r border-gray-200">
                               <div className="flex flex-col items-center gap-0.5">
                                 <span
-                                  className={`inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium border whitespace-nowrap leading-5 ${
+                                  className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border whitespace-nowrap leading-5 ${
                                     isApproved
                                       ? 'bg-gray-800 text-white border-gray-800'
                                       : isSubmitted || isReviewed
@@ -1219,7 +1120,7 @@ export default function HrManagerHome({ board = false }) {
                                 </span>
                                 {u.hrNote && (
                                   <span
-                                    className="text-[11px] text-gray-500 italic max-w-[140px] truncate"
+                                    className="text-xs text-gray-500 italic max-w-[140px] truncate"
                                     title={u.hrNote}
                                   >
                                     "{u.hrNote}"
@@ -1353,7 +1254,7 @@ export default function HrManagerHome({ board = false }) {
                           <tr key={r.requestId} className="hover:bg-gray-50 transition-colors">
                             <td className="px-3 py-2 border-r border-gray-200">
                               <div className="font-medium text-gray-900">{r.requesterName || r.employeeName || `CB #${r.employeeId}`}</div>
-                              <div className="text-[11px] text-gray-500 font-mono">
+                              <div className="text-xs text-gray-500 font-mono">
                                 {r.employeeCode || `ID: ${r.employeeId}`}
                               </div>
                             </td>
@@ -1369,11 +1270,11 @@ export default function HrManagerHome({ board = false }) {
                               {r.requestDescription || r.requestReason || 'Bổ sung thông tin hồ sơ'}
                             </td>
                             <td className="px-3 py-2 text-xs text-gray-500 text-center tabular-nums border-r border-gray-200">
-                              {r.createdAt ? new Date(r.createdAt).toLocaleDateString('vi-VN') : '—'}
+                              {r.createdAt ? formatDay(r.createdAt) : '—'}
                             </td>
                             <td className="px-3 py-2 text-center border-r border-gray-200">
                               <span
-                                className={`inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium border leading-5 ${
+                                className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border leading-5 ${
                                   reqStatus === 'APPROVED'
                                     ? 'bg-gray-800 text-white border-gray-800'
                                     : reqStatus === 'REJECTED'
@@ -1407,7 +1308,7 @@ export default function HrManagerHome({ board = false }) {
                                   </button>
                                 </div>
                               ) : (
-                                <span className="text-[11px] text-gray-400 italic">Đã xử lý</span>
+                                <span className="text-xs text-gray-400 italic">Đã xử lý</span>
                               )}
                             </td>
                           </tr>
@@ -1473,8 +1374,8 @@ export default function HrManagerHome({ board = false }) {
 
       {/* 3. Modal thẩm định phê duyệt / từ chối yêu cầu lý lịch */}
       {reviewModalOpen && selectedRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 duration-200">
+          <div className="bg-white rounded-md shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden flex flex-col">
             <div
               className={`px-6 py-4 border-b text-white flex items-center justify-between ${
                 reviewAction === 'APPROVED' ? 'bg-emerald-700' : 'bg-rose-700'
@@ -1490,7 +1391,7 @@ export default function HrManagerHome({ board = false }) {
               </h3>
               <button
                 onClick={() => setReviewModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-white/10 transition"
+                className="p-1 rounded-md hover:bg-white/10 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1515,7 +1416,7 @@ export default function HrManagerHome({ board = false }) {
                   value={reviewNote}
                   onChange={(e) => setReviewNote(e.target.value)}
                   placeholder="Nhập ghi chú phản hồi cho cán bộ..."
-                  className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
+                  className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
                 />
               </div>
 
@@ -1524,7 +1425,7 @@ export default function HrManagerHome({ board = false }) {
                   type="button"
                   onClick={() => setReviewModalOpen(false)}
                   disabled={submittingReview}
-                  className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition"
+                  className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md transition"
                 >
                   Hủy bỏ
                 </button>
@@ -1532,7 +1433,7 @@ export default function HrManagerHome({ board = false }) {
                   type="button"
                   onClick={handleConfirmReview}
                   disabled={submittingReview}
-                  className={`px-5 py-2 text-xs font-semibold text-white rounded-xl shadow-xs transition flex items-center gap-2 ${
+                  className={`px-5 py-2 text-xs font-semibold text-white rounded-md shadow-xs transition flex items-center gap-2 ${
                     reviewAction === 'APPROVED'
                       ? 'bg-emerald-600 hover:bg-emerald-700'
                       : 'bg-rose-600 hover:bg-rose-700'
@@ -1562,7 +1463,7 @@ export default function HrManagerHome({ board = false }) {
 
       {/* 5. Modal Xem Chi Tiết, Ghi Chú & Trả Về Bảng Thi Đua Đơn Vị (TCCB) */}
       {evalDetailModalOpen && evalDetailUnit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
           <div className="w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden rounded-md bg-white shadow-xl border border-slate-300">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5 shrink-0">
@@ -1574,7 +1475,7 @@ export default function HrManagerHome({ board = false }) {
                       {board ? 'Phê Duyệt' : 'Thẩm Định'} Thi Đua Năm {selectedYear} — {evalDetailUnit.unitName}
                     </h3>
                     <span
-                      className={`px-2 py-0.5 rounded text-[11px] font-bold border ${
+                      className={`px-2 py-0.5 rounded-md text-xs font-bold border ${
                         (evalDetailData?.summary?.status || evalDetailUnit.status) === 'APPROVED'
                           ? 'bg-slate-800 text-white border-slate-800'
                           : (evalDetailData?.summary?.status || evalDetailUnit.status) === 'SUBMITTED'
@@ -1599,7 +1500,7 @@ export default function HrManagerHome({ board = false }) {
               <button
                 type="button"
                 onClick={() => setEvalDetailModalOpen(false)}
-                className="p-1.5 rounded text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 transition"
+                className="p-1.5 rounded-md text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1644,7 +1545,7 @@ export default function HrManagerHome({ board = false }) {
                 <div className="rounded-md border border-slate-300 overflow-hidden">
                   <div className="max-h-72 overflow-y-auto">
                     <table className="w-full text-left border-collapse text-[13px]">
-                      <thead className="sticky top-0 bg-slate-100 border-b border-slate-300 text-slate-700 font-bold uppercase text-[11px]">
+                      <thead className="sticky top-0 bg-slate-100 border-b border-slate-300 text-slate-700 font-bold uppercase text-xs">
                         <tr className="divide-x divide-slate-200">
                           <th className="py-2 px-3 w-12 text-center">STT</th>
                           <th className="py-2 px-3">Cán Bộ</th>
@@ -1668,16 +1569,16 @@ export default function HrManagerHome({ board = false }) {
                               <td className="py-2 px-3 text-center font-mono text-xs text-slate-500">{idx + 1}</td>
                               <td className="py-2 px-3">
                                 <div className="font-semibold text-slate-900">{item.fullName}</div>
-                                <div className="font-mono text-[11px] text-slate-500">{item.employeeCode}</div>
+                                <div className="font-mono text-xs text-slate-500">{item.employeeCode}</div>
                                 {(item.transferNote || item.unitLeader) && (
-                                  <div className="text-[11px] text-amber-800">
+                                  <div className="text-xs text-amber-800">
                                     {item.transferNote || 'Trưởng đơn vị, do Phòng TCCB xếp loại'}
                                   </div>
                                 )}
                               </td>
                               <td className="py-2 px-3 text-xs">
                                 <div className="font-medium text-slate-800">{item.currentPosition}</div>
-                                <div className="text-[11px] text-slate-500">{item.civilServiceRank}</div>
+                                <div className="text-xs text-slate-500">{item.civilServiceRank}</div>
                               </td>
                               <td className="py-2 px-3 text-center">
                                 {canRateLeader && evalDetailData?.summary?.scored ? (
@@ -1703,7 +1604,7 @@ export default function HrManagerHome({ board = false }) {
                                   </select>
                                 ) : (
                                 <span
-                                  className={`inline-block px-2 py-0.5 rounded font-bold text-[11px] border ${
+                                  className={`inline-block px-2 py-0.5 rounded-md font-bold text-xs border ${
                                     item.classification === 'EXCELLENT'
                                       ? 'bg-blue-50 text-[#1e40af] border-blue-300'
                                       : item.classification === 'GOOD'
@@ -1738,7 +1639,7 @@ export default function HrManagerHome({ board = false }) {
 
               {['SUBMITTED', 'REVIEWED', 'APPROVED'].includes(evalDetailData?.summary?.status) &&
                 evalDetailData.items?.some((item) => item.unitLeader && (item.classification || 'UNRATED') === 'UNRATED') && (
-                <p className="text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded p-3">
+                <p className="text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-md p-3">
                   {board
                     ? 'Trưởng đơn vị chưa có xếp loại, vui lòng chấm ở cột "Điểm / Xếp Loại".'
                     : 'Trưởng đơn vị chưa có xếp loại. Ban Giám hiệu là người xếp loại trưởng đơn vị.'}
@@ -1760,19 +1661,19 @@ export default function HrManagerHome({ board = false }) {
                         <span>{board ? 'Lý do trả về của Ban Giám hiệu' : 'Ý kiến thẩm định / Ghi chú hoặc Lý do trả về của Phòng TCCB'}</span>
                       </div>
                       {isUnitApproved && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-white bg-slate-800 px-2 py-0.5 rounded">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-white bg-slate-800 px-2 py-0.5 rounded">
                           <Lock className="w-3 h-3" /> Đã phê duyệt & Đóng băng hoàn toàn
                         </span>
                       )}
                     </div>
 
                     {isUnitDraft ? (
-                      <p className="text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded p-3">
-                        Đơn vị đang ở trạng thái <strong>Dự thảo (DRAFT)</strong> và chưa gửi nộp lên Phòng TCCB. Sau khi đơn vị nộp, Phòng TCCB có thể xem ghi chú, trả về hoặc phê duyệt chính thức.
+                      <p className="text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-md p-3">
+                        Đơn vị đang ở trạng thái <strong>Dự thảo</strong> và chưa gửi nộp lên Phòng TCCB. Sau khi đơn vị nộp, Phòng TCCB có thể xem ghi chú, trả về hoặc phê duyệt chính thức.
                       </p>
                     ) : isUnitApproved ? (
-                      <div className="text-xs text-slate-700 bg-white rounded border border-slate-300 p-3">
-                        <p className="font-semibold text-slate-900 mb-1">Hồ sơ đã được phê duyệt chính thức (Read-only):</p>
+                      <div className="text-xs text-slate-700 bg-white rounded-md border border-slate-300 p-3">
+                        <p className="font-semibold text-slate-900 mb-1">Hồ sơ đã được phê duyệt chính thức:</p>
                         <p className="whitespace-pre-wrap">{evalDetailData?.summary?.hrNote || 'Không có ghi chú bổ sung.'}</p>
                       </div>
                     ) : (
@@ -1785,7 +1686,7 @@ export default function HrManagerHome({ board = false }) {
                           className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs sm:text-[13px] text-slate-800 focus:border-[#1e40af] focus:ring-1 focus:ring-[#1e40af] outline-none"
                         />
                         <div className="flex items-center justify-between flex-wrap gap-2 pt-1">
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-xs text-slate-500">
                             {board ? '* "Trả về đơn vị" mở khóa để đơn vị sửa và nộp lại.' : '* "Lưu ghi chú" giữ trạng thái chờ; "Trả về đơn vị" mở khóa để đơn vị sửa và nộp lại.'}
                           </p>
                           <div className="flex items-center gap-2 flex-wrap">

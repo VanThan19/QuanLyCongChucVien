@@ -182,14 +182,10 @@ export default function LoginForm({ from }) {
       </div>
 
       {forgotNotice ? (
-        <p className="rounded-md bg-teal-50 px-3 py-2 text-sm leading-6 text-teal-900" role="status">
+        <p className="rounded-md bg-blue-50 px-3 py-2 text-sm leading-6 text-blue-900" role="status">
           Vui lòng liên hệ quản trị hệ thống hoặc cán bộ nhân sự đơn vị để được cấp lại mật khẩu.
         </p>
       ) : null}
-
-      <p className="text-xs leading-5 text-slate-500 md:hidden">
-        Tài khoản mẫu: admin, nhanvien, unit_manager. Nhập đúng mật khẩu và mã xác thực.
-      </p>
     </form>
   )
 }

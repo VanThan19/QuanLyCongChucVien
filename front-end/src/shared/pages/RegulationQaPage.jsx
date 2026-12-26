@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '@/shared/auth/useAuth'
+import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import { askRegulation } from '@/shared/api/regulationApi'
 
 const EXAMPLES = [
@@ -32,9 +33,10 @@ export default function RegulationQaPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4">
+    <div>
+      <EnterpriseHeader title="Hỏi đáp quy định" />
+      <div className="mx-auto max-w-3xl space-y-4 p-4">
       <div>
-        <h1 className="text-lg font-semibold text-gray-900">Hỏi đáp quy định</h1>
         <p className="mt-1 text-xs text-gray-600">
           AI trả lời theo bản tóm lược quy định của hệ thống và có thể sai. Việc quan trọng hãy đối chiếu văn bản gốc.
           Không nhập thông tin cá nhân vào câu hỏi: nội dung được gửi tới Google Gemini.
@@ -86,6 +88,7 @@ export default function RegulationQaPage() {
           <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-gray-700">{item.answer}</p>
         </div>
       ))}
+      </div>
     </div>
   )
 }

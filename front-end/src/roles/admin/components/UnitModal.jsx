@@ -82,12 +82,12 @@ export default function UnitModal({ isOpen, onClose, unit, token, onSuccess }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 duration-200">
+      <div className="bg-white rounded-md shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-700 to-indigo-800 text-white">
+        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-blue-700 text-white">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/10 rounded-xl backdrop-blur-md">
+            <div className="p-2 bg-white/10 rounded-md">
               <Building2 className="w-5 h-5 text-blue-100" />
             </div>
             <div>
@@ -99,7 +99,7 @@ export default function UnitModal({ isOpen, onClose, unit, token, onSuccess }) {
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition"
+            className="p-1.5 rounded-md text-white/80 hover:text-white hover:bg-white/10 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -108,7 +108,7 @@ export default function UnitModal({ isOpen, onClose, unit, token, onSuccess }) {
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-2 text-rose-700 text-xs font-medium">
+            <div className="p-3 bg-rose-50 border border-rose-200 rounded-md flex items-center gap-2 text-rose-700 text-xs font-medium">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -125,7 +125,7 @@ export default function UnitModal({ isOpen, onClose, unit, token, onSuccess }) {
                 value={formData.unitCode}
                 onChange={(e) => setFormData({ ...formData, unitCode: e.target.value })}
                 placeholder="VD: CNTT, TCCB, KHCN..."
-                className="w-full px-3 py-2 text-xs font-mono uppercase bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none disabled:bg-slate-100 disabled:text-slate-500"
+                className="w-full px-3 py-2 text-xs font-mono uppercase bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none disabled:bg-slate-100 disabled:text-slate-500"
               />
             </div>
 
@@ -135,7 +135,7 @@ export default function UnitModal({ isOpen, onClose, unit, token, onSuccess }) {
                 <select
                   value={formData.isActive ? '1' : '0'}
                   onChange={(e) => setFormData({ ...formData, isActive: e.target.value === '1' })}
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
+                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
                 >
                   <option value="1">Đang hoạt động</option>
                   <option value="0">Tạm ngưng / Ẩn</option>
@@ -153,7 +153,7 @@ export default function UnitModal({ isOpen, onClose, unit, token, onSuccess }) {
               value={formData.unitName}
               onChange={(e) => setFormData({ ...formData, unitName: e.target.value })}
               placeholder="VD: Khoa Công Nghệ Thông Tin & Truyền Thông"
-              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
             />
           </div>
 
@@ -164,7 +164,7 @@ export default function UnitModal({ isOpen, onClose, unit, token, onSuccess }) {
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder="Ghi chú về chức năng, văn phòng làm việc..."
-              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
             />
           </div>
 
@@ -173,14 +173,14 @@ export default function UnitModal({ isOpen, onClose, unit, token, onSuccess }) {
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition"
+              className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md transition"
             >
               Hủy bỏ
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs transition disabled:opacity-50"
+              className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-xs transition disabled:opacity-50"
             >
               {submitting ? 'Đang lưu...' : isEditing ? 'Lưu Thay Đổi' : 'Tạo Đơn Vị'}
             </button>

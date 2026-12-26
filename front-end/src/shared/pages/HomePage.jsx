@@ -17,7 +17,7 @@ export default function HomePage({ codes, testing = false }) {
       <main className="px-4 py-8 sm:px-6">
         <section className="mx-auto max-w-5xl">
           <p className="text-sm font-medium tracking-wide text-brand uppercase">
-            Quản lý Công chức – Viên chức
+            Hệ thống quản lý hồ sơ công chức, viên chức
           </p>
           <h1 className="mt-2 text-2xl font-semibold text-slate-900">{title}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">{intro}</p>

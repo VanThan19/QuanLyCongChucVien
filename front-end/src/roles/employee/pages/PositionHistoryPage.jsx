@@ -198,7 +198,6 @@ export default function PositionHistoryPage() {
     <div className="min-h-screen bg-[#F1F5F9] pb-12 font-sans text-gray-800 antialiased">
       <EnterpriseHeader
         title="Lịch sử chức vụ, chức danh, đơn vị công tác"
-        subtitle="Quyết định bổ nhiệm, điều động, luân chuyển cán bộ công chức"
         actions={
           !isLocked && (
             <button

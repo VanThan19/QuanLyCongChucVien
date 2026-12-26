@@ -200,7 +200,6 @@ export default function TrainingHistoryPage() {
     <div className="min-h-screen bg-[#F1F5F9] pb-12 font-sans text-gray-800 antialiased">
       <EnterpriseHeader
         title="Quá trình đào tạo, bồi dưỡng"
-        subtitle="Mẫu lý lịch 2C-BNV/2008 · Chuyên môn nghiệp vụ, lý luận chính trị, quản lý nhà nước"
         actions={
           !isLocked && (
             <button

@@ -39,7 +39,7 @@ function formatDate(value) {
 function StatusBadge({ status }) {
   return (
     <span
-      className={`inline-flex items-center rounded-sm border px-1.5 py-0.5 text-[11px] font-medium ${
+      className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-xs font-medium ${
         statusStyles[status] || statusStyles['Đã hủy']
       }`}
     >
@@ -188,7 +188,6 @@ export default function StaffRecordSupplementPage() {
     <div className="min-h-screen bg-gray-50/50">
       <EnterpriseHeader
         title="Bổ sung lý lịch"
-        subtitle="Gửi đề xuất điều chỉnh thông tin lý lịch (Mẫu 2C). Đơn vị quản lý nhân sự sẽ xem xét và phản hồi."
         actions={
           <>
             <button
@@ -292,7 +291,7 @@ export default function StaffRecordSupplementPage() {
                   >
                     {tab}
                     <span
-                      className={`rounded-sm px-1 text-[11px] font-medium ${
+                      className={`rounded-md px-1 text-xs font-medium ${
                         isActive ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600'
                       }`}
                     >
@@ -329,9 +328,6 @@ export default function StaffRecordSupplementPage() {
           <section className="overflow-hidden border border-gray-200 bg-white">
             <div className="flex flex-col gap-0.5 border-b border-gray-200 bg-gray-100 px-4 py-2">
               <h2 className="text-[13px] font-semibold text-gray-800">Danh sách yêu cầu bổ sung đã gửi</h2>
-              <p className="text-xs text-gray-500">
-                Theo dõi tiến độ xét duyệt và nhận xét từ đơn vị quản lý nhân sự.
-              </p>
             </div>
 
             {loading ? (
@@ -357,13 +353,13 @@ export default function StaffRecordSupplementPage() {
                         </div>
                         <div className="mt-1.5 grid grid-cols-1 gap-2 border border-gray-200 bg-gray-50/60 p-2 text-xs sm:grid-cols-2">
                           <div>
-                            <span className="text-[11px] font-medium text-gray-500">Trước (Hiện tại):</span>
+                            <span className="text-xs font-medium text-gray-500">Trước (Hiện tại):</span>
                             <p className="mt-0.5 text-gray-700 line-through decoration-gray-400">
                               {request.currentValue || 'Chưa có thông tin'}
                             </p>
                           </div>
                           <div className="border-t border-gray-200 pt-1.5 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-2.5">
-                            <span className="text-[11px] font-medium text-blue-700">Sau (Đề xuất mới):</span>
+                            <span className="text-xs font-medium text-blue-700">Sau (Đề xuất mới):</span>
                             <p className="mt-0.5 font-medium text-gray-900">{request.requestedValue}</p>
                           </div>
                         </div>

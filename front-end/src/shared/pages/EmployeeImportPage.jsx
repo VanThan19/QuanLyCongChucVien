@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { FileSpreadsheet } from 'lucide-react'
 import { importEmployees } from '@/shared/api/employeeImportApi'
 import { useAuth } from '@/shared/auth/useAuth'
+import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 
 const TEMPLATE_HEADER = 'Mã cán bộ*;Họ tên*;Mã đơn vị*;Loại*;Ngày sinh;Giới tính;Số CCCD;Chức vụ;Ngạch;Mã ngạch;Trình độ'
 const TEMPLATE_SAMPLE = 'CB99001;Nguyễn Văn Mẫu;DV01;Viên chức;05/03/1990;Nam;001090000001;Giảng viên;Giảng viên (hạng III);V.07.01.03;Thạc sĩ'
@@ -41,12 +41,10 @@ export default function EmployeeImportPage() {
   const canImport = result && result.errors.length === 0 && result.imported === 0
 
   return (
-    <div className="space-y-4 p-4 sm:p-6">
+    <div>
+      <EnterpriseHeader title="Nhập cán bộ từ Excel" />
+      <div className="space-y-4 p-4 sm:p-6">
       <div>
-        <h1 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-          <FileSpreadsheet className="h-5 w-5 text-brand" />
-          Nhập cán bộ từ Excel
-        </h1>
         <p className="text-sm text-slate-500">
           File .xlsx hoặc .csv, tối đa 500 dòng. Kiểm tra trước, còn một dòng lỗi thì không hồ sơ nào được lập.
           Hồ sơ mới ở trạng thái dự thảo.
@@ -95,7 +93,7 @@ export default function EmployeeImportPage() {
       {result ? (
         <div className="space-y-3">
           {result.imported > 0 ? (
-            <p className="rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-900" role="status">
+            <p className="rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-900" role="status">
               Đã lập {result.imported} hồ sơ.
             </p>
           ) : result.errors.length > 0 ? (
@@ -108,7 +106,7 @@ export default function EmployeeImportPage() {
               </ul>
             </div>
           ) : (
-            <p className="rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-900" role="status">
+            <p className="rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-900" role="status">
               {result.total} dòng hợp lệ. Xem lại danh sách rồi bấm lập hồ sơ.
             </p>
           )}
@@ -137,6 +135,7 @@ export default function EmployeeImportPage() {
           </div>
         </div>
       ) : null}
+      </div>
     </div>
   )
 }

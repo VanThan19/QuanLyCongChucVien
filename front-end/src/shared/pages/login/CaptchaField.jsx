@@ -80,7 +80,7 @@ export default function CaptchaField({ id, code, value, onChange, onRefresh, err
               height={HEIGHT}
               role="img"
               aria-label={`Mã xác thực gồm ${code.split('').join(' ')}`}
-              className="h-10 w-[112px] shrink-0 rounded-sm"
+              className="h-10 w-[112px] shrink-0 rounded-md"
             />
             <button
               type="button"

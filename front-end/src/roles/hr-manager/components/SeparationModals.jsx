@@ -12,7 +12,7 @@ function Dialog({ title, onClose, width, children }) {
       <section role="dialog" aria-modal="true" aria-label={title} className={`flex max-h-[85vh] w-full ${width} flex-col overflow-hidden rounded-md bg-white shadow-xl`}>
         <div className="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
           <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Đóng" className="rounded p-1 text-gray-500 hover:bg-gray-100">
+          <button type="button" onClick={onClose} aria-label="Đóng" className="rounded-md p-1 text-gray-500 hover:bg-gray-100">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -46,7 +46,7 @@ export function SeparateEmployeeModal({ employee, onClose, onDone }) {
   return (
     <Dialog title={`Cho nghỉ: ${employee.birthName} (${employee.employeeCode})`} onClose={onClose} width="max-w-md">
       <form onSubmit={handleSubmit} className="space-y-3">
-        <p className="rounded border border-amber-300 bg-amber-50 p-2 text-amber-900">
+        <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-amber-900">
           Hồ sơ sẽ rời khỏi danh bạ và các bảng đánh giá, tài khoản đăng nhập bị khóa.
         </p>
         <label className="block">

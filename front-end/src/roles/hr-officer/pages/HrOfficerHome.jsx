@@ -1,14 +1,11 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
-  Users, Search, RefreshCw, FileText,
-  FileCheck, Download, CheckCircle2,
-  AlertCircle, Shield, Award, Calendar,
-  ChevronLeft, ChevronRight, X,
-  Plus, Edit3, Trash2, AlertTriangle, Eye, Check, Send, Paperclip
+  Search, RefreshCw, Download, CheckCircle2, AlertCircle, Award, Calendar, ChevronLeft, ChevronRight, X, Plus, Edit3, Trash2, AlertTriangle, Eye, Check, Send, Paperclip,
 } from 'lucide-react'
 import { useAuth } from '@/shared/auth/useAuth'
 import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
+import RowMenu from '@/shared/components/RowMenu'
 import LoadError from '@/shared/components/LoadError'
 import RequestedChangePreview from '@/shared/components/RequestedChangePreview'
 import { STAFF_CATEGORIES, staffCategoryLabel } from '@/shared/data/staffCategory'
@@ -41,6 +38,8 @@ import {
 import ContractsTab from '../components/ContractsTab'
 import DisciplineRewardsTab from '../components/DisciplineRewardsTab'
 import AuditTrailTab from '../components/AuditTrailTab'
+import { formatDay } from '@/shared/utils/date'
+import { confirmDialog } from '@/shared/utils/confirmDialog'
 
 const getInitials = (fullName = '') => {
   if (!fullName) return 'CB'
@@ -95,6 +94,15 @@ const PROFILE_STATUS_BADGE = {
   PENDING: { label: 'Chờ thẩm tra', cls: 'bg-amber-50 text-amber-800 border-amber-300' },
   REJECTED: { label: 'Yêu cầu sửa', cls: 'bg-rose-50 text-rose-700 border-rose-300' },
   DRAFT: { label: 'Bản nháp', cls: 'bg-gray-100 text-gray-700 border-gray-300' },
+}
+
+const TAB_TITLES = {
+  DIRECTORY: 'Danh bạ cán bộ',
+  VERIFICATION: 'Rà soát và thẩm định lý lịch',
+  SALARY: 'Nâng bậc lương',
+  CONTRACTS: 'Hợp đồng lao động',
+  DISCIPLINE_REWARDS: 'Khen thưởng - Kỷ luật',
+  AUDIT_LOGS: 'Nhật ký lưu vết',
 }
 
 const EDITABLE_PROFILE_FIELDS = [
@@ -225,7 +233,10 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
   const [keyword, setKeyword] = useState('')
   const [searchInput, setSearchInput] = useState('')
   const [selectedUnitFilter, setSelectedUnitFilter] = useState('')
-  const [selectedProfileStatus, setSelectedProfileStatus] = useState('')
+  // Trang "Việc cần xử lý" mở thẳng danh bạ đã lọc theo trạng thái
+  const [selectedProfileStatus, setSelectedProfileStatus] = useState(
+    () => new URLSearchParams(window.location.search).get('status') || '',
+  )
   const [quickFilter, setQuickFilter] = useState('ALL') // ALL, CONG_CHUC, VIEN_CHUC, CHUA_PHAN_LOAI, GIANG_VIEN, CHUYEN_VIEN, NU, NAM, DANG_VIEN
 
   // Modal Xem 2C / Thêm / Sửa / Xóa / Duyệt Hồ Sơ Cán Bộ
@@ -473,7 +484,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
 
   const handleDeleteSalaryHistory = async (sal) => {
     if (!sal?.salaryHistoryId) return
-    if (!window.confirm(`Bạn chắc chắn muốn xóa mốc lương "${sal.grade} (HS ${sal.coefficient})"?`)) return
+    if (!(await confirmDialog(`Bạn chắc chắn muốn xóa mốc lương "${sal.grade} (HS ${sal.coefficient})"?`, { danger: true }))) return
     setDeletingSalaryId(sal.salaryHistoryId)
     try {
       await deleteSalaryRecord(sal.salaryHistoryId, token)
@@ -524,7 +535,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
   /** Mã cán bộ thuộc hồ sơ đã xóa thì hỏi khôi phục, trả về true khi đã khôi phục. */
   const offerRestore = async (err) => {
     if (err?.status !== 409 || !err.message.includes('hồ sơ đã xóa')) return false
-    if (!window.confirm(`${err.message}. Khôi phục hồ sơ cũ này? Hồ sơ sẽ về bản nháp, thông tin vừa nhập không được lưu.`)) return false
+    if (!(await confirmDialog(`${err.message}. Khôi phục hồ sơ cũ này? Hồ sơ sẽ về bản nháp, thông tin vừa nhập không được lưu.`))) return false
     const restored = await restoreEmployeeProfile(staffForm.employeeCode.trim(), token)
     showToast(`Đã khôi phục hồ sơ ${restored.birthName} (${restored.employeeCode}).`)
     return true
@@ -579,7 +590,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
 
   const handleSubmitProfile2C = async (emp) => {
     if (!emp?.employeeId) return
-    if (!window.confirm(`Nộp hồ sơ của ${emp.birthName} (${emp.employeeCode}) để thẩm tra? Người khác của Phòng TCCB sẽ duyệt.`)) return
+    if (!(await confirmDialog(`Nộp hồ sơ của ${emp.birthName} (${emp.employeeCode}) để thẩm tra? Người khác của Phòng TCCB sẽ duyệt.`))) return
     setProcessingProfileActionId(emp.employeeId)
     try {
       await submitEmployeeProfile(emp.employeeId, token)
@@ -594,7 +605,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
 
   const handleApproveProfile2C = async (emp) => {
     if (!emp?.employeeId) return
-    if (!window.confirm(`Phê duyệt chính thức hồ sơ 2C của cán bộ ${emp.birthName} (${emp.employeeCode})?`)) return
+    if (!(await confirmDialog(`Phê duyệt chính thức hồ sơ 2C của cán bộ ${emp.birthName} (${emp.employeeCode})?`))) return
     setProcessingProfileActionId(emp.employeeId)
     try {
       await approveEmployeeProfile(emp.employeeId, token)
@@ -790,8 +801,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
 
       {/* ==================== 1. TIÊU ĐỀ NGHIỆP VỤ GỌN ==================== */}
       <EnterpriseHeader
-        title="Nghiệp vụ Nhân sự TCCB — Lương, Hợp đồng &amp; Khen thưởng"
-        subtitle="Phạm vi: Toàn cơ quan (10 đơn vị trực thuộc) • Theo dõi danh bạ, thẩm định lý lịch, nâng bậc lương NĐ 204 &amp; hợp đồng"
+        title={TAB_TITLES[activeTab]}
         actions={
           <>
             <button
@@ -835,7 +845,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
               onClick={() => handleTabChange('VERIFICATION', '#verification')}
               className="inline-flex items-center gap-1.5 text-xs hover:underline"
             >
-              <span className="text-gray-500">Hồ sơ chờ thẩm tra:</span>
+              <span className="text-gray-500">Đề nghị bổ sung chờ duyệt:</span>
               <span className={`font-bold tabular-nums ${pendingRequestsCount > 0 ? 'text-rose-700' : 'text-gray-900'}`}>
                 {requestsError ? '—' : pendingRequestsCount}
               </span>
@@ -843,86 +853,6 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
             </button>
           ) : null}
         />
-
-        {/* ==================== 3. SUB-TABS ==================== */}
-        <div className="flex items-center border-b border-gray-200 overflow-x-auto scrollbar-none gap-0.5">
-          <button
-            onClick={() => handleTabChange('DIRECTORY', '#directory')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'DIRECTORY'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <Users className="w-3.5 h-3.5" />
-            <span>Danh Bạ Cán Bộ ({totalElements})</span>
-          </button>
-
-          {showVerification && (<button
-            onClick={() => handleTabChange('VERIFICATION', '#verification')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'VERIFICATION'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <FileCheck className="w-3.5 h-3.5" />
-            <span>Rà Soát Lý Lịch</span>
-            {pendingRequestsCount > 0 && (
-              <span className="ml-1 px-1 rounded-[2px] text-[10px] bg-rose-700 text-white font-bold tabular-nums">
-                {pendingRequestsCount}
-              </span>
-            )}
-          </button>)}
-
-          <button
-            onClick={() => handleTabChange('SALARY', '#salary')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'SALARY'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>Nâng Bậc Lương</span>
-          </button>
-
-          <button
-            onClick={() => handleTabChange('CONTRACTS', '#contracts')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'CONTRACTS'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Hợp Đồng Lao Động</span>
-          </button>
-
-          <button
-            onClick={() => handleTabChange('DISCIPLINE_REWARDS', '#discipline-rewards')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'DISCIPLINE_REWARDS'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>Khen Thưởng - Kỷ Luật</span>
-          </button>
-
-          <button
-            onClick={() => handleTabChange('AUDIT_LOGS', '#audit-trail')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'AUDIT_LOGS'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <Shield className="w-3.5 h-3.5" />
-            <span>Nhật Ký Lưu Vết</span>
-          </button>
-        </div>
 
         {/* ==================== 4. NỘI DUNG TỪNG TAB ==================== */}
 
@@ -978,10 +908,10 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     className="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 focus:outline-none focus:border-blue-700"
                   >
                     <option value="">Tất cả trạng thái hồ sơ</option>
-                    <option value="PENDING">Chờ thẩm tra (PENDING)</option>
-                    <option value="DRAFT">Bản nháp (DRAFT)</option>
-                    <option value="APPROVED">Đã chuẩn hóa (APPROVED)</option>
-                    <option value="REJECTED">Yêu cầu sửa (REJECTED)</option>
+                    <option value="PENDING">Chờ thẩm tra</option>
+                    <option value="DRAFT">Bản nháp</option>
+                    <option value="APPROVED">Đã chuẩn hóa</option>
+                    <option value="REJECTED">Yêu cầu sửa</option>
                   </select>
 
                   <select
@@ -1027,7 +957,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     key={chip.key}
                     type="button"
                     onClick={() => setQuickFilter(chip.key)}
-                    className={`rounded-md px-2 py-0.5 text-[11.5px] font-medium transition ${
+                    className={`rounded-md px-2 py-0.5 text-xs font-medium transition ${
                       quickFilter === chip.key
                         ? 'bg-blue-700 text-white'
                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-gray-200'
@@ -1087,7 +1017,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
 
                             <td className={TABLE_CLASSES.td}>
                               <div className="flex items-center gap-2">
-                                <div className="h-6 w-6 shrink-0 rounded-sm flex items-center justify-center font-semibold text-[10px] bg-gray-100 border border-gray-300 text-gray-700">
+                                <div className="h-6 w-6 shrink-0 rounded-md flex items-center justify-center font-semibold text-xs bg-gray-100 border border-gray-300 text-gray-700">
                                   {initials}
                                 </div>
                                 <div className="min-w-0">
@@ -1096,19 +1026,19 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                                       {staff.birthName}
                                     </span>
                                     {staff.partyJoinDate && (
-                                      <span className="rounded-sm bg-gray-100 px-1 py-0 text-[10px] font-medium text-gray-700 border border-gray-300" title="Đảng viên">
+                                      <span className="rounded-md bg-gray-100 px-1 py-0 text-xs font-medium text-gray-700 border border-gray-300" title="Đảng viên">
                                         ĐV
                                       </span>
                                     )}
                                   </div>
-                                  <div className="flex items-center gap-1.5 text-[11px] text-gray-500">
+                                  <div className="flex items-center gap-1.5 text-xs text-gray-500">
                                     <span className="font-mono">{staff.employeeCode}</span>
                                     <span>•</span>
                                     <span>{staff.gender}</span>
                                     {staff.dateOfBirth && (
                                       <>
                                         <span>•</span>
-                                        <span>{new Date(staff.dateOfBirth).toLocaleDateString('vi-VN')}</span>
+                                        <span>{formatDay(staff.dateOfBirth)}</span>
                                       </>
                                     )}
                                   </div>
@@ -1124,10 +1054,10 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                               <div className="font-medium text-gray-800">
                                 {staff.currentPosition || 'Cán bộ'}
                               </div>
-                              <div className="text-[11px] text-gray-500">
+                              <div className="text-xs text-gray-500">
                                 {staff.civilServiceRank || 'Chưa xếp ngạch'}
                               </div>
-                              <div className={`text-[11px] ${staff.staffCategory ? 'text-gray-500' : 'font-medium text-amber-700'}`}>
+                              <div className={`text-xs ${staff.staffCategory ? 'text-gray-500' : 'font-medium text-amber-700'}`}>
                                 {staffCategoryLabel(staff.staffCategory)}
                               </div>
                             </td>
@@ -1136,7 +1066,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                               <div className="font-medium text-gray-800">
                                 {staff.highestQualification || 'Chưa cập nhật'}
                               </div>
-                              <div className="text-[11px] text-gray-400 truncate max-w-[200px]">
+                              <div className="text-xs text-gray-400 truncate max-w-[200px]">
                                 {staff.mainDuty || 'Thực hiện nhiệm vụ được giao'}
                               </div>
                             </td>
@@ -1146,7 +1076,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                             </td>
 
                             <td className={`${TABLE_CLASSES.td} text-center`}>
-                              <span className={`inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium border leading-5 ${badgeInfo.cls}`}>
+                              <span className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border leading-5 ${badgeInfo.cls}`}>
                                 {badgeInfo.label}
                               </span>
                             </td>
@@ -1157,50 +1087,21 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                                   type="button"
                                   onClick={() => setSelectedStaffFor2C(staff)}
                                   title="Xem Lý lịch chuẩn 2C-BNV"
-                                  className="inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50 hover:text-blue-700 transition"
+                                  className="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-blue-700 transition"
                                 >
                                   <Eye className="h-3 w-3" />
                                   <span>2C</span>
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => setFilesStaff(staff)}
-                                  title="Xem hồ sơ số hóa"
-                                  aria-label={`Xem hồ sơ số hóa của ${staff.birthName}`}
-                                  className="rounded border border-gray-300 bg-white p-1 text-gray-600 hover:bg-gray-50 hover:text-blue-700 transition"
-                                >
-                                  <Paperclip className="h-3.5 w-3.5" />
-                                </button>
-                                {/* Người chưa có mốc lương nào không nằm trong danh sách nâng bậc, ghi từ đây */}
-                                <button
-                                  type="button"
-                                  onClick={() => handleOpenHistoryModal({ ...staff, fullName: staff.birthName })}
-                                  title="Quá trình lương"
-                                  className="rounded border border-gray-300 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50 hover:text-blue-700 transition"
-                                >
-                                  Lương
-                                </button>
-                                <button
-                                  type="button"
                                   disabled={ownEditLocked}
                                   onClick={() => handleOpenEditStaffModal(staff)}
                                   title={ownEditLocked ? OWN_RECORD_NOTE : 'Chỉnh sửa thông tin hồ sơ'}
-                                  className="rounded border border-gray-300 bg-white p-1 text-gray-600 hover:bg-gray-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40 transition"
+                                  className="inline-flex items-center gap-1 rounded-md border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40 transition"
                                 >
-                                  <Edit3 className="h-3.5 w-3.5" />
+                                  <Edit3 className="h-3 w-3" />
+                                  <span>Sửa</span>
                                 </button>
-                                {(staff.profileStatus === 'DRAFT' || staff.profileStatus === 'REJECTED') && (
-                                  <button
-                                    type="button"
-                                    disabled={isBusy2C}
-                                    onClick={() => handleSubmitProfile2C(staff)}
-                                    title="Nộp thẩm tra"
-                                    aria-label={`Nộp thẩm tra hồ sơ ${staff.birthName}`}
-                                    className="rounded border border-blue-300 bg-white p-1 text-blue-700 hover:bg-blue-50 disabled:opacity-40 transition"
-                                  >
-                                    <Send className="h-3.5 w-3.5" />
-                                  </button>
-                                )}
                                 {isPending2C && !own && (
                                   <>
                                     <button
@@ -1208,7 +1109,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                                       disabled={isBusy2C}
                                       onClick={() => handleApproveProfile2C(staff)}
                                       title="Phê duyệt chuẩn hóa hồ sơ 2C"
-                                      className="rounded bg-emerald-600 p-1 text-white hover:bg-emerald-700 disabled:opacity-40 transition"
+                                      className="rounded-md bg-emerald-600 p-1 text-white hover:bg-emerald-700 disabled:opacity-40 transition"
                                     >
                                       <Check className="h-3.5 w-3.5" />
                                     </button>
@@ -1220,21 +1121,27 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                                         setRejectReason('')
                                       }}
                                       title="Từ chối / Trả lại hồ sơ 2C"
-                                      className="rounded border border-rose-300 bg-white p-1 text-rose-600 hover:bg-rose-50 disabled:opacity-40 transition"
+                                      className="rounded-md border border-rose-300 bg-white p-1 text-rose-600 hover:bg-rose-50 disabled:opacity-40 transition"
                                     >
                                       <X className="h-3.5 w-3.5" />
                                     </button>
                                   </>
                                 )}
-                                <button
-                                  type="button"
-                                  disabled={own}
-                                  onClick={() => setDeleteTargetStaff(staff)}
-                                  title={own ? OWN_RECORD_NOTE : 'Xóa mềm hồ sơ cán bộ'}
-                                  className="rounded border border-gray-300 bg-white p-1 text-gray-500 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40 transition"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
+                                <RowMenu
+                                  label={`Thao tác khác với ${staff.birthName}`}
+                                  items={[
+                                    { label: 'Hồ sơ số hóa', icon: Paperclip, onClick: () => setFilesStaff(staff) },
+                                    // Người chưa có mốc lương nào không nằm trong danh sách nâng bậc, ghi từ đây
+                                    { label: 'Quá trình lương', icon: Calendar, onClick: () => handleOpenHistoryModal({ ...staff, fullName: staff.birthName }) },
+                                    (staff.profileStatus === 'DRAFT' || staff.profileStatus === 'REJECTED') && {
+                                      label: 'Nộp thẩm tra', icon: Send, disabled: isBusy2C, onClick: () => handleSubmitProfile2C(staff),
+                                    },
+                                    {
+                                      label: 'Xóa hồ sơ', icon: Trash2, danger: true, disabled: own,
+                                      title: own ? OWN_RECORD_NOTE : 'Xóa mềm hồ sơ cán bộ', onClick: () => setDeleteTargetStaff(staff),
+                                    },
+                                  ]}
+                                />
                               </div>
                             </td>
                           </tr>
@@ -1341,19 +1248,19 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                             {req.requestedContent || req.note || 'Cập nhật bằng cấp, văn bằng chứng chỉ mới'}
                           </td>
                           <td className={`${TABLE_CLASSES.td} text-xs text-gray-500 text-center tabular-nums`}>
-                            {req.createdAt ? new Date(req.createdAt).toLocaleDateString('vi-VN') : 'Mới gửi'}
+                            {req.createdAt ? formatDay(req.createdAt) : 'Mới gửi'}
                           </td>
                           <td className={`${TABLE_CLASSES.td} text-center`}>
                             {req.requestStatus === 'PENDING' ? (
-                              <span className="inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-300 leading-5">
+                              <span className="inline-block px-1.5 py-0 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-300 leading-5">
                                 Chờ thẩm tra
                               </span>
                             ) : req.requestStatus === 'APPROVED' ? (
-                              <span className="inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium bg-gray-800 text-white border border-gray-800 leading-5">
+                              <span className="inline-block px-1.5 py-0 rounded-md text-xs font-medium bg-gray-800 text-white border border-gray-800 leading-5">
                                 Đã duyệt
                               </span>
                             ) : (
-                              <span className="inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-300 leading-5">
+                              <span className="inline-block px-1.5 py-0 rounded-md text-xs font-medium bg-rose-50 text-rose-700 border border-rose-300 leading-5">
                                 Từ chối
                               </span>
                             )}
@@ -1375,7 +1282,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                                 </button>
                               </div>
                             ) : (
-                              <span className="text-[11px] text-gray-400 italic">Đã xử lý</span>
+                              <span className="text-xs text-gray-400 italic">Đã xử lý</span>
                             )}
                           </td>
                         </tr>
@@ -1550,7 +1457,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                             </td>
                             <td className={TABLE_CLASSES.td}>
                               <div className="font-medium text-gray-900">{item.fullName}</div>
-                              <div className="text-[11px] font-mono text-gray-500">{item.employeeCode}</div>
+                              <div className="text-xs font-mono text-gray-500">{item.employeeCode}</div>
                             </td>
                             <td className={`${TABLE_CLASSES.td} text-xs text-gray-700`}>
                               {item.unitName}
@@ -1559,39 +1466,39 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                               <div className="font-medium text-gray-800">
                                 {item.currentGrade} (HS: {item.currentCoefficient})
                                 {item.atMaxGrade && (
-                                  <span className="ml-1.5 inline-block rounded-sm bg-indigo-50 border border-indigo-200 px-1 text-[10px] text-indigo-700">
+                                  <span className="ml-1.5 inline-block rounded-md bg-blue-50 border border-blue-200 px-1 text-xs text-blue-700">
                                     Kịch khung
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[11px] text-gray-500">
+                              <div className="text-xs text-gray-500">
                                 <span className="font-mono">{item.rankCode || '—'}</span>
                                 {item.rankName ? ` • ${item.rankName}` : ''}
                               </div>
-                              <div className={`text-[11px] ${item.staffCategory ? 'text-gray-500' : 'font-medium text-amber-700'}`}>
+                              <div className={`text-xs ${item.staffCategory ? 'text-gray-500' : 'font-medium text-amber-700'}`}>
                                 {staffCategoryLabel(item.staffCategory)}
                               </div>
                             </td>
                             <td className={`${TABLE_CLASSES.td} text-center text-xs text-gray-600 tabular-nums`}>
-                              {item.currentEffectiveDate ? new Date(item.currentEffectiveDate).toLocaleDateString('vi-VN') : '—'}
+                              {item.currentEffectiveDate ? formatDay(item.currentEffectiveDate) : '—'}
                             </td>
                             <td className={`${TABLE_CLASSES.td} text-center text-xs tabular-nums`}>
                               <div className="font-medium text-gray-800">
-                                {item.nextPayRiseDate ? new Date(item.nextPayRiseDate).toLocaleDateString('vi-VN') : '—'}
+                                {item.nextPayRiseDate ? formatDay(item.nextPayRiseDate) : '—'}
                               </div>
-                              <div className="text-[10px] text-gray-500">
+                              <div className="text-xs text-gray-500">
                                 Chu kỳ {item.cycleYears || 3} năm
                               </div>
                             </td>
                             <td className={`${TABLE_CLASSES.td} text-center`}>
                               <div className="flex flex-col items-center gap-1">
-                                <span className={`inline-block px-1.5 py-0 rounded-sm text-[11px] border leading-5 ${PAY_RISE_WARNING_CLASS[item.warningStatus] ?? PAY_RISE_WARNING_CLASS.NORMAL}`}>
+                                <span className={`inline-block px-1.5 py-0 rounded-md text-xs border leading-5 ${PAY_RISE_WARNING_CLASS[item.warningStatus] ?? PAY_RISE_WARNING_CLASS.NORMAL}`}>
                                   {item.warningLabel}
                                 </span>
                                 {item.hasActiveDiscipline && (
                                   <span
                                     title={item.disciplineNote}
-                                    className="inline-flex items-center gap-1 px-1.5 py-0 rounded-sm text-[10px] border border-amber-300 bg-amber-50 text-amber-800 leading-4"
+                                    className="inline-flex items-center gap-1 px-1.5 py-0 rounded-md text-xs border border-amber-300 bg-amber-50 text-amber-800 leading-4"
                                   >
                                     <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
                                     Hoãn {item.postponedMonths} tháng (Kỷ luật)
@@ -1641,7 +1548,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                           setSalarySize(Number(e.target.value))
                           setSalaryPage(0)
                         }}
-                        className="rounded border border-gray-300 bg-white px-2 py-1 text-xs"
+                        className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs"
                       >
                         <option value={10}>10 / trang</option>
                         <option value={15}>15 / trang</option>
@@ -1652,7 +1559,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                         type="button"
                         disabled={salaryPage === 0}
                         onClick={() => setSalaryPage((p) => Math.max(0, p - 1))}
-                        className="inline-flex items-center rounded border border-gray-300 bg-white p-1 text-gray-600 hover:bg-gray-100 disabled:opacity-40"
+                        className="inline-flex items-center rounded-md border border-gray-300 bg-white p-1 text-gray-600 hover:bg-gray-100 disabled:opacity-40"
                       >
                         <ChevronLeft className="w-3.5 h-3.5" />
                       </button>
@@ -1663,7 +1570,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                         type="button"
                         disabled={salaryPage + 1 >= salaryTotalPages}
                         onClick={() => setSalaryPage((p) => Math.min(salaryTotalPages - 1, p + 1))}
-                        className="inline-flex items-center rounded border border-gray-300 bg-white p-1 text-gray-600 hover:bg-gray-100 disabled:opacity-40"
+                        className="inline-flex items-center rounded-md border border-gray-300 bg-white p-1 text-gray-600 hover:bg-gray-100 disabled:opacity-40"
                       >
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
@@ -1693,11 +1600,11 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
 
       {/* MODAL LẬP / SỬA QUYẾT ĐỊNH NÂNG BẬC LƯƠNG */}
       {showNewPayRiseModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-2xs">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-lg rounded-md bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <span className="p-2 rounded-xl bg-indigo-50 text-indigo-700">
+                <span className="p-2 rounded-md bg-blue-50 text-blue-700">
                   <Award className="w-5 h-5" />
                 </span>
                 <h3 className="font-bold text-slate-900 text-base">
@@ -1716,7 +1623,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
             </div>
 
             <form onSubmit={handleSubmitNewPayRise} className="mt-4 space-y-3.5 text-xs">
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="p-3 rounded-md bg-slate-50 border border-slate-200">
                 <span className="text-slate-500">Cán bộ được xét:</span>{' '}
                 <strong className="text-slate-900 text-sm">{newPayRiseForm.employeeName}</strong>
               </div>
@@ -1734,7 +1641,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                         notes: PAY_RISE_TYPE_NOTES[nextType] || newPayRiseForm.notes,
                       })
                     }}
-                    className="w-full rounded-xl border border-slate-200 p-2.5 text-xs text-slate-800 bg-white focus:outline-none focus:border-indigo-500"
+                    className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 bg-white focus:outline-none focus:border-blue-500"
                   >
                     <option value="REGULAR">Nâng bậc lương thường xuyên đúng hạn (NĐ 204/2004)</option>
                     <option value="EARLY_MERIT">Nâng bậc lương trước thời hạn (thành tích xuất sắc)</option>
@@ -1753,7 +1660,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     required
                     value={newPayRiseForm.rankCode}
                     onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, rankCode: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-500 font-mono"
+                    className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500 font-mono"
                   />
                 </div>
                 <div>
@@ -1764,7 +1671,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     value={newPayRiseForm.grade}
                     onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, grade: e.target.value })}
                     placeholder="ví dụ: Bậc 4"
-                    className="w-full rounded-xl border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-500 font-semibold"
+                    className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500 font-semibold"
                   />
                 </div>
               </div>
@@ -1778,7 +1685,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     required
                     value={newPayRiseForm.coefficient}
                     onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, coefficient: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 p-2.5 text-xs focus:outline-none focus:border-indigo-500 font-bold text-indigo-700"
+                    className="w-full rounded-md border border-slate-200 p-2.5 text-xs focus:outline-none focus:border-blue-500 font-bold text-blue-700"
                   />
                 </div>
                 <div>
@@ -1788,7 +1695,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     step="0.01"
                     value={newPayRiseForm.allowanceCoefficient}
                     onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, allowanceCoefficient: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-500"
+                    className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -1802,7 +1709,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     value={newPayRiseForm.decisionNumber}
                     onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, decisionNumber: e.target.value })}
                     placeholder="VD: 125/QĐ-BNV"
-                    className="w-full rounded-xl border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-500"
+                    className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
@@ -1812,7 +1719,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     required
                     value={newPayRiseForm.decisionDate}
                     onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, decisionDate: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-500"
+                    className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -1824,7 +1731,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                   required
                   value={newPayRiseForm.monthYear}
                   onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, monthYear: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-500"
+                  className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
                 />
               </div>
 
@@ -1834,7 +1741,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                   type="text"
                   value={newPayRiseForm.notes}
                   onChange={(e) => setNewPayRiseForm({ ...newPayRiseForm, notes: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-500"
+                  className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
                 />
               </div>
 
@@ -1845,14 +1752,14 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     setShowNewPayRiseModal(false)
                     setEditingSalaryId(null)
                   }}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  className="px-4 py-2 rounded-md border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
                   disabled={submittingPayRise}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 text-xs font-semibold text-white hover:bg-indigo-700 active:scale-95 transition"
+                  className="px-4 py-2 rounded-md bg-blue-600 text-xs font-semibold text-white hover:bg-blue-700 active:scale-95 transition"
                 >
                   {submittingPayRise ? 'Đang lưu...' : (editingSalaryId ? 'Cập Nhật Mốc Lương' : 'Lưu Quyết Định Nâng Bậc')}
                 </button>
@@ -1864,8 +1771,8 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
 
       {/* MODAL XEM LỊCH SỬ CÁC BẬC LƯƠNG CỦA CÁN BỘ */}
       {showSalaryHistoryModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-2xs">
-          <div className="w-full max-w-3xl rounded-2xl bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-3xl rounded-md bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 gap-3">
               <div>
                 <h3 className="font-bold text-slate-900 text-base">
@@ -1881,7 +1788,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                   disabled={isOwnRecord(selectedEmpForSalary?.employeeId)}
                   title={isOwnRecord(selectedEmpForSalary?.employeeId) ? OWN_RECORD_NOTE : undefined}
                   onClick={handleOpenAddCurrentSalaryModal}
-                  className="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40 transition"
+                  className="inline-flex items-center gap-1 rounded-md bg-blue-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40 transition"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Thêm mốc lương</span>
@@ -1895,7 +1802,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
             <div className="mt-4">
               {loadingHistories ? (
                 <div className="p-8 text-center text-slate-400 text-xs">
-                  <RefreshCw className="w-5 h-5 animate-spin mx-auto text-indigo-600 mb-2" />
+                  <RefreshCw className="w-5 h-5 animate-spin mx-auto text-blue-600 mb-2" />
                   Đang tải quá trình lương...
                 </div>
               ) : historiesError ? (
@@ -1905,10 +1812,10 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                   Chưa có bản ghi lịch sử lương nào cho cán bộ này. Bạn có thể bấm <strong>Thêm mốc lương</strong> để cập nhật mốc lương hiện hưởng.
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                <div className="overflow-x-auto rounded-md border border-slate-200">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                      <tr className="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">
                         <th className="py-2.5 px-3">Bậc Lương</th>
                         <th className="py-2.5 px-3">Hệ Số</th>
                         <th className="py-2.5 px-3">Phụ Cấp</th>
@@ -1921,15 +1828,15 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     <tbody className="divide-y divide-slate-100">
                       {salaryHistoriesList.map((sal, sIdx) => (
                         <tr key={sal.salaryHistoryId || sIdx} className="hover:bg-slate-50/70">
-                          <td className="py-2.5 px-3 font-bold text-indigo-700">{sal.grade}</td>
+                          <td className="py-2.5 px-3 font-bold text-blue-700">{sal.grade}</td>
                           <td className="py-2.5 px-3 font-semibold text-slate-800">{sal.coefficient}</td>
                           <td className="py-2.5 px-3 text-slate-600">{sal.allowanceCoefficient ?? '—'}</td>
                           <td className="py-2.5 px-3 text-slate-600">
-                            {sal.monthYear ? new Date(sal.monthYear).toLocaleDateString('vi-VN') : '—'}
+                            {sal.monthYear ? formatDay(sal.monthYear) : '—'}
                           </td>
                           <td className="py-2.5 px-3 font-mono text-slate-600">{sal.decisionNumber || '—'}</td>
                           <td className="py-2.5 px-3">
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                            <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                               sIdx === 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'
                             }`}>
                               {sIdx === 0 ? 'Hiện tại' : 'Lịch sử cũ'}
@@ -1942,7 +1849,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                                 disabled={isOwnRecord(selectedEmpForSalary?.employeeId)}
                                 onClick={() => handleOpenEditSalaryModal(sal)}
                                 title="Chỉnh sửa mốc lương"
-                                className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-blue-700 disabled:opacity-40 transition"
+                                className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-blue-700 disabled:opacity-40 transition"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
                               </button>
@@ -1951,7 +1858,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                                 disabled={deletingSalaryId === sal.salaryHistoryId || isOwnRecord(selectedEmpForSalary?.employeeId)}
                                 onClick={() => handleDeleteSalaryHistory(sal)}
                                 title="Xóa mốc lương"
-                                className="rounded p-1 text-slate-500 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-40 transition"
+                                className="rounded-md p-1 text-slate-500 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-40 transition"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1969,7 +1876,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
               <button
                 type="button"
                 onClick={() => setShowSalaryHistoryModal(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                className="px-4 py-2 rounded-md border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
               >
                 Đóng
               </button>
@@ -1980,8 +1887,8 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
 
       {/* MODAL THẨM TRA DUYỆT YÊU CẦU */}
       {reviewModalOpen && selectedRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-2xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-md rounded-md bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-base">
                 {reviewAction === 'APPROVED' ? 'Thẩm Tra Phê Duyệt Hồ Sơ' : 'Từ Chối Đề Nghị Bổ Sung'}
@@ -2005,7 +1912,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                   value={reviewNote}
                   onChange={(e) => setReviewNote(e.target.value)}
                   placeholder="Ghi rõ kết quả đối chiếu hồ sơ gốc..."
-                  className="w-full rounded-xl border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-teal-500"
+                  className="w-full rounded-md border border-slate-200 p-2.5 text-xs text-slate-800 focus:outline-none focus:border-blue-500"
                 />
               </div>
             </div>
@@ -2014,7 +1921,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
               <button
                 type="button"
                 onClick={() => setReviewModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                className="px-4 py-2 rounded-md border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
               >
                 Hủy bỏ
               </button>
@@ -2022,8 +1929,8 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                 type="button"
                 disabled={submittingReview}
                 onClick={handleConfirmReview}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold text-white transition ${
-                  reviewAction === 'APPROVED' ? 'bg-teal-600 hover:bg-teal-700' : 'bg-rose-600 hover:bg-rose-700'
+                className={`px-4 py-2 rounded-md text-xs font-semibold text-white transition ${
+                  reviewAction === 'APPROVED' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-rose-600 hover:bg-rose-700'
                 }`}
               >
                 {submittingReview ? 'Đang lưu...' : reviewAction === 'APPROVED' ? 'Xác nhận Phê Duyệt' : 'Xác nhận Từ Chối'}
@@ -2047,16 +1954,13 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
 
       {/* MODAL THÊM / CHỈNH SỬA HỒ SƠ CÁN BỘ (TCCB) */}
       {showStaffFormModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-md bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-base font-bold text-slate-900">
                   {editingStaff ? 'Cập Nhật Hồ Sơ Cán Bộ' : 'Thêm Mới Hồ Sơ Cán Bộ'}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Phòng Tổ chức cán bộ quản lý trực tiếp hồ sơ nhân sự toàn cơ quan
-                </p>
               </div>
               <button
                 type="button"
@@ -2079,7 +1983,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     disabled={Boolean(editingStaff)}
                     value={staffForm.unitId}
                     onChange={(e) => setStaffForm({ ...staffForm, unitId: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs bg-white focus:border-blue-600 focus:outline-none disabled:bg-slate-100 disabled:text-slate-600"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs bg-white focus:border-blue-600 focus:outline-none disabled:bg-slate-100 disabled:text-slate-600"
                   >
                     <option value="">-- Chọn đơn vị --</option>
                     {units.map((u) => (
@@ -2101,7 +2005,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     value={staffForm.employeeCode}
                     onChange={(e) => setStaffForm({ ...staffForm, employeeCode: e.target.value })}
                     placeholder="VD: CB01099"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs font-mono focus:border-blue-600 focus:outline-none"
                   />
                 </div>
 
@@ -2113,7 +2017,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     value={staffForm.birthName}
                     onChange={(e) => setStaffForm({ ...staffForm, birthName: e.target.value })}
                     placeholder="VD: Nguyễn Văn An"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
                   />
                 </div>
 
@@ -2124,7 +2028,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     value={staffForm.identityNumber}
                     onChange={(e) => setStaffForm({ ...staffForm, identityNumber: e.target.value })}
                     placeholder="VD: 038089001234"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs font-mono focus:border-blue-600 focus:outline-none"
                   />
                 </div>
 
@@ -2133,7 +2037,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                   <select
                     value={staffForm.gender}
                     onChange={(e) => setStaffForm({ ...staffForm, gender: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs bg-white focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs bg-white focus:border-blue-600 focus:outline-none"
                   >
                     <option value="">-- Chọn --</option>
                     <option value="Nam">Nam</option>
@@ -2148,7 +2052,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     type="date"
                     value={staffForm.dateOfBirth}
                     onChange={(e) => setStaffForm({ ...staffForm, dateOfBirth: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
                   />
                 </div>
 
@@ -2159,7 +2063,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     maxLength={500}
                     value={staffForm.birthPlace}
                     onChange={(e) => setStaffForm({ ...staffForm, birthPlace: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
                   />
                 </div>
 
@@ -2170,7 +2074,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     maxLength={500}
                     value={staffForm.hometown}
                     onChange={(e) => setStaffForm({ ...staffForm, hometown: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
                   />
                 </div>
 
@@ -2181,7 +2085,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     maxLength={500}
                     value={staffForm.permanentAddress}
                     onChange={(e) => setStaffForm({ ...staffForm, permanentAddress: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
                   />
                 </div>
 
@@ -2191,7 +2095,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     type="text"
                     value={staffForm.currentPosition}
                     onChange={(e) => setStaffForm({ ...staffForm, currentPosition: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
                   />
                 </div>
 
@@ -2202,7 +2106,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     required
                     value={staffForm.staffCategory}
                     onChange={(e) => setStaffForm({ ...staffForm, staffCategory: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs bg-white focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs bg-white focus:border-blue-600 focus:outline-none"
                   >
                     <option value="">-- Chọn --</option>
                     {STAFF_CATEGORIES.map((item) => (
@@ -2217,7 +2121,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     type="text"
                     value={staffForm.civilServiceRank}
                     onChange={(e) => setStaffForm({ ...staffForm, civilServiceRank: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
                   />
                 </div>
 
@@ -2228,7 +2132,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     value={staffForm.rankCode}
                     onChange={(e) => setStaffForm({ ...staffForm, rankCode: e.target.value })}
                     placeholder={staffForm.staffCategory === 'CONG_CHUC' ? 'VD: 01.003' : 'VD: V.07.01.03'}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs font-mono focus:border-blue-600 focus:outline-none"
                   />
                 </div>
 
@@ -2237,7 +2141,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                   <select
                     value={staffForm.highestQualification}
                     onChange={(e) => setStaffForm({ ...staffForm, highestQualification: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs bg-white focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs bg-white focus:border-blue-600 focus:outline-none"
                   >
                     <option value="">-- Chọn --</option>
                     {(staffForm.highestQualification && !QUALIFICATIONS.includes(staffForm.highestQualification)
@@ -2255,7 +2159,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     type="date"
                     value={staffForm.recruitmentDate}
                     onChange={(e) => setStaffForm({ ...staffForm, recruitmentDate: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
                   />
                 </div>
 
@@ -2273,7 +2177,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     value={staffForm.mainDuty}
                     onChange={(e) => setStaffForm({ ...staffForm, mainDuty: e.target.value })}
                     placeholder="VD: Giảng dạy và Nghiên cứu khoa học"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
                   />
                 </div>
 
@@ -2283,7 +2187,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     rows={3}
                     value={staffForm.agencyAssessment}
                     onChange={(e) => setStaffForm({ ...staffForm, agencyAssessment: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
+                    className="w-full rounded-md border border-slate-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
                   />
                 </div>
               </div>
@@ -2299,14 +2203,14 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                     setShowStaffFormModal(false)
                     setEditingStaff(null)
                   }}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  className="rounded-md border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
                   disabled={submittingStaffForm}
-                  className="rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+                  className="rounded-md bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
                 >
                   {submittingStaffForm ? 'Đang lưu...' : (editingStaff ? 'Lưu Thay Đổi' : 'Tạo Hồ Sơ')}
                 </button>
@@ -2318,8 +2222,8 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
 
       {/* MODAL TỪ CHỐI HỒ SƠ 2C THẨM TRA (PENDING -> REJECTED) */}
       {rejectTargetStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-md rounded-md bg-white p-6 shadow-2xl">
             <h3 className="text-base font-bold text-slate-900">Trả Lại Hồ Sơ 2C Để Bổ Sung</h3>
             <p className="mt-1 text-xs text-slate-600">
               Cán bộ: <strong>{rejectTargetStaff.birthName}</strong> ({rejectTargetStaff.employeeCode})
@@ -2333,21 +2237,21 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   placeholder="Nêu rõ mục còn thiếu hoặc sai sót để cán bộ tự chỉnh sửa lại..."
-                  className="w-full rounded-lg border border-slate-200 p-2.5 text-xs focus:border-rose-500 focus:outline-none"
+                  className="w-full rounded-md border border-slate-200 p-2.5 text-xs focus:border-rose-500 focus:outline-none"
                 />
               </div>
               <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setRejectTargetStaff(null)}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  className="rounded-md border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
                   disabled={processingProfileActionId === rejectTargetStaff.employeeId}
-                  className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                  className="rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
                 >
                   Xác nhận trả lại
                 </button>
@@ -2359,10 +2263,10 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
 
       {/* MODAL XÁC NHẬN XÓA MỀM HỒ SƠ */}
       {deleteTargetStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-rose-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="w-full max-w-md rounded-md bg-white p-6 shadow-2xl border border-rose-200">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-100 text-rose-700 shrink-0">
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-rose-100 text-rose-700 shrink-0">
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
@@ -2380,7 +2284,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                 type="button"
                 disabled={deletingStaff}
                 onClick={() => setDeleteTargetStaff(null)}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                className="rounded-md border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
               >
                 Hủy bỏ
               </button>
@@ -2388,7 +2292,7 @@ export default function HrOfficerHome({ basePath = '/hr-officer', showVerificati
                 type="button"
                 disabled={deletingStaff}
                 onClick={handleConfirmDeleteStaff}
-                className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                className="rounded-md bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
               >
                 {deletingStaff ? 'Đang xóa...' : 'Xác nhận xóa'}
               </button>

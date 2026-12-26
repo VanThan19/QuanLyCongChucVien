@@ -57,12 +57,12 @@ export default function EmployeePicker({
 
   if (value) {
     return (
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2">
+      <div className="flex items-center justify-between gap-3 rounded-md border border-slate-300 bg-slate-50 px-3 py-2">
         <div className="flex items-center gap-2 min-w-0">
           <UserRound className="w-4 h-4 shrink-0 text-slate-500" />
           <div className="min-w-0">
             <div className="font-bold text-slate-900 truncate">{value.birthName}</div>
-            <div className="text-[11px] text-slate-500 truncate">
+            <div className="text-xs text-slate-500 truncate">
               {[value.employeeCode, unitNameOf(value)].filter(Boolean).join(' • ')}
             </div>
           </div>
@@ -99,12 +99,12 @@ export default function EmployeePicker({
             if (e.key === 'Enter') e.preventDefault()
           }}
           placeholder={placeholder}
-          className="w-full pl-8 pr-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500"
+          className="w-full pl-8 pr-3 py-2 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500"
         />
       </div>
 
       {searching && state !== 'idle' ? (
-        <div className="mt-1 max-h-44 overflow-y-auto rounded-lg border border-slate-200 bg-white">
+        <div className="mt-1 max-h-44 overflow-y-auto rounded-md border border-slate-200 bg-white">
           {state === 'loading' ? <p className="px-3 py-2 text-slate-500">Đang tìm...</p> : null}
           {state === 'error' ? <p className="px-3 py-2 text-rose-700">Không tìm được cán bộ, vui lòng thử lại.</p> : null}
           {state === 'done' && results.length === 0 ? (
@@ -119,14 +119,14 @@ export default function EmployeePicker({
                   className="block w-full border-b border-slate-100 px-3 py-1.5 text-left last:border-b-0 hover:bg-slate-50"
                 >
                   <span className="block font-semibold text-slate-900">{employee.birthName}</span>
-                  <span className="block text-[11px] text-slate-500">
+                  <span className="block text-xs text-slate-500">
                     {[employee.employeeCode, unitNameOf(employee), employee.currentPosition].filter(Boolean).join(' • ')}
                   </span>
                 </button>
               ))
             : null}
           {state === 'done' && hasMore ? (
-            <p className="px-3 py-1.5 text-[11px] text-slate-500">
+            <p className="px-3 py-1.5 text-xs text-slate-500">
               Còn người khác khớp, hãy gõ thêm để thu hẹp.
             </p>
           ) : null}

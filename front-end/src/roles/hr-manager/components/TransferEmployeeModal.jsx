@@ -72,12 +72,12 @@ export default function TransferEmployeeModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 duration-200">
+      <div className="bg-white rounded-md shadow-2xl border border-slate-200 max-w-xl w-full overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-700 to-indigo-800 text-white">
+        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-blue-700 text-white">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/10 rounded-xl backdrop-blur-md">
+            <div className="p-2 bg-white/10 rounded-md">
               <ArrowRightLeft className="w-5 h-5 text-blue-100" />
             </div>
             <div>
@@ -87,7 +87,7 @@ export default function TransferEmployeeModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-md text-white/80 hover:text-white hover:bg-white/10 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -96,14 +96,14 @@ export default function TransferEmployeeModal({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto max-h-[80vh]">
           {error && (
-            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-2 text-rose-700 text-sm">
+            <div className="p-3 bg-rose-50 border border-rose-200 rounded-md flex items-center gap-2 text-rose-700 text-sm">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Thông tin cán bộ hiện tại */}
-          <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 flex items-center justify-between">
+          <div className="bg-slate-50 border border-slate-200/80 rounded-md p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-semibold flex items-center justify-center text-sm shrink-0">
                 {employee.birthName ? employee.birthName.slice(-2).toUpperCase() : 'CB'}
@@ -138,7 +138,7 @@ export default function TransferEmployeeModal({
                 value={targetUnitId}
                 onChange={(e) => setTargetUnitId(e.target.value)}
                 required
-                className="w-full pl-9 pr-4 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition-all"
+                className="w-full pl-9 pr-4 py-2 text-sm bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition-all"
               >
                 <option value="">-- Chọn đơn vị điều chuyển đến --</option>
                 {availableUnits.map((u) => (
@@ -161,7 +161,7 @@ export default function TransferEmployeeModal({
                 value={newPosition}
                 onChange={(e) => setNewPosition(e.target.value)}
                 placeholder="VD: Giảng viên, Chuyên viên..."
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition-all"
+                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition-all"
               />
             </div>
 
@@ -176,7 +176,7 @@ export default function TransferEmployeeModal({
                 max={today()}
                 value={effectiveDate}
                 onChange={(e) => setEffectiveDate(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition-all"
+                className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition-all"
               />
             </div>
           </div>
@@ -192,7 +192,7 @@ export default function TransferEmployeeModal({
               value={decisionNumber}
               onChange={(e) => setDecisionNumber(e.target.value)}
               placeholder="Số ghi trên quyết định đã ký, VD: 125/QĐ-ĐHV"
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition-all"
+              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition-all"
             />
           </div>
 
@@ -206,7 +206,7 @@ export default function TransferEmployeeModal({
               value={transferReason}
               onChange={(e) => setTransferReason(e.target.value)}
               placeholder="Ghi rõ lý do điều chuyển công tác, căn cứ tờ trình hoặc kết luận ban giám hiệu..."
-              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition-all"
+              className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition-all"
             />
           </div>
 
@@ -221,14 +221,14 @@ export default function TransferEmployeeModal({
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors"
+              className="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-md transition-colors"
             >
               Hủy bỏ
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition-all flex items-center gap-2 disabled:opacity-50"
+              className="px-5 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-sm transition-all flex items-center gap-2 disabled:opacity-50"
             >
               {submitting ? (
                 <>Đang xử lý...</>

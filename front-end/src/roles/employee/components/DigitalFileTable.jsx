@@ -47,7 +47,7 @@ export default function DigitalFileTable({
                 <td className={`${TABLE_CLASSES.td} font-medium text-gray-900`}>
                   <span>{file.name}</span>
                   {extension ? (
-                    <span className="ml-2 rounded-sm border border-gray-200 bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-600">
+                    <span className="ml-2 rounded-md border border-gray-200 bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-600">
                       {extension}
                     </span>
                   ) : null}

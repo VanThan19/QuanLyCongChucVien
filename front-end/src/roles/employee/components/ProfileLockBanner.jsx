@@ -1,5 +1,6 @@
 import { AlertCircle, CheckCircle2, Clock3, FilePlus2, LockOpen } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { formatDateTime } from '@/shared/utils/date'
 
 export default function ProfileLockBanner({
   isPending,
@@ -27,7 +28,7 @@ export default function ProfileLockBanner({
         <LockOpen className="h-4 w-4 shrink-0 text-blue-700" />
         <span>
           Trưởng đơn vị hoặc Phòng TCCB đã <strong>mở cổng chỉnh sửa hồ sơ</strong>
-          {editWindowUntil ? ` đến ${new Date(editWindowUntil).toLocaleString('vi-VN')}` : ''}.{' '}
+          {editWindowUntil ? ` đến ${formatDateTime(editWindowUntil)}` : ''}.{' '}
           {isPending
             ? 'Hồ sơ đang chờ duyệt lại, bạn vẫn sửa tiếp được trong thời gian này.'
             : 'Sau khi bạn thay đổi, hồ sơ sẽ chuyển về chờ duyệt lại.'}

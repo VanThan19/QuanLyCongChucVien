@@ -14,6 +14,7 @@ import {
   updateContract,
   deleteContract,
 } from '@/shared/api/contractApi'
+import { confirmDialog } from '@/shared/utils/confirmDialog'
 
 function emptyContract() {
   const today = new Date().toISOString().slice(0, 10)
@@ -129,7 +130,7 @@ export default function ContractsTab({ token, showToast, units }) {
   }
 
   const handleDelete = async (contract) => {
-    if (!window.confirm(`Xóa hợp đồng số ${contract.contractNumber} của ${contract.birthName} (${contract.employeeCode})? Không thể khôi phục sau khi xóa.`)) {
+    if (!(await confirmDialog(`Xóa hợp đồng số ${contract.contractNumber} của ${contract.birthName} (${contract.employeeCode})? Không thể khôi phục sau khi xóa.`, { danger: true }))) {
       return
     }
     try {
@@ -271,7 +272,7 @@ export default function ContractsTab({ token, showToast, units }) {
                 {filteredContracts.map((c) => {
                   const isIndefinite = c.contractType === 'KHONG_XAC_DINH_THOI_HAN' || !c.expirationDate
                   let badge = (
-                    <span className="inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium bg-gray-100 text-gray-700 border border-gray-300 leading-5">
+                    <span className="inline-block px-1.5 py-0 rounded-md text-xs font-medium bg-gray-100 text-gray-700 border border-gray-300 leading-5">
                       Vô thời hạn
                     </span>
                   )
@@ -280,25 +281,25 @@ export default function ContractsTab({ token, showToast, units }) {
                     const days = Math.round((new Date(c.expirationDate) - new Date()) / (1000 * 60 * 60 * 24))
                     if (days < 0) {
                       badge = (
-                        <span className="inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-300 leading-5">
+                        <span className="inline-block px-1.5 py-0 rounded-md text-xs font-medium bg-rose-50 text-rose-700 border border-rose-300 leading-5">
                           Quá hạn {Math.abs(days)}d
                         </span>
                       )
                     } else if (days <= 30) {
                       badge = (
-                        <span className="inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-300 leading-5">
+                        <span className="inline-block px-1.5 py-0 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-300 leading-5">
                           Còn {days} ngày
                         </span>
                       )
                     } else if (days <= 60) {
                       badge = (
-                        <span className="inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium bg-gray-100 text-gray-800 border border-gray-300 leading-5">
+                        <span className="inline-block px-1.5 py-0 rounded-md text-xs font-medium bg-gray-100 text-gray-800 border border-gray-300 leading-5">
                           Còn {days} ngày
                         </span>
                       )
                     } else {
                       badge = (
-                        <span className="inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium bg-gray-100 text-gray-600 border border-gray-200 leading-5">
+                        <span className="inline-block px-1.5 py-0 rounded-md text-xs font-medium bg-gray-100 text-gray-600 border border-gray-200 leading-5">
                           Còn {Math.round(days / 30)} tháng
                         </span>
                       )
@@ -310,7 +311,7 @@ export default function ContractsTab({ token, showToast, units }) {
                       <td className={`${TABLE_CLASSES.td} font-semibold text-gray-900`}>{c.contractNumber}</td>
                       <td className={TABLE_CLASSES.td}>
                         <div className="font-medium text-gray-900">{c.birthName}</div>
-                        <div className="text-[11px] text-gray-500 font-mono">Mã CB: {c.employeeCode || c.employeeId}</div>
+                        <div className="text-xs text-gray-500 font-mono">Mã CB: {c.employeeCode || c.employeeId}</div>
                       </td>
                       <td className={`${TABLE_CLASSES.td} text-xs text-gray-700`}>{c.unitName || 'Chưa xác định'}</td>
                       <td className={`${TABLE_CLASSES.td} text-xs text-gray-700`}>
@@ -350,10 +351,10 @@ export default function ContractsTab({ token, showToast, units }) {
       {/* Modal lập hoặc sửa hợp đồng */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg rounded-md bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <FileText className="w-5 h-5 text-teal-600" />
+                <FileText className="w-5 h-5 text-blue-600" />
                 <span>{editing ? 'Sửa Hợp Đồng' : 'Ký Hợp Đồng Làm Việc / Lao Động Mới'}</span>
               </h3>
               <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -381,7 +382,7 @@ export default function ContractsTab({ token, showToast, units }) {
                     placeholder="Ví dụ: 204/HĐLV-ĐHV"
                     value={formData.contractNumber}
                     onChange={(e) => setFormData({ ...formData, contractNumber: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500 font-bold"
+                    className="w-full px-3 py-2 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500 font-bold"
                   />
                 </div>
                 <div>
@@ -389,7 +390,7 @@ export default function ContractsTab({ token, showToast, units }) {
                   <select
                     value={formData.contractType}
                     onChange={(e) => setFormData({ ...formData, contractType: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500 font-medium"
+                    className="w-full px-3 py-2 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500 font-medium"
                   >
                     {/* Hợp đồng thử việc lập từ trước vẫn mở sửa được, không lập mới loại này */}
                     {editing?.contractType === 'THU_VIEC' ? (
@@ -409,7 +410,7 @@ export default function ContractsTab({ token, showToast, units }) {
                     required
                     value={formData.signDate}
                     onChange={(e) => setFormData({ ...formData, signDate: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500"
+                    className="w-full px-2.5 py-1.5 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
@@ -419,7 +420,7 @@ export default function ContractsTab({ token, showToast, units }) {
                     required
                     value={formData.effectiveDate}
                     onChange={(e) => setFormData({ ...formData, effectiveDate: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500"
+                    className="w-full px-2.5 py-1.5 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
@@ -433,13 +434,13 @@ export default function ContractsTab({ token, showToast, units }) {
                     disabled={formData.contractType === 'KHONG_XAC_DINH_THOI_HAN'}
                     value={formData.expirationDate}
                     onChange={(e) => setFormData({ ...formData, expirationDate: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500 disabled:bg-slate-100"
+                    className="w-full px-2.5 py-1.5 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500 disabled:bg-slate-100"
                   />
                 </div>
               </div>
 
               {formData.contractType === 'XAC_DINH_THOI_HAN' ? (
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-500">
                   Từ 01/7/2026 thời hạn theo pháp luật lao động, tối đa 36 tháng. Hợp đồng ký trước đó từ 12 đến 60 tháng.
                 </p>
               ) : null}
@@ -451,7 +452,7 @@ export default function ContractsTab({ token, showToast, units }) {
                     type="text"
                     value={formData.positionTitle}
                     onChange={(e) => setFormData({ ...formData, positionTitle: e.target.value })}
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500"
+                    className="w-full px-3 py-1.5 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
@@ -460,7 +461,7 @@ export default function ContractsTab({ token, showToast, units }) {
                     type="text"
                     value={formData.signerName}
                     onChange={(e) => setFormData({ ...formData, signerName: e.target.value })}
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500"
+                    className="w-full px-3 py-1.5 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -471,7 +472,7 @@ export default function ContractsTab({ token, showToast, units }) {
                   rows="2"
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  className="w-full px-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500"
+                  className="w-full px-3 py-1.5 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500"
                 />
               </div>
 
@@ -479,14 +480,14 @@ export default function ContractsTab({ token, showToast, units }) {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold"
+                  className="px-4 py-2 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold"
                 >
                   Hủy Bỏ
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || isCivilServant}
-                  className="px-5 py-2 rounded-xl bg-teal-700 text-white hover:bg-teal-800 font-bold shadow-xs disabled:opacity-50"
+                  className="px-5 py-2 rounded-md bg-blue-700 text-white hover:bg-blue-800 font-bold shadow-xs disabled:opacity-50"
                 >
                   {submitting ? 'Đang lưu...' : 'Lưu Hợp Đồng'}
                 </button>

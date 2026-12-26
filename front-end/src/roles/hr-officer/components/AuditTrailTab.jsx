@@ -59,11 +59,8 @@ export default function AuditTrailTab({ token }) {
           <History className="w-4 h-4 text-gray-500 shrink-0" />
           <div>
             <h3 className="text-[13px] font-semibold text-gray-900">
-              Nhật Ký Lưu Vết Hồ Sơ Pháp Lý (Audit Trail)
+              Nhật Ký Lưu Vết Hồ Sơ Pháp Lý
             </h3>
-            <p className="text-xs text-gray-500">
-              Lưu vết đầy đủ thời điểm, người phê duyệt, dữ liệu trước và sau chỉnh sửa.
-            </p>
           </div>
         </div>
 
@@ -122,25 +119,25 @@ export default function AuditTrailTab({ token }) {
               <tbody className={TABLE_CLASSES.tbody}>
                 {filteredLogs.map((log) => (
                   <tr key={log.auditLogId} className={TABLE_CLASSES.tr}>
-                    <td className={`${TABLE_CLASSES.td} whitespace-nowrap font-mono text-gray-500 text-[11px] tabular-nums`}>
+                    <td className={`${TABLE_CLASSES.td} whitespace-nowrap font-mono text-gray-500 text-xs tabular-nums`}>
                       {log.createdAt ? log.createdAt.replace('T', ' ').slice(0, 19) : ''}
                     </td>
                     <td className={TABLE_CLASSES.td}>
                       <div className="font-medium text-gray-900">{log.userFullName}</div>
-                      <div className="text-[11px] text-gray-400">@{log.userName || 'system'}</div>
+                      <div className="text-xs text-gray-400">@{log.userName || 'system'}</div>
                     </td>
                     <td className={TABLE_CLASSES.td}>
-                      <span className="inline-block px-1.5 py-0 rounded-sm font-medium text-[11px] whitespace-nowrap bg-gray-100 text-gray-800 border border-gray-300 leading-5">
+                      <span className="inline-block px-1.5 py-0 rounded-md font-medium text-xs whitespace-nowrap bg-gray-100 text-gray-800 border border-gray-300 leading-5">
                         {auditActionLabel(log.actionName)}
                       </span>
                     </td>
                     <td className={`${TABLE_CLASSES.td} text-xs`}>
                       <span className="font-medium text-gray-800">{auditEntityLabel(log.entityName)}</span>
-                      <span className="text-gray-400 text-[11px] ml-1">#{log.entityId}</span>
+                      <span className="text-gray-400 text-xs ml-1">#{log.entityId}</span>
                     </td>
                     <td className={`${TABLE_CLASSES.td} max-w-xs`}>
                       {log.oldData ? (
-                        <div className="rounded-sm bg-rose-50 px-2 py-0.5 text-rose-800 border border-rose-200 text-[11px] whitespace-normal break-words" title={log.oldData}>
+                        <div className="rounded-md bg-rose-50 px-2 py-0.5 text-rose-800 border border-rose-200 text-xs whitespace-normal break-words" title={log.oldData}>
                           {log.oldData}
                         </div>
                       ) : (
@@ -149,7 +146,7 @@ export default function AuditTrailTab({ token }) {
                     </td>
                     <td className={`${TABLE_CLASSES.tdLast} max-w-xs`}>
                       {log.newData ? (
-                        <div className="rounded-sm bg-gray-100 px-2 py-0.5 text-gray-800 border border-gray-300 text-[11px] whitespace-normal break-words" title={log.newData}>
+                        <div className="rounded-md bg-gray-100 px-2 py-0.5 text-gray-800 border border-gray-300 text-xs whitespace-normal break-words" title={log.newData}>
                           {log.newData}
                         </div>
                       ) : (

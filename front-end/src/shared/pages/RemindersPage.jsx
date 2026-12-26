@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Bell } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import { fetchReminders } from '@/shared/api/reminderApi'
 import { useAuth } from '@/shared/auth/useAuth'
 
@@ -25,7 +26,8 @@ export default function RemindersPage() {
   const { token } = useAuth()
   const [items, setItems] = useState(null)
   const [error, setError] = useState('')
-  const [type, setType] = useState('')
+  const [params] = useSearchParams()
+  const [type, setType] = useState(params.get('type') || '')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -41,16 +43,12 @@ export default function RemindersPage() {
   const count = (code) => (items || []).filter((item) => !code || item.type === code).length
 
   return (
-    <div className="space-y-4 p-4 sm:p-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-          <Bell className="h-5 w-5 text-brand" />
-          Nhắc việc đến hạn
-        </h1>
+    <div>
+      <EnterpriseHeader title="Nhắc việc đến hạn" />
+      <div className="space-y-4 p-4 sm:px-6">
         <p className="text-sm text-slate-500">
           Nâng lương trong 6 tháng tới, hợp đồng hết hạn trong 90 ngày, nghỉ hưu trong 12 tháng tới, hết nhiệm kỳ trong 6 tháng tới, gồm cả việc đã quá hạn.
         </p>
-      </div>
 
       <div className="flex flex-wrap gap-2">
         {TYPES.map((option) => (
@@ -111,6 +109,7 @@ export default function RemindersPage() {
           </table>
         </div>
       )}
+      </div>
     </div>
   )
 }

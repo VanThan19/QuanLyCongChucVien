@@ -189,7 +189,6 @@ export default function ForeignLanguagePage() {
     <div className="min-h-screen bg-[#F1F5F9] pb-12 font-sans text-gray-800 antialiased">
       <EnterpriseHeader
         title="Trình độ ngoại ngữ"
-        subtitle="Chứng chỉ ngoại ngữ theo chuẩn A, B, C, D hoặc khung năng lực tương đương"
         actions={
           !isLocked && (
             <button

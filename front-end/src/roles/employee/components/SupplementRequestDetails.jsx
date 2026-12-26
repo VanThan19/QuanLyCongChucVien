@@ -57,7 +57,7 @@ export default function SupplementRequestDetails({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !cancelling) onClose()
       }}
@@ -66,7 +66,7 @@ export default function SupplementRequestDetails({
         role="dialog"
         aria-modal="true"
         aria-labelledby="request-detail-title"
-        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
+        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-md bg-white shadow-2xl"
       >
         {/* Header Modal */}
         <header className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
@@ -83,7 +83,7 @@ export default function SupplementRequestDetails({
             disabled={cancelling}
             onClick={onClose}
             aria-label="Đóng chi tiết"
-            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
+            className="rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -91,7 +91,7 @@ export default function SupplementRequestDetails({
 
         {/* Nội dung chi tiết */}
         <div className="space-y-4 px-5 py-5 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50/70 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-100 bg-slate-50/70 p-3">
             <div className="flex items-center gap-2">
               <span className="text-xs text-slate-500">Trạng thái:</span>
               <StatusBadge status={request.status} />
@@ -106,7 +106,7 @@ export default function SupplementRequestDetails({
             <label className="text-xs font-semibold text-slate-500 uppercase">
               Thông tin hiện tại trong hồ sơ
             </label>
-            <div className="mt-1.5 whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+            <div className="mt-1.5 whitespace-pre-wrap rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
               {request.currentValue || 'Chưa có thông tin trong hồ sơ.'}
             </div>
           </div>
@@ -115,7 +115,7 @@ export default function SupplementRequestDetails({
             <label className="text-xs font-semibold text-brand uppercase">
               Nội dung đề nghị cập nhật / bổ sung mới
             </label>
-            <div className="mt-1.5 whitespace-pre-wrap rounded-lg border border-blue-200 bg-blue-50/50 p-3 text-sm font-medium text-slate-900">
+            <div className="mt-1.5 whitespace-pre-wrap rounded-md border border-blue-200 bg-blue-50/50 p-3 text-sm font-medium text-slate-900">
               {request.requestedValue || '—'}
             </div>
           </div>
@@ -124,14 +124,14 @@ export default function SupplementRequestDetails({
             <label className="text-xs font-semibold text-slate-500 uppercase">
               Lý do đề nghị bổ sung
             </label>
-            <div className="mt-1.5 whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700">
+            <div className="mt-1.5 whitespace-pre-wrap rounded-md border border-slate-200 bg-white p-3 text-sm text-slate-700">
               {request.reason || '—'}
             </div>
           </div>
 
           {/* Phản hồi từ nhân sự khi bị TỪ CHỐI */}
           {isRejected ? (
-            <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-4">
+            <div className="rounded-md border border-rose-200 bg-rose-50/80 p-4">
               <div className="flex items-center gap-2 text-rose-800">
                 <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
                 <h4 className="text-sm font-semibold">Lý do từ chối từ bộ phận nhân sự</h4>
@@ -151,7 +151,7 @@ export default function SupplementRequestDetails({
 
           {/* Phản hồi từ nhân sự khi ĐÃ DUYỆT */}
           {isApproved ? (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-4">
+            <div className="rounded-md border border-emerald-200 bg-emerald-50/80 p-4">
               <div className="flex items-center gap-2 text-emerald-800">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
                 <h4 className="text-sm font-semibold">Đã được phê duyệt và cập nhật hồ sơ</h4>
@@ -184,7 +184,7 @@ export default function SupplementRequestDetails({
                 type="button"
                 disabled={cancelling}
                 onClick={() => onCancelRequest(request.id)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3.5 py-2 text-sm font-semibold text-rose-600 shadow-xs transition hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md border border-rose-200 bg-white px-3.5 py-2 text-sm font-semibold text-rose-600 shadow-xs transition hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
               >
                 {cancelling ? (
                   <>
@@ -204,7 +204,7 @@ export default function SupplementRequestDetails({
             type="button"
             disabled={cancelling}
             onClick={onClose}
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
+            className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
           >
             Đóng
           </button>

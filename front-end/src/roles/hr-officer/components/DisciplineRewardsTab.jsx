@@ -13,6 +13,7 @@ import {
   updateDisciplineAndReward,
   deleteDisciplineAndReward,
 } from '@/shared/api/disciplineRewardApi'
+import { confirmDialog } from '@/shared/utils/confirmDialog'
 
 const REWARD_CATEGORIES = [
   'Giấy khen của Thủ trưởng cơ quan',
@@ -140,7 +141,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
   }
 
   const handleDelete = async (record) => {
-    if (!window.confirm(`Xóa quyết định ${record.decisionNumber} (${record.category}) của ${record.birthName} (${record.employeeCode})? Không thể khôi phục sau khi xóa.`)) {
+    if (!(await confirmDialog(`Xóa quyết định ${record.decisionNumber} (${record.category}) của ${record.birthName} (${record.employeeCode})? Không thể khôi phục sau khi xóa.`, { danger: true }))) {
       return
     }
     try {
@@ -291,11 +292,11 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                       <td className={`${TABLE_CLASSES.td} font-semibold text-gray-900`}>{r.decisionNumber}</td>
                       <td className={TABLE_CLASSES.td}>
                         <div className="font-medium text-gray-900">{r.birthName}</div>
-                        <div className="text-[11px] text-gray-500">{r.unitName} ({r.employeeCode})</div>
+                        <div className="text-xs text-gray-500">{r.unitName} ({r.employeeCode})</div>
                       </td>
                       <td className={`${TABLE_CLASSES.td} text-center`}>
                         <span
-                          className={`inline-block px-1.5 py-0 rounded-sm font-medium text-[11px] border leading-5 ${
+                          className={`inline-block px-1.5 py-0 rounded-md font-medium text-xs border leading-5 ${
                             isReward ? 'bg-gray-100 text-gray-800 border-gray-300' : 'bg-rose-50 text-rose-700 border-rose-300'
                           }`}
                         >
@@ -308,7 +309,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                         {isReward ? (
                           <span className="text-gray-400">Vĩnh viễn</span>
                         ) : r.isActiveDiscipline ? (
-                          <span className="inline-flex items-center gap-1 font-medium text-rose-700 bg-rose-50 px-1.5 py-0 rounded-sm border border-rose-300 leading-5">
+                          <span className="inline-flex items-center gap-1 font-medium text-rose-700 bg-rose-50 px-1.5 py-0 rounded-md border border-rose-300 leading-5">
                             <AlertTriangle className="w-3 h-3 text-rose-600" />
                             Đến {r.expirationDate}
                           </span>
@@ -348,10 +349,10 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
       {/* Modal lập hoặc sửa quyết định */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg rounded-md bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Award className="w-5 h-5 text-teal-600" />
+                <Award className="w-5 h-5 text-blue-600" />
                 <span>{editing ? 'Sửa Quyết Định' : 'Lập Quyết Định'} Khen Thưởng / Kỷ Luật</span>
               </h3>
               <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -378,7 +379,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                       expirationDate: newType === 'REWARD' ? '' : disciplineEnd(formData.effectiveDate),
                     })
                   }}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500 font-bold"
+                  className="w-full px-3 py-2 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500 font-bold"
                 >
                   <option value="REWARD">KHEN THƯỞNG</option>
                   <option value="DISCIPLINE">KỶ LUẬT</option>
@@ -391,7 +392,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500 font-medium"
+                    className="w-full px-3 py-2 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500 font-medium"
                   >
                     {/* Danh hiệu cũ không có trong danh sách vẫn phải giữ nguyên khi sửa */}
                     {formData.category && !REWARD_CATEGORIES.includes(formData.category) ? (
@@ -405,7 +406,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-rose-300 bg-rose-50/50 text-rose-900 font-bold focus:outline-none focus:border-rose-500"
+                    className="w-full px-3 py-2 rounded-md border border-rose-300 bg-rose-50/50 text-rose-900 font-bold focus:outline-none focus:border-rose-500"
                   >
                     {formData.category && !DISCIPLINE_CATEGORIES.some((option) => option.value === formData.category) ? (
                       <option value={formData.category}>{formData.category}</option>
@@ -426,7 +427,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                     placeholder="Ví dụ: 88/QĐ-KT hoặc 15/QĐ-KL"
                     value={formData.decisionNumber}
                     onChange={(e) => setFormData({ ...formData, decisionNumber: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500 font-bold"
+                    className="w-full px-3 py-2 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500 font-bold"
                   />
                 </div>
                 <div>
@@ -435,7 +436,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                     type="text"
                     value={formData.signerName}
                     onChange={(e) => setFormData({ ...formData, signerName: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500"
+                    className="w-full px-3 py-2 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -448,7 +449,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                     required
                     value={formData.decisionDate}
                     onChange={(e) => setFormData({ ...formData, decisionDate: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500"
+                    className="w-full px-2.5 py-1.5 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
@@ -462,7 +463,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                       effectiveDate: e.target.value,
                       expirationDate: formData.recordType === 'DISCIPLINE' ? disciplineEnd(e.target.value) : '',
                     })}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500"
+                    className="w-full px-2.5 py-1.5 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
@@ -474,13 +475,13 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                     max={disciplineEnd(formData.effectiveDate) || undefined}
                     value={formData.expirationDate}
                     onChange={(e) => setFormData({ ...formData, expirationDate: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500 disabled:bg-slate-100"
+                    className="w-full px-2.5 py-1.5 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500 disabled:bg-slate-100"
                   />
                 </div>
               </div>
 
               {formData.recordType === 'DISCIPLINE' ? (
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-500">
                   Quyết định kỷ luật có hiệu lực 12 tháng. Chỉ chọn ngày sớm hơn khi có quyết định kỷ luật mới, vì quyết định cũ hết hiệu lực từ ngày quyết định mới có hiệu lực.
                 </p>
               ) : null}
@@ -493,7 +494,7 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                   placeholder="Mô tả thành tích đạt được hoặc hành vi vi phạm..."
                   value={formData.reason}
                   onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-teal-500"
+                  className="w-full px-3 py-2 rounded-md border border-slate-200 focus:outline-none focus:border-blue-500"
                 />
               </div>
 
@@ -501,14 +502,14 @@ export default function DisciplineRewardsTab({ token, showToast, units }) {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold"
+                  className="px-4 py-2 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold"
                 >
                   Hủy Bỏ
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 rounded-xl bg-teal-700 text-white hover:bg-teal-800 font-bold shadow-xs disabled:opacity-50"
+                  className="px-5 py-2 rounded-md bg-blue-700 text-white hover:bg-blue-800 font-bold shadow-xs disabled:opacity-50"
                 >
                   {submitting ? 'Đang lưu...' : editing ? 'Lưu Thay Đổi' : 'Ban Hành Quyết Định'}
                 </button>

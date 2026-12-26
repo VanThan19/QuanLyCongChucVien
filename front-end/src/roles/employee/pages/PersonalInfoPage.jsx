@@ -35,32 +35,34 @@ import PortraitPhoto from '../components/PortraitPhoto'
 import ProfileFormField from '../components/ProfileFormField'
 import ProfileFormSection from '../components/ProfileFormSection'
 import { personalProfileSections } from '../data/personalProfileForm'
+import { formatDateTime } from '@/shared/utils/date'
+import { confirmDialog } from '@/shared/utils/confirmDialog'
 
 function ProfileStatusBadge({ status }) {
   switch (status) {
     case 'PENDING':
       return (
-        <span className="inline-block rounded-sm border border-amber-300 bg-amber-50 px-1.5 py-0 text-[11px] font-medium text-amber-800 leading-5">
+        <span className="inline-block rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0 text-xs font-medium text-amber-800 leading-5">
           Đang chờ thẩm tra
         </span>
       )
     case 'APPROVED':
     case 'ACTIVE':
       return (
-        <span className="inline-block rounded-sm border border-gray-800 bg-gray-800 px-1.5 py-0 text-[11px] font-medium text-white leading-5">
+        <span className="inline-block rounded-md border border-gray-800 bg-gray-800 px-1.5 py-0 text-xs font-medium text-white leading-5">
           Đã duyệt chính thức
         </span>
       )
     case 'REJECTED':
       return (
-        <span className="inline-block rounded-sm border border-rose-300 bg-rose-50 px-1.5 py-0 text-[11px] font-medium text-rose-700 leading-5">
+        <span className="inline-block rounded-md border border-rose-300 bg-rose-50 px-1.5 py-0 text-xs font-medium text-rose-700 leading-5">
           Bị từ chối thẩm tra
         </span>
       )
     case 'DRAFT':
     default:
       return (
-        <span className="inline-block rounded-sm border border-gray-300 bg-gray-100 px-1.5 py-0 text-[11px] font-medium text-gray-700 leading-5">
+        <span className="inline-block rounded-md border border-gray-300 bg-gray-100 px-1.5 py-0 text-xs font-medium text-gray-700 leading-5">
           Hồ sơ bản nháp
         </span>
       )
@@ -268,9 +270,8 @@ export default function PersonalInfoPage() {
       return
     }
 
-    const confirmed = window.confirm(
-      'Bạn có chắc chắn muốn nộp hồ sơ lý lịch này lên Phòng Nhân sự để thẩm tra?\n\nSau khi nộp, hệ thống sẽ tạm khóa chỉnh sửa trực tiếp cho đến khi có kết quả xét duyệt.',
-    )
+    const confirmed = await confirmDialog(
+      'Bạn có chắc chắn muốn nộp hồ sơ lý lịch này lên Phòng Nhân sự để thẩm tra?\n\nSau khi nộp, hệ thống sẽ tạm khóa chỉnh sửa trực tiếp cho đến khi có kết quả xét duyệt.', { danger: true })
     if (!confirmed) return
 
     setSubmittingProfile(true)
@@ -476,13 +477,13 @@ export default function PersonalInfoPage() {
                 <Clock3 className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
                 <div>
                   <span className="font-semibold">Cổng chỉnh sửa hồ sơ đang MỞ</span>{' '}
-                  <span className="px-1.5 py-0 rounded-sm bg-white border border-amber-300 text-amber-800 text-[10.5px] font-medium">
+                  <span className="px-1.5 py-0 rounded-md bg-white border border-amber-300 text-amber-800 text-xs font-medium">
                     {source.remainingDays > 0
                       ? `Còn ${source.remainingDays} ngày ${source.remainingHours ? source.remainingHours % 24 : 0} giờ`
                       : `Còn ${source.remainingHours || 0} giờ`}
                   </span>
                   <span className="ml-2 text-amber-900">
-                    (Đến {new Date(source.editWindowUntil).toLocaleString('vi-VN')}
+                    (Đến {formatDateTime(source.editWindowUntil)}
                     {source.editUnlockReason ? ` • ${source.editUnlockReason}` : ''})
                   </span>
                 </div>

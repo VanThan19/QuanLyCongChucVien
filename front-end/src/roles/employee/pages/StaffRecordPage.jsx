@@ -156,7 +156,7 @@ export default function StaffRecordPage() {
               <span>{recordData?.profile?.birthName || user?.fullName || 'Hồ sơ cá nhân'}</span>
               <span>•</span>
               <span
-                className={`inline-block rounded-sm px-1.5 py-0 text-[10.5px] font-medium border leading-4 ${
+                className={`inline-block rounded-md px-1.5 py-0 text-xs font-medium border leading-4 ${
                   recordData?.profile?.profileStatus === 'APPROVED'
                     ? 'bg-gray-800 text-white border-gray-800'
                     : recordData?.profile?.profileStatus === 'PENDING'

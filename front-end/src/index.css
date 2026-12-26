@@ -22,3 +22,9 @@ body {
   background-color: #f8fafc;
   background-image: none;
 }
+
+/* Nhãn trạng thái và nút trong bảng không bị bẻ thành nhiều dòng */
+td > span[class*='rounded'],
+td button {
+  white-space: nowrap;
+}

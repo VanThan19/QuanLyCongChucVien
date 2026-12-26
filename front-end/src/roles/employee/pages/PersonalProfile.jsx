@@ -152,7 +152,7 @@ export default function PersonalProfile() {
     <div className="min-h-screen bg-[#F1F5F9] pb-12 font-sans text-gray-800 antialiased">
       <EnterpriseHeader
         title="Hồ Sơ Cá Nhân &amp; Sơ Yếu Lý Lịch"
-        subtitle={`Cán bộ: ${profile?.birthName || user?.fullName || 'Đồng chí cán bộ'} (@${user?.username || 'cbvc'}) • Mẫu 2C-BNV/2008`}
+        subtitle={`Cán bộ: ${profile?.birthName || user?.fullName || 'Đồng chí cán bộ'} (@${user?.username || 'cbvc'})`}
         actions={
           <>
             <Link
@@ -182,8 +182,8 @@ export default function PersonalProfile() {
 
         {loading ? (
           <div className="space-y-3">
-            <Skeleton className="h-12 w-full rounded-sm" />
-            <Skeleton className="h-10 w-full rounded-sm" />
+            <Skeleton className="h-12 w-full rounded-md" />
+            <Skeleton className="h-10 w-full rounded-md" />
           </div>
         ) : (
           <div className="space-y-3">
@@ -192,7 +192,7 @@ export default function PersonalProfile() {
             {/* Hàng thông tin tóm tắt & mức độ hoàn thiện (không đóng khung card) */}
             <div className="flex flex-col justify-between gap-3 border-b border-gray-200 pb-3 lg:flex-row lg:items-center">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-8 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-gray-300 bg-gray-100">
+                <div className="flex h-10 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-gray-300 bg-gray-100">
                   <PortraitImage
                     src={portraitUrl}
                     alt="Ảnh chân dung"
@@ -206,7 +206,7 @@ export default function PersonalProfile() {
                       {profile?.birthName || 'Chưa thiết lập họ tên'}
                     </h2>
                     <span
-                      className={`inline-block rounded-sm border px-1.5 py-0 text-[11px] font-medium leading-4 ${
+                      className={`inline-block rounded-md border px-1.5 py-0 text-xs font-medium leading-4 ${
                         status === 'APPROVED'
                           ? 'border-gray-800 bg-gray-800 text-white'
                           : status === 'PENDING'
@@ -246,7 +246,7 @@ export default function PersonalProfile() {
                     />
                   </div>
                 </div>
-                <p className="mt-0.5 text-[11px] text-gray-500">
+                <p className="mt-0.5 text-xs text-gray-500">
                   {completeness.missing.length > 0
                     ? `Cần bổ sung: ${completeness.missing.slice(0, 2).join(', ')}...`
                     : 'Đã điền đầy đủ thông tin cốt lõi'}
@@ -360,7 +360,7 @@ export default function PersonalProfile() {
                             <td className={`${TABLE_CLASSES.td} font-medium text-gray-900`}>{item.title}</td>
                             <td className={TABLE_CLASSES.td}>
                               <span
-                                className={`inline-block rounded-sm border px-1.5 py-0 text-[11px] font-medium leading-5 ${
+                                className={`inline-block rounded-md border px-1.5 py-0 text-xs font-medium leading-5 ${
                                   item.highlight
                                     ? 'border-blue-300 bg-blue-50 text-blue-800'
                                     : item.ok
@@ -493,7 +493,7 @@ export default function PersonalProfile() {
                           </td>
                           <td className={`${TABLE_CLASSES.td} text-center`}>
                             <span
-                              className={`inline-block rounded-sm px-1.5 py-0 text-[11px] font-medium border leading-5 ${
+                              className={`inline-block rounded-md px-1.5 py-0 text-xs font-medium border leading-5 ${
                                 req.rawStatus === 'APPROVED'
                                   ? 'bg-gray-800 text-white border-gray-800'
                                   : req.rawStatus === 'REJECTED'

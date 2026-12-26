@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/shared/auth/useAuth'
+import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import { fetchRoadmap } from '@/shared/api/roadmapApi'
 import { formatDate } from '../data/positionHistory'
 
@@ -30,9 +31,10 @@ export default function RoadmapPage() {
   const data = result?.data
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4">
+    <div>
+      <EnterpriseHeader title="Lộ trình của tôi" />
+      <div className="mx-auto max-w-3xl space-y-4 p-4">
       <div>
-        <h1 className="text-lg font-semibold text-gray-900">Lộ trình của tôi</h1>
         <p className="mt-1 text-xs text-gray-600">
           Các mốc được tính từ hồ sơ theo quy định hệ thống đang áp dụng. Đây là dự kiến, thời điểm chính thức theo
           quyết định của cơ quan.
@@ -89,6 +91,7 @@ export default function RoadmapPage() {
           ))}
         </>
       )}
+      </div>
     </div>
   )
 }

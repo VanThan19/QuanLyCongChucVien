@@ -24,7 +24,7 @@ export function ProfileSkeleton() {
 
       {/* Sections Skeleton */}
       {[1, 2, 3].map((idx) => (
-        <div key={idx} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div key={idx} className="rounded-md border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center gap-3 border-b border-slate-100 pb-4 mb-5">
             <Skeleton className="h-6 w-8 rounded-full" />
             <Skeleton className="h-5 w-40" />
@@ -45,7 +45,7 @@ export function ProfileSkeleton() {
 
 export function DocumentSkeleton() {
   return (
-    <div className="mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-8 sm:p-12 shadow-sm space-y-6">
+    <div className="mx-auto max-w-4xl rounded-md border border-slate-200 bg-white p-8 sm:p-12 shadow-sm space-y-6">
       <div className="text-center space-y-3 pb-6 border-b border-slate-200">
         <Skeleton className="mx-auto h-4 w-60" />
         <Skeleton className="mx-auto h-4 w-44" />
@@ -58,7 +58,7 @@ export function DocumentSkeleton() {
           <Skeleton className="h-5 w-1/2" />
           <Skeleton className="h-5 w-2/3" />
         </div>
-        <Skeleton className="h-32 w-24 shrink-0 rounded-lg" />
+        <Skeleton className="h-32 w-24 shrink-0 rounded-md" />
       </div>
 
       <div className="space-y-4 pt-4">

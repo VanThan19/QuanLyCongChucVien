@@ -85,9 +85,9 @@ export function ToastProvider({ children }) {
             <div
               key={item.id}
               role="alert"
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-xl transition-all duration-300 animate-in slide-in-from-top-3 fade-in ${style.container}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-md border p-3.5 shadow-xl transition-all duration-300 ${style.container}`}
             >
-              <div className={`rounded-lg p-1.5 shrink-0 ${style.icon}`}>
+              <div className={`rounded-md p-1.5 shrink-0 ${style.icon}`}>
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="flex-1 pt-0.5 min-w-0">
@@ -101,7 +101,7 @@ export function ToastProvider({ children }) {
               <button
                 type="button"
                 onClick={() => removeToast(item.id)}
-                className="rounded-lg p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition shrink-0"
+                className="rounded-md p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition shrink-0"
                 aria-label="Đóng thông báo"
               >
                 <X className="h-4 w-4" />

@@ -8,7 +8,7 @@ import {
 } from '../data/supplementFields'
 
 const controlClass =
-  'mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed'
+  'mt-1.5 w-full rounded-md border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed'
 
 function FieldControl({ id, field, value, data, disabled, hasError, onChange }) {
   const className = `${controlClass} ${hasError ? 'border-rose-400' : ''}`
@@ -137,7 +137,7 @@ export default function SupplementRequestModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !submitting) onClose()
       }}
@@ -146,20 +146,17 @@ export default function SupplementRequestModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
+        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-md bg-white shadow-2xl"
       >
         <header className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-brand">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-50 text-brand">
               <FilePlus2 className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
               <h2 id={titleId} className="text-lg font-semibold text-slate-900">
                 Tạo yêu cầu bổ sung lý lịch
               </h2>
-              <p className="text-xs text-slate-500">
-                Gửi đề xuất cập nhật thông tin tới đơn vị quản lý nhân sự.
-              </p>
             </div>
           </div>
           <button
@@ -167,7 +164,7 @@ export default function SupplementRequestModal({
             disabled={submitting}
             onClick={onClose}
             aria-label="Đóng"
-            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
+            className="rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -175,13 +172,13 @@ export default function SupplementRequestModal({
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4 px-5 py-5 sm:px-6">
           {submitError ? (
-            <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            <p role="alert" className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
               {submitError}
             </p>
           ) : null}
 
           {initialValues?.fromAi ? (
-            <p className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            <p className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
                 Các ô dưới đây do <strong>AI đọc từ tệp</strong>, có thể sai. Hãy đối chiếu với bản gốc trước khi gửi.
@@ -313,14 +310,14 @@ export default function SupplementRequestModal({
                 type="button"
                 disabled={submitting}
                 onClick={onClose}
-                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-slate-400 disabled:opacity-50"
+                className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-slate-400 disabled:opacity-50"
               >
                 Hủy
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-1.5 rounded-md bg-brand px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:opacity-60"
               >
                 {submitting ? (
                   <>

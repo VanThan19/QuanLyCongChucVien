@@ -1,9 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
-  Shield, Users, Building2, UserPlus, KeyRound, Lock, Unlock,
-  Search, Edit3, Plus, RefreshCw, CheckCircle2, AlertCircle,
-  Download, BarChart3
+  Shield, Building2, UserPlus, KeyRound, Lock, Unlock, Search, Edit3, Plus, RefreshCw, CheckCircle2, AlertCircle, Download,
 } from 'lucide-react'
 import { useAuth } from '@/shared/auth/useAuth'
 import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
@@ -20,6 +18,7 @@ import {
   toggleUserStatus,
   backupDatabase,
 } from '../api/adminApi'
+import { confirmDialog } from '@/shared/utils/confirmDialog'
 
 const getInitials = (fullName = '') => {
   if (!fullName) return 'AD'
@@ -184,7 +183,7 @@ export default function AdminHome() {
   // Khóa / Mở khóa tài khoản
   const handleToggleStatus = async (targetUser) => {
     const action = targetUser.active ? 'khóa' : 'mở khóa'
-    if (!window.confirm(`Bạn có chắc chắn muốn ${action} tài khoản "${targetUser.username}"?`)) {
+    if (!(await confirmDialog(`Bạn có chắc chắn muốn ${action} tài khoản "${targetUser.username}"?`, { danger: true }))) {
       return
     }
     try {
@@ -211,7 +210,7 @@ export default function AdminHome() {
       `"${u.unitName || 'Chưa gán'}"`,
       u.email || '',
       u.phone || '',
-      `"${(u.roleCodes || []).join(', ')}"`,
+      `"${(u.roleCodes || []).map((code) => ROLE_LABELS[code] || code).join(', ')}"`,
       u.active ? 'Đang hoạt động' : 'Đã khóa'
     ])
     const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n')
@@ -241,8 +240,8 @@ export default function AdminHome() {
 
       {/* ==================== 1. TIÊU ĐỀ NGHIỆP VỤ GỌN ==================== */}
       <EnterpriseHeader
-        title="Quản trị Hệ thống &amp; Phân quyền RBAC"
-        subtitle={`Quản trị viên: ${user?.fullName || 'Quản trị hệ thống'} (@${user?.username || 'admin'}) • Quản lý tài khoản, đơn vị và nhật ký truy cập`}
+        title={{ USERS: 'Tài khoản và phân quyền', UNITS: 'Cơ cấu đơn vị', STATS: 'Thống kê hệ thống' }[activeTab]}
+        subtitle={`Quản trị viên: ${user?.fullName || 'Quản trị hệ thống'} (@${user?.username || 'admin'})`}
         actions={
           <>
             <button
@@ -312,45 +311,6 @@ export default function AdminHome() {
           }
         />
 
-        {/* ==================== 3. NAVIGATION TABS ==================== */}
-        <div className="flex items-center border-b border-gray-200 overflow-x-auto gap-0.5">
-          <button
-            onClick={() => handleTabChange('USERS', '#users')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'USERS'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <Users className="h-3.5 w-3.5" />
-            <span>Tài Khoản ({users.length})</span>
-          </button>
-
-          <button
-            onClick={() => handleTabChange('UNITS', '#units')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'UNITS'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <Building2 className="h-3.5 w-3.5" />
-            <span>Đơn Vị ({units.length})</span>
-          </button>
-
-          <button
-            onClick={() => handleTabChange('STATS', '#stats')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 transition whitespace-nowrap ${
-              activeTab === 'STATS'
-                ? 'border-blue-700 text-blue-700 bg-white font-semibold'
-                : 'border-transparent text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-medium'
-            }`}
-          >
-            <BarChart3 className="h-3.5 w-3.5" />
-            <span>Thống Kê Hệ Thống</span>
-          </button>
-        </div>
-
         {/* =========================================================================
             TAB 1: QUẢN LÝ TÀI KHOẢN VÀ PHÂN QUYỀN
            ========================================================================= */}
@@ -383,12 +343,12 @@ export default function AdminHome() {
                     className="px-2.5 py-1 text-xs font-medium bg-white border border-gray-300 rounded-md focus:ring-1 focus:ring-blue-700 focus:border-blue-700 outline-none"
                   >
                     <option value="">-- Tất cả vai trò --</option>
-                    <option value="ADMIN">Quản trị hệ thống (ADMIN)</option>
-                    <option value="HR_MANAGER">Trưởng phòng TCCB (HR_MANAGER)</option>
-                    <option value="BOARD">Ban Giám hiệu (BOARD)</option>
-                    <option value="UNIT_MANAGER">Trưởng đơn vị (UNIT_MANAGER)</option>
-                    <option value="HR_OFFICER">Chuyên viên nhân sự (HR_OFFICER)</option>
-                    <option value="EMPLOYEE">Cán bộ, công chức, viên chức (EMPLOYEE)</option>
+                    <option value="ADMIN">Quản trị hệ thống</option>
+                    <option value="HR_MANAGER">Trưởng phòng TCCB</option>
+                    <option value="BOARD">Ban Giám hiệu</option>
+                    <option value="UNIT_MANAGER">Trưởng đơn vị</option>
+                    <option value="HR_OFFICER">Chuyên viên nhân sự</option>
+                    <option value="EMPLOYEE">Cán bộ, công chức, viên chức</option>
                   </select>
                 </div>
 
@@ -456,7 +416,7 @@ export default function AdminHome() {
                         <th className={TABLE_CLASSES.th}>Tài Khoản / Cán Bộ</th>
                         <th className={TABLE_CLASSES.th}>Đơn Vị Công Tác</th>
                         <th className={TABLE_CLASSES.th}>Liên Hệ</th>
-                        <th className={TABLE_CLASSES.th}>Vai Trò (RBAC)</th>
+                        <th className={TABLE_CLASSES.th}>Vai Trò</th>
                         <th className={`${TABLE_CLASSES.th} text-center`}>Trạng Thái</th>
                         <th className={`${TABLE_CLASSES.thLast} text-center`}>Thao Tác</th>
                       </tr>
@@ -466,12 +426,12 @@ export default function AdminHome() {
                         <tr key={u.userId} className={TABLE_CLASSES.tr}>
                           <td className={TABLE_CLASSES.td}>
                             <div className="flex items-center gap-2">
-                              <div className="w-6 h-6 rounded-sm bg-gray-100 border border-gray-300 text-gray-700 font-semibold flex items-center justify-center text-[10px] shrink-0">
+                              <div className="w-6 h-6 rounded-md bg-gray-100 border border-gray-300 text-gray-700 font-semibold flex items-center justify-center text-xs shrink-0">
                                 {getInitials(u.fullName)}
                               </div>
                               <div>
                                 <div className="font-medium text-gray-900 leading-tight">{u.fullName}</div>
-                                <div className="text-[11px] font-mono text-gray-500">@{u.username}</div>
+                                <div className="text-xs font-mono text-gray-500">@{u.username}</div>
                               </div>
                             </div>
                           </td>
@@ -480,23 +440,23 @@ export default function AdminHome() {
                           </td>
                           <td className={`${TABLE_CLASSES.td} text-xs text-gray-600`}>
                             <div>{u.email || '—'}</div>
-                            <div className="text-[11px] text-gray-400">{u.phone || '—'}</div>
+                            <div className="text-xs text-gray-400">{u.phone || '—'}</div>
                           </td>
                           <td className={TABLE_CLASSES.td}>
                             <div className="flex flex-wrap gap-1">
                               {(u.roleCodes || []).map((code) => (
                                 <span
                                   key={code}
-                                  className="px-1.5 py-0 rounded-sm text-[10.5px] font-medium bg-gray-100 text-gray-700 border border-gray-300 leading-5"
+                                  className="px-1.5 py-0 rounded-md text-xs font-medium bg-gray-100 text-gray-700 border border-gray-300 leading-5"
                                 >
-                                  {code}
+                                  {ROLE_LABELS[code] || code}
                                 </span>
                               ))}
                             </div>
                           </td>
                           <td className={`${TABLE_CLASSES.td} text-center`}>
                             <span
-                              className={`inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium border leading-5 ${
+                              className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border leading-5 ${
                                 u.active
                                   ? 'bg-gray-100 text-gray-800 border-gray-300'
                                   : 'bg-rose-50 text-rose-700 border-rose-300'
@@ -563,9 +523,6 @@ export default function AdminHome() {
                 <h3 className="font-semibold text-gray-900 text-[13px]">
                   Danh Mục Cơ Cấu Tổ Chức Đơn Vị Trực Thuộc
                 </h3>
-                <p className="text-xs text-gray-500">
-                  Cấu hình mã đơn vị, tên phòng ban và bộ phận chuyên môn trong cơ quan
-                </p>
               </div>
 
               <button
@@ -622,7 +579,7 @@ export default function AdminHome() {
                           </td>
                           <td className={`${TABLE_CLASSES.td} text-center`}>
                             <span
-                              className={`inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium border leading-5 ${
+                              className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border leading-5 ${
                                 u.isActive
                                   ? 'bg-gray-100 text-gray-800 border-gray-300'
                                   : 'bg-gray-50 text-gray-500 border-gray-200'
@@ -661,7 +618,7 @@ export default function AdminHome() {
             <div className={TABLE_CLASSES.wrapper}>
               <div className="px-4 py-2 border-b border-gray-200 flex items-center justify-between">
                 <h3 className="font-semibold text-gray-900 text-[13px]">
-                  Phân Bổ Tài Khoản Theo Nhóm Quyền (RBAC)
+                  Phân Bổ Tài Khoản Theo Nhóm Quyền
                 </h3>
                 <button
                   onClick={() => {
@@ -678,7 +635,6 @@ export default function AdminHome() {
                 <table className={TABLE_CLASSES.table}>
                   <thead>
                     <tr className={TABLE_CLASSES.theadRow}>
-                      <th className={TABLE_CLASSES.th}>Mã Quyền</th>
                       <th className={TABLE_CLASSES.th}>Tên Nhóm Vai Trò</th>
                       <th className={`${TABLE_CLASSES.th} text-right`}>Tổng Tài Khoản</th>
                       <th className={`${TABLE_CLASSES.th} text-right`}>Đang Hoạt Động</th>
@@ -688,9 +644,6 @@ export default function AdminHome() {
                   <tbody className={TABLE_CLASSES.tbody}>
                     {roleSummary.map((r) => (
                       <tr key={r.code} className={TABLE_CLASSES.tr}>
-                        <td className={`${TABLE_CLASSES.td} font-mono text-xs font-semibold text-gray-800`}>
-                          {r.code}
-                        </td>
                         <td className={`${TABLE_CLASSES.td} text-gray-900 font-medium`}>
                           {r.label}
                         </td>

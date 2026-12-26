@@ -193,7 +193,6 @@ export default function WorkHistoryPage() {
     <div className="min-h-screen bg-[#F1F5F9] pb-12 font-sans text-gray-800 antialiased">
       <EnterpriseHeader
         title="Quá trình công tác"
-        subtitle="Mẫu lý lịch 2C-BNV/2008 · Tóm tắt quá trình công tác từ khi được tuyển dụng"
         actions={
           !isLocked && (
             <button

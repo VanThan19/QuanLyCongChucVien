@@ -205,7 +205,6 @@ export default function FamilyRelationPage() {
     <div className="min-h-screen bg-[#F1F5F9] pb-12 font-sans text-gray-800 antialiased">
       <EnterpriseHeader
         title="Quan hệ gia đình"
-        subtitle="Mẫu lý lịch 2C-BNV/2008 · Khai báo thành phần gia đình bản thân và bên vợ/chồng"
         actions={
           !isLocked && (
             <button
@@ -276,7 +275,7 @@ export default function FamilyRelationPage() {
                       </span>
                       <div>
                         <h2 className="text-[13px] font-semibold text-gray-900">{group.title}</h2>
-                        <p className="text-[11px] text-gray-500">{group.description}</p>
+                        <p className="text-xs text-gray-500">{group.description}</p>
                       </div>
                     </div>
                     {!isLocked && (

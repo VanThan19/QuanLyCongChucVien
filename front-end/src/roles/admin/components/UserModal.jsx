@@ -160,24 +160,24 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 duration-200">
+      <div className="bg-white rounded-md shadow-2xl border border-slate-200 max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-blue-700 to-indigo-800 text-white">
+        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-blue-700 text-white">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/10 rounded-xl backdrop-blur-md">
+            <div className="p-2 bg-white/10 rounded-md">
               <User className="w-5 h-5 text-blue-100" />
             </div>
             <div>
               <h3 className="text-base font-bold">
                 {isEditing ? `Chỉnh sửa tài khoản: ${user.username}` : 'Thêm mới tài khoản người dùng'}
               </h3>
-              <p className="text-xs text-blue-100">Hệ thống Quản lý Cán bộ Công chức</p>
+              <p className="text-xs text-blue-100">Hệ thống quản lý hồ sơ công chức, viên chức</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition"
+            className="p-1.5 rounded-md text-white/80 hover:text-white hover:bg-white/10 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -186,7 +186,7 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
           {error && (
-            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-2 text-rose-700 text-xs font-medium">
+            <div className="p-3 bg-rose-50 border border-rose-200 rounded-md flex items-center gap-2 text-rose-700 text-xs font-medium">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -204,10 +204,10 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
                 value={formData.username}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                 placeholder="Cán bộ dùng mã cán bộ, VD: CB01099"
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none disabled:bg-slate-100 disabled:text-slate-500"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none disabled:bg-slate-100 disabled:text-slate-500"
               />
               {!isEditing && (
-                <p className="mt-1 text-[11px] text-slate-500">
+                <p className="mt-1 text-xs text-slate-500">
                   Người có vai trò Cán bộ mà tên đăng nhập trùng mã cán bộ thì tự nối vào hồ sơ đó.
                 </p>
               )}
@@ -224,7 +224,7 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   placeholder="Tối thiểu 6 ký tự, phải đổi khi đăng nhập"
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
+                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
                 />
               </div>
             ) : (
@@ -234,7 +234,7 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
                   disabled={isSelf}
                   value={formData.active ? '1' : '0'}
                   onChange={(e) => setFormData({ ...formData, active: e.target.value === '1' })}
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
+                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
                 >
                   <option value="1">Đang hoạt động</option>
                   <option value="0">Đã khóa tài khoản</option>
@@ -255,7 +255,7 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
               placeholder="Gõ họ tên hoặc mã cán bộ để chọn hồ sơ..."
               emptyText="Không có hồ sơ nào khớp mà chưa có tài khoản."
             />
-            <p className={`mt-1 text-[11px] ${isManager && !profile ? 'text-amber-700' : 'text-slate-500'}`}>
+            <p className={`mt-1 text-xs ${isManager && !profile ? 'text-amber-700' : 'text-slate-500'}`}>
               {isManager && !profile
                 ? 'Chưa nối hồ sơ thì Trưởng phòng TCCB không xếp loại được trưởng đơn vị này.'
                 : 'Chọn đúng hồ sơ của người dùng tài khoản để người đó xem được hồ sơ của mình.'}
@@ -281,7 +281,7 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
               value={formData.fullName}
               onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
               placeholder="VD: TS. Nguyễn Văn An"
-              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
+              className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
             />
           </div>
 
@@ -293,8 +293,8 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="VD: nva@vinhuni.edu.vn"
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
+                placeholder="VD: nva@example.edu.vn"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
               />
             </div>
 
@@ -306,7 +306,7 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 placeholder="VD: 0912.xxx.xxx"
-                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
+                className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none"
               />
             </div>
           </div>
@@ -322,7 +322,7 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
                 disabled={unitFollowsProfile}
                 value={formData.unitId}
                 onChange={(e) => setFormData({ ...formData, unitId: e.target.value })}
-                className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none disabled:bg-slate-100 disabled:text-slate-500"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none disabled:bg-slate-100 disabled:text-slate-500"
               >
                 <option value="">-- Chọn đơn vị --</option>
                 {units.map((u) => (
@@ -332,7 +332,7 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
                 ))}
               </select>
             </div>
-            <p className="mt-1 text-[11px] text-slate-500">
+            <p className="mt-1 text-xs text-slate-500">
               {unitFollowsProfile
                 ? 'Đơn vị theo hồ sơ cán bộ. Muốn đổi, Trưởng phòng TCCB lập quyết định điều chuyển.'
                 : isEditing
@@ -344,15 +344,15 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
           {/* Phân quyền vai trò (RBAC) */}
           <div className="pt-2">
             <label className="block text-xs font-bold text-slate-800 mb-2">
-              Phân quyền vai trò trong hệ thống (RBAC):
+              Phân quyền vai trò trong hệ thống:
             </label>
-            <div className="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+            <div className="space-y-2 border border-slate-200 rounded-md p-3 bg-slate-50">
               {ROLE_OPTIONS.map((opt) => {
                 const checked = formData.roleCodes.includes(opt.code)
                 return (
                   <label
                     key={opt.code}
-                    className={`flex items-start gap-3 p-2.5 rounded-xl border transition cursor-pointer ${
+                    className={`flex items-start gap-3 p-2.5 rounded-md border transition cursor-pointer ${
                       checked ? 'bg-blue-50 border-blue-200' : 'bg-white border-slate-200/80 hover:bg-slate-50'
                     }`}
                   >
@@ -366,11 +366,8 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
                     <div>
                       <div className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
                         {opt.name}
-                        <span className="font-mono text-[10px] text-slate-500 px-1.5 py-0.2 bg-slate-200/70 rounded">
-                          {opt.code}
-                        </span>
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">{opt.desc}</div>
+                      <div className="text-xs text-slate-500 mt-0.5">{opt.desc}</div>
                     </div>
                   </label>
                 )
@@ -384,14 +381,14 @@ export default function UserModal({ isOpen, onClose, user, units = [], token, on
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition"
+              className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-md transition"
             >
               Hủy bỏ
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs transition flex items-center gap-2 disabled:opacity-50"
+              className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-xs transition flex items-center gap-2 disabled:opacity-50"
             >
               {submitting ? 'Đang lưu...' : isEditing ? 'Lưu Thay Đổi' : 'Tạo Tài Khoản'}
             </button>

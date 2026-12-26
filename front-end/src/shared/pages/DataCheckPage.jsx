@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/shared/auth/useAuth'
+import EnterpriseHeader from '@/shared/components/EnterpriseHeader'
 import { fetchDataCheck } from '@/shared/api/roadmapApi'
 
 const PAGE_SIZE = 20
@@ -37,9 +38,10 @@ export default function DataCheckPage() {
   const errorCount = profiles.filter((item) => item.issues.some((issue) => issue.error)).length
 
   return (
-    <div className="mx-auto max-w-4xl space-y-3 p-4">
+    <div>
+      <EnterpriseHeader title="Soát mâu thuẫn hồ sơ" />
+      <div className="mx-auto max-w-4xl space-y-3 p-4">
       <div>
-        <h1 className="text-lg font-semibold text-gray-900">Soát mâu thuẫn hồ sơ</h1>
         <p className="mt-1 text-xs text-gray-600">
           {profiles.length} hồ sơ có điểm cần xem, trong đó {errorCount} hồ sơ có dữ liệu chắc chắn sai. Hệ thống chỉ
           nhắc, không tự sửa hồ sơ.
@@ -98,6 +100,7 @@ export default function DataCheckPage() {
           </button>
         </div>
       )}
+      </div>
     </div>
   )
 }

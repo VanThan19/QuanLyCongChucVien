@@ -6,7 +6,8 @@ import {
   Menu, X, LogOut, KeyRound, User, CheckCircle2,
   Briefcase, GraduationCap, Languages, FolderOpen,
   FileCheck, LayoutDashboard, FileEdit,
-  Lock, UserCheck
+  Lock, UserCheck,
+  ListChecks,
 } from 'lucide-react'
 import { useAuth } from '@/shared/auth/useAuth'
 import { ROLES, resolveRoles } from '@/config/roles'
@@ -70,6 +71,7 @@ export default function AppMasterLayout() {
           {
             label: 'Quản Trị Cấp Cơ Quan',
             items: [
+              { label: 'Việc cần xử lý', to: '/hr-manager/viec-can-lam', icon: ListChecks },
               { label: 'Tổng quan & 10 Đơn vị', to: '/hr-manager', icon: Building2, hash: '#overview' },
               { label: 'Danh bạ & Điều chuyển', to: '/hr-manager', icon: Users, hash: '#employees' },
               { label: 'Hội đồng Thi đua', to: '/hr-manager', icon: Award, hash: '#evaluations' },
@@ -97,6 +99,7 @@ export default function AppMasterLayout() {
           {
             label: 'Ban Giám Hiệu',
             items: [
+              { label: 'Việc cần xử lý', to: '/board/viec-can-lam', icon: ListChecks },
               { label: 'Tổng quan & 10 Đơn vị', to: '/board', icon: Building2, hash: '#overview' },
               { label: 'Danh bạ Cán bộ', to: '/board', icon: Users, hash: '#employees' },
               { label: 'Phê duyệt Đánh giá', to: '/board', icon: Award, hash: '#evaluations' },
@@ -110,6 +113,7 @@ export default function AppMasterLayout() {
           {
             label: 'Quản Lý Cấp Đơn Vị',
             items: [
+              { label: 'Việc cần xử lý', to: '/unit-manager/viec-can-lam', icon: ListChecks },
               { label: 'Danh sách Cán bộ', to: '/unit-manager', icon: Users, hash: '#staff' },
               { label: 'Đánh giá Thi đua', to: '/unit-manager', icon: Award, hash: '#evaluations' },
               { label: 'Xét duyệt Bổ sung Lý lịch', to: '/unit-manager', icon: FileText, hash: '#requests' },
@@ -124,6 +128,7 @@ export default function AppMasterLayout() {
           {
             label: 'Nghiệp Vụ Nhân Sự',
             items: [
+              { label: 'Việc cần xử lý', to: '/hr-officer/viec-can-lam', icon: ListChecks },
               { label: 'Danh bạ Cán bộ Toàn cơ quan', to: '/hr-officer', icon: Users, hash: '#directory' },
               { label: 'Rà soát & Thẩm định Lý lịch', to: '/hr-officer', icon: FileCheck, hash: '#verification' },
               { label: 'Nâng bậc lương', to: '/hr-officer', icon: Calendar, hash: '#salary' },
@@ -239,7 +244,7 @@ export default function AppMasterLayout() {
       {mobileSidebarOpen && (
         <div
           onClick={() => setMobileSidebarOpen(false)}
-          className="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/60 lg:hidden"
         />
       )}
 
@@ -259,10 +264,10 @@ export default function AppMasterLayout() {
             ) : (
               <div>
                 <div className="text-sm font-semibold text-gray-900 uppercase tracking-tight truncate">
-                  Quản Lý Cán Bộ
+                  Quản lý hồ sơ
                 </div>
                 <div className="text-xs text-gray-500 mt-0.5 truncate">
-                  Công chức - Viên chức
+                  Công chức, viên chức
                 </div>
               </div>
             )}
@@ -281,7 +286,7 @@ export default function AppMasterLayout() {
           {navigationItems.map((group, gIdx) => (
             <div key={gIdx}>
               {!sidebarCollapsed && (
-                <div className="px-4 py-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                <div className="px-4 py-1 text-xs font-semibold uppercase tracking-wider text-gray-400">
                   {group.label}
                 </div>
               )}
@@ -332,7 +337,7 @@ export default function AppMasterLayout() {
                         <span className="truncate flex-1">{item.label}</span>
                       )}
                       {!sidebarCollapsed && item.badge && (
-                        <span className="px-1 py-0 text-[10px] font-semibold bg-gray-100 text-gray-600 border border-gray-200">
+                        <span className="px-1 py-0 text-xs font-semibold bg-gray-100 text-gray-600 border border-gray-200">
                           {item.badge}
                         </span>
                       )}
@@ -347,7 +352,7 @@ export default function AppMasterLayout() {
         {/* Footer Sidebar: Chuyển Vai Trò Nhanh */}
         {userRoles.length > 1 && !sidebarCollapsed && (
           <div className="px-4 py-2.5 border-t border-gray-200 shrink-0">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mb-1">
+            <div className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">
               Vai trò làm việc:
             </div>
             <div className="relative">
@@ -390,7 +395,7 @@ export default function AppMasterLayout() {
         {/* Thông tin hệ thống chân sidebar */}
         <div className="px-4 py-3 border-t border-gray-200 text-xs text-gray-400 leading-snug shrink-0">
           {sidebarCollapsed ? (
-            <div className="text-center text-[10px] font-mono">v1.0</div>
+            <div className="text-center text-xs font-mono">v1.0</div>
           ) : (
             <div className="space-y-0.5">
               <div className="truncate text-gray-500">
@@ -426,7 +431,7 @@ export default function AppMasterLayout() {
             </button>
 
             <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 border-l border-slate-200 pl-3 min-w-0">
-              <span className="font-bold uppercase text-[#1e40af] tracking-wide shrink-0">{ORGANIZATION.name}</span>
+              <span className="font-bold uppercase text-[#1e40af] tracking-wide truncate">{ORGANIZATION.systemName}</span>
               <span className="hidden 2xl:inline text-slate-300">/</span>
               <span className="hidden 2xl:inline font-medium text-slate-600 truncate">{activeBreadcrumb.group}</span>
               {activeBreadcrumb.item && (
@@ -437,7 +442,7 @@ export default function AppMasterLayout() {
               )}
             </div>
 
-            <span className="hidden xl:inline-flex items-center gap-1 rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 border border-slate-200 ml-2 shrink-0">
+            <span className="hidden xl:inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 border border-slate-200 ml-2 shrink-0">
               Kỳ công tác: Năm {new Date().getFullYear()}
             </span>
           </div>
@@ -445,7 +450,7 @@ export default function AppMasterLayout() {
           {/* Bên phải: Chuông thông báo + Badge Vai trò + Avatar + User Menu */}
           <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <span
-              className={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-sm text-[11px] font-bold tracking-wide border ${roleDisplay.badgeClass}`}
+              className={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold tracking-wide border ${roleDisplay.badgeClass}`}
             >
               {roleDisplay.label}
             </span>
@@ -455,7 +460,7 @@ export default function AppMasterLayout() {
             <div className="h-5 w-px bg-slate-200 hidden sm:block" />
 
             <div className="flex items-center gap-2.5">
-              <div className="h-7 w-7 rounded-sm bg-[#1e40af] text-white flex items-center justify-center font-bold text-[11px]">
+              <div className="h-7 w-7 rounded-md bg-[#1e40af] text-white flex items-center justify-center font-bold text-xs">
                 {getInitials(user?.fullName || user?.username)}
               </div>
 
@@ -463,7 +468,7 @@ export default function AppMasterLayout() {
                 <div className="text-[13px] font-semibold text-slate-800 leading-tight max-w-[160px] truncate">
                   {user?.fullName || user?.username || 'Cán bộ'}
                 </div>
-                <div className="text-[11px] text-slate-400">@{user?.username}</div>
+                <div className="text-xs text-slate-400">@{user?.username}</div>
               </div>
 
               <div className="flex items-center gap-0.5 ml-0.5">
@@ -496,10 +501,7 @@ export default function AppMasterLayout() {
           {/* FOOTER CÔNG VỤ */}
           <footer className="mt-8 border-t border-slate-200 bg-white py-4 px-6 text-center text-xs text-slate-500 leading-relaxed">
             <div className="font-semibold text-slate-700">
-              HỆ THỐNG QUẢN LÝ HỒ SƠ CÔNG CHỨC – VIÊN CHỨC NHÀ NƯỚC
-            </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">
-              Phát triển theo biểu mẫu Sơ yếu lý lịch 2C-BNV/2008 & quy định đánh giá, xếp loại hiện hành.
+              HỆ THỐNG QUẢN LÝ HỒ SƠ CÔNG CHỨC, VIÊN CHỨC
             </div>
           </footer>
         </main>

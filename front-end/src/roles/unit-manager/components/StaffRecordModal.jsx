@@ -159,15 +159,15 @@ export default function StaffRecordModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-900/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex flex-col bg-slate-900/60">
       <style>{printStyles}</style>
 
       {/* Top Navbar / Toolbar */}
-      <header className="staff-record-no-print shrink-0 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-md shadow-xs sm:px-6">
+      <header className="staff-record-no-print shrink-0 border-b border-slate-200 bg-white/95 px-4 py-3 shadow-xs sm:px-6">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           {/* Left: Info */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-600 text-white shadow-xs">
               <FileText className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -180,7 +180,7 @@ export default function StaffRecordModal({
                     {staff.employeeCode}
                   </span>
                 )}
-                <span className="hidden sm:inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
+                <span className="hidden sm:inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
                   Mẫu 2C-BNV/2008
                 </span>
               </div>
@@ -192,13 +192,13 @@ export default function StaffRecordModal({
 
           {/* Center: Quick Staff Switcher */}
           {staffList.length > 1 && (
-            <div className="hidden md:flex items-center gap-1 rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <div className="hidden md:flex items-center gap-1 rounded-md bg-slate-100 p-1 border border-slate-200">
               <button
                 type="button"
                 onClick={handlePrev}
                 disabled={!hasPrev}
                 title="Cán bộ trước (Phím mũi tên Trái)"
-                className="flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-white hover:shadow-2xs disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:shadow-none transition"
+                className="flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-white hover:shadow-2xs disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:shadow-none transition"
               >
                 <ChevronLeft className="h-4 w-4" />
                 <span>Trước</span>
@@ -211,7 +211,7 @@ export default function StaffRecordModal({
                 onClick={handleNext}
                 disabled={!hasNext}
                 title="Cán bộ tiếp (Phím mũi tên Phải)"
-                className="flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-white hover:shadow-2xs disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:shadow-none transition"
+                className="flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-white hover:shadow-2xs disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:shadow-none transition"
               >
                 <span>Sau</span>
                 <ChevronRight className="h-4 w-4" />
@@ -225,7 +225,7 @@ export default function StaffRecordModal({
               type="button"
               onClick={handleExportWord}
               disabled={loading || !recordData}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 active:scale-95 disabled:opacity-50 transition"
+              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 active:scale-95 disabled:opacity-50 transition"
               title="Xuất hồ sơ sang file Microsoft Word chuẩn Mẫu 2C-BNV"
             >
               <FileDown className="h-4 w-4" />
@@ -237,7 +237,7 @@ export default function StaffRecordModal({
               type="button"
               onClick={handlePrint}
               disabled={loading || !recordData}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-95 disabled:opacity-50 transition"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 active:scale-95 disabled:opacity-50 transition"
               title="In trực tiếp hoặc Lưu file PDF khổ A4"
             >
               <Printer className="h-4 w-4 text-slate-500" />
@@ -248,7 +248,7 @@ export default function StaffRecordModal({
               type="button"
               onClick={() => loadRecord()}
               disabled={loading}
-              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 disabled:opacity-50 transition"
+              className="rounded-md border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 disabled:opacity-50 transition"
               title="Tải lại dữ liệu mới nhất"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin text-blue-600' : ''}`} />
@@ -259,7 +259,7 @@ export default function StaffRecordModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
+              className="rounded-md p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
               title="Đóng (Esc)"
             >
               <X className="h-5 w-5" />
@@ -272,7 +272,7 @@ export default function StaffRecordModal({
       <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-slate-100/80">
         <div className="mx-auto max-w-4xl">
           {loading ? (
-            <div className="rounded-2xl bg-white p-8 shadow-xs border border-slate-200">
+            <div className="rounded-md bg-white p-8 shadow-xs border border-slate-200">
               <div className="flex items-center justify-center py-6 gap-3 text-slate-600">
                 <RefreshCw className="h-5 w-5 animate-spin text-blue-600" />
                 <span className="text-sm font-medium">
@@ -282,7 +282,7 @@ export default function StaffRecordModal({
               <DocumentSkeleton />
             </div>
           ) : error ? (
-            <div className="rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-xs">
+            <div className="rounded-md border border-rose-200 bg-white p-8 text-center shadow-xs">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 mb-4">
                 <AlertCircle className="h-6 w-6" />
               </div>
@@ -296,21 +296,21 @@ export default function StaffRecordModal({
                 <button
                   type="button"
                   onClick={() => loadRecord()}
-                  className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition"
+                  className="rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition"
                 >
                   Thử lại
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                  className="rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
                 >
                   Đóng
                 </button>
               </div>
             </div>
           ) : recordData ? (
-            <div className="staff-record-print-root rounded-2xl bg-white p-6 sm:p-10 shadow-sm border border-slate-200/80">
+            <div className="staff-record-print-root rounded-md bg-white p-6 sm:p-10 shadow-sm border border-slate-200/80">
               <StaffRecordDocument data={recordData} />
             </div>
           ) : null}

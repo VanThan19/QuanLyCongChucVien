@@ -113,7 +113,6 @@ export default function SalaryAndEvaluationPage() {
     <div className="min-h-screen bg-gray-50/50">
       <EnterpriseHeader
         title="Lương, Hợp đồng & Kết quả Thi đua"
-        subtitle="Tra cứu quá trình nâng bậc lương, hợp đồng làm việc, khen thưởng/kỷ luật và xếp loại chất lượng hằng năm (chỉ đọc)"
         actions={
           <button
             type="button"
@@ -205,7 +204,7 @@ export default function SalaryAndEvaluationPage() {
                           <td className={`${TABLE_CLASSES.td} font-mono text-xs text-gray-800 tabular-nums`}>{formatDate(s.monthYear)}</td>
                           <td className={TABLE_CLASSES.td}>
                             <div className="font-medium text-gray-900">{s.rankName || s.rankCode || '—'}</div>
-                            {s.rankCode ? <div className="text-[11px] text-gray-500 font-mono">{s.rankCode}</div> : null}
+                            {s.rankCode ? <div className="text-xs text-gray-500 font-mono">{s.rankCode}</div> : null}
                           </td>
                           <td className={`${TABLE_CLASSES.td} text-center font-medium text-gray-800`}>{s.grade || '—'}</td>
                           <td className={`${TABLE_CLASSES.td} text-right font-semibold text-gray-900 tabular-nums`}>{s.coefficient ?? '—'}</td>
@@ -213,7 +212,7 @@ export default function SalaryAndEvaluationPage() {
                           <td className={`${TABLE_CLASSES.td} text-xs text-gray-700`}>{s.decisionNumber || '—'}</td>
                           <td className={`${TABLE_CLASSES.td} font-mono text-xs text-gray-700 tabular-nums`}>{formatDate(s.nextPayRiseDate)}</td>
                           <td className={TABLE_CLASSES.tdLast}>
-                            <span className="inline-block rounded-sm border border-gray-300 bg-gray-100 px-1.5 py-0 text-[11px] font-medium text-gray-700 leading-5">
+                            <span className="inline-block rounded-md border border-gray-300 bg-gray-100 px-1.5 py-0 text-xs font-medium text-gray-700 leading-5">
                               {s.statusLabel || 'Đang hưởng'}
                             </span>
                           </td>
@@ -253,7 +252,7 @@ export default function SalaryAndEvaluationPage() {
                           </td>
                           <td className={TABLE_CLASSES.td}>
                             <span
-                              className={`inline-block rounded-sm border px-1.5 py-0 text-[11px] font-medium leading-5 ${
+                              className={`inline-block rounded-md border px-1.5 py-0 text-xs font-medium leading-5 ${
                                 ev.status === 'APPROVED'
                                   ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
                                   : ev.status === 'REJECTED'
@@ -334,7 +333,7 @@ export default function SalaryAndEvaluationPage() {
                           <td className={`${TABLE_CLASSES.td} font-semibold text-gray-900`}>{r.decisionNumber}</td>
                           <td className={TABLE_CLASSES.td}>
                             <span
-                              className={`inline-block rounded-sm border px-1.5 py-0 text-[11px] font-medium leading-5 ${
+                              className={`inline-block rounded-md border px-1.5 py-0 text-xs font-medium leading-5 ${
                                 r.recordType === 'REWARD'
                                   ? 'border-gray-300 bg-gray-100 text-gray-800'
                                   : 'border-rose-300 bg-rose-50 text-rose-700'

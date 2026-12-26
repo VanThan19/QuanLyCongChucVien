@@ -20,6 +20,7 @@ import {
   exportEvaluationsToCsv
 } from '../api/evaluationApi';
 import { SCORE_LIMITS, clampScore, levelOfScore, totalScore } from '@/shared/utils/evaluationScore';
+import { formatDateTime } from '@/shared/utils/date'
 
 const CLASSIFICATION_OPTIONS = [
   {
@@ -492,7 +493,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
                 </select>
               </div>
               <span
-                className={`inline-block px-1.5 py-0 rounded-sm text-[11px] font-medium border leading-5 ${
+                className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border leading-5 ${
                   isApproved
                     ? 'bg-gray-800 text-white border-gray-800'
                     : isRejected
@@ -552,7 +553,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
 
             {isLocked && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-800 border border-gray-300">
+                <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-800 border border-gray-300">
                   <Lock className="h-3 w-3" />
                   <span>{isApproved ? 'Đã phê duyệt (Đóng băng)' : 'Đã nộp TCCB (Chờ duyệt)'}</span>
                 </span>
@@ -616,17 +617,17 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
             </div>
 
             {realTimeStats.isExceeding ? (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0 rounded-sm text-[11px] font-medium bg-rose-100 text-rose-800 border border-rose-300 leading-5">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0 rounded-md text-xs font-medium bg-rose-100 text-rose-800 border border-rose-300 leading-5">
                 <AlertTriangle className="h-3 w-3" /> Vượt trần 20% (tối đa {realTimeStats.maxExcellentAllowed} người)
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0 rounded-sm text-[11px] font-medium bg-gray-100 text-gray-700 border border-gray-300 leading-5">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0 rounded-md text-xs font-medium bg-gray-100 text-gray-700 border border-gray-300 leading-5">
                 <ShieldCheck className="h-3 w-3 text-gray-600" /> Hợp lệ (tối đa {realTimeStats.maxExcellentAllowed} người)
               </span>
             )}
           </div>
 
-          <div className="relative h-2 w-full overflow-hidden rounded-sm bg-gray-100 border border-gray-200">
+          <div className="relative h-2 w-full overflow-hidden rounded-md bg-gray-100 border border-gray-200">
             <div
               className="absolute top-0 bottom-0 z-10 w-0.5 bg-gray-400"
               style={{ left: '20%' }}
@@ -655,7 +656,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-semibold text-gray-800">Quy trình:</span>
           <span className={!isLocked && !isRejected ? 'font-semibold text-blue-700' : 'text-gray-500'}>
-            1. Dự thảo (DRAFT)
+            1. Dự thảo
           </span>
           <span className="text-gray-300">→</span>
           <span className={isSubmitted ? 'font-semibold text-blue-700' : 'text-gray-500'}>
@@ -663,14 +664,14 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
           </span>
           <span className="text-gray-300">→</span>
           <span className={isRejected ? 'font-semibold text-rose-700' : 'text-gray-500'}>
-            3. Trả về sửa (REJECTED)
+            3. Trả về sửa
           </span>
           <span className="text-gray-300">→</span>
           <span className={isApproved ? 'font-semibold text-gray-900' : 'text-gray-500'}>
-            4. Phê duyệt chính thức (APPROVED)
+            4. Phê duyệt chính thức
           </span>
         </div>
-        <span className="text-[11px] text-gray-400">Chu kỳ năm {selectedYear}</span>
+        <span className="text-xs text-gray-400">Chu kỳ năm {selectedYear}</span>
       </div>
 
       {/* Banner REJECTED */}
@@ -680,7 +681,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
           <div className="space-y-1 flex-1">
             <div className="font-semibold flex items-center gap-2 flex-wrap">
               <span>{summary?.hrNote?.startsWith('Ban Giám hiệu') ? 'BAN GIÁM HIỆU' : 'PHÒNG TCCB'} ĐÃ TRẢ VỀ BẢNG ĐÁNH GIÁ NĂM {selectedYear}</span>
-              <span className="px-1.5 py-0 rounded-sm bg-white border border-rose-300 text-rose-700 text-[10.5px]">
+              <span className="px-1.5 py-0 rounded-md bg-white border border-rose-300 text-rose-700 text-xs">
                 ĐÃ MỞ KHÓA ĐỂ SỬA
               </span>
             </div>
@@ -688,9 +689,9 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
               Góp ý: {summary?.hrNote || 'Vui lòng rà soát và điều chỉnh lại kết quả đánh giá theo quy định.'}
             </p>
             {(summary?.hrReviewedByName || summary?.hrReviewedAt) && (
-              <p className="text-[11px] text-gray-500">
+              <p className="text-xs text-gray-500">
                 Người trả về: <strong>{summary.hrReviewedByName || 'Phòng TCCB'}</strong>
-                {summary.hrReviewedAt && ` • ${new Date(summary.hrReviewedAt).toLocaleString('vi-VN')}`}
+                {summary.hrReviewedAt && ` • ${formatDateTime(summary.hrReviewedAt)}`}
               </p>
             )}
           </div>
@@ -710,7 +711,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
                   ? `BẢNG ĐÁNH GIÁ NĂM ${selectedYear} ĐÃ ĐƯỢC TCCB THẨM ĐỊNH (CHỜ BAN GIÁM HIỆU)`
                   : `BẢNG ĐÁNH GIÁ NĂM ${selectedYear} ĐÃ GỬI PHÒNG TCCB (CHỜ THẨM ĐỊNH)`}
               </span>
-              <span className="px-1.5 py-0 rounded-sm bg-gray-100 border border-gray-300 text-gray-700 text-[10.5px]">
+              <span className="px-1.5 py-0 rounded-md bg-gray-100 border border-gray-300 text-gray-700 text-xs">
                 CHỈ ĐỌC
               </span>
             </div>
@@ -789,7 +790,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
               key={chip.key}
               type="button"
               onClick={() => setClassificationFilter(chip.key)}
-              className={`rounded-md px-2 py-0.5 text-[11.5px] font-medium transition ${
+              className={`rounded-md px-2 py-0.5 text-xs font-medium transition ${
                 classificationFilter === chip.key
                   ? 'bg-blue-700 text-white'
                   : 'bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200'
@@ -861,11 +862,11 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
                         >
                           {item.fullName}
                         </button>
-                        <span className="font-mono text-[11px] text-gray-500">
+                        <span className="font-mono text-xs text-gray-500">
                           {item.employeeCode}
                         </span>
                         {(item.transferNote || item.unitLeader) && (
-                          <span className="block text-[11px] text-amber-800">
+                          <span className="block text-xs text-amber-800">
                             {item.transferNote || 'Trưởng đơn vị, do Phòng TCCB xếp loại khi thẩm định'}
                           </span>
                         )}
@@ -873,7 +874,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
 
                       <td className={`${TABLE_CLASSES.td} text-xs`}>
                         <div className="font-medium text-gray-800">{item.currentPosition}</div>
-                        <div className="text-[11px] text-gray-500">
+                        <div className="text-xs text-gray-500">
                           {item.highestQualification || 'Đại học'} • {item.civilServiceRank || 'Chưa xếp ngạch'}
                         </div>
                       </td>
@@ -919,7 +920,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
                                 onClick={() =>
                                   !rowLocked && handleClassificationChange(item.employeeId, opt.key)
                                 }
-                                className={`rounded-md px-2 py-1 text-[11.5px] font-medium border transition ${
+                                className={`rounded-md px-2 py-1 text-xs font-medium border transition ${
                                   rowLocked
                                     ? isSelected
                                       ? `${opt.activeClass} cursor-default`
@@ -957,11 +958,11 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
 
                       <td className={`${TABLE_CLASSES.tdLast} text-center`}>
                         {rowReadOnly ? (
-                          <span className="inline-block px-1.5 py-0 rounded-sm bg-gray-100 text-[10.5px] font-medium text-gray-700 border border-gray-300 leading-5">
+                          <span className="inline-block px-1.5 py-0 rounded-md bg-gray-100 text-xs font-medium text-gray-700 border border-gray-300 leading-5">
                             {readOnlyRowLabel(item)}
                           </span>
                         ) : rowLocked ? (
-                          <span className={`inline-block px-1.5 py-0 rounded-sm text-[10.5px] font-medium border leading-5 ${
+                          <span className={`inline-block px-1.5 py-0 rounded-md text-xs font-medium border leading-5 ${
                             isApproved
                               ? 'bg-gray-800 text-white border-gray-800'
                               : 'bg-gray-100 text-gray-700 border-gray-300'
@@ -969,19 +970,19 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
                             {isApproved ? 'Đã duyệt' : 'Đã khóa'}
                           </span>
                         ) : isDirty ? (
-                          <span className="inline-block px-1.5 py-0 rounded-sm bg-amber-50 text-[10.5px] font-medium text-amber-800 border border-amber-300 leading-5">
+                          <span className="inline-block px-1.5 py-0 rounded-md bg-amber-50 text-xs font-medium text-amber-800 border border-amber-300 leading-5">
                             Chưa lưu
                           </span>
                         ) : isRowUnratedApproved ? (
-                          <span className="inline-block px-1.5 py-0 rounded-sm bg-amber-50 text-[10.5px] font-medium text-amber-800 border border-amber-300 leading-5">
+                          <span className="inline-block px-1.5 py-0 rounded-md bg-amber-50 text-xs font-medium text-amber-800 border border-amber-300 leading-5">
                             {item.status === 'REJECTED' ? 'Bị trả về' : 'Chờ xét (BS)'}
                           </span>
                         ) : currentClass === 'UNRATED' ? (
-                          <span className="inline-block px-1.5 py-0 rounded-sm bg-gray-100 text-[10.5px] font-medium text-gray-500 border border-gray-200 leading-5">
+                          <span className="inline-block px-1.5 py-0 rounded-md bg-gray-100 text-xs font-medium text-gray-500 border border-gray-200 leading-5">
                             Chờ xét
                           </span>
                         ) : (
-                          <span className="inline-block px-1.5 py-0 rounded-sm bg-gray-100 text-[10.5px] font-medium text-gray-700 border border-gray-300 leading-5">
+                          <span className="inline-block px-1.5 py-0 rounded-md bg-gray-100 text-xs font-medium text-gray-700 border border-gray-300 leading-5">
                             Đã lưu
                           </span>
                         )}
@@ -999,7 +1000,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
             Hiển thị <strong className="text-gray-800">{filteredList.length}</strong> /{' '}
             <strong className="text-gray-800">{evaluations.length}</strong> cán bộ đơn vị
           </div>
-          <span className="text-[11px] text-gray-500">
+          <span className="text-xs text-gray-500">
             Dữ liệu lưu độc lập theo năm {selectedYear}
           </span>
         </div>
@@ -1007,11 +1008,11 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
 
       {/* 6. Confirmation Modal: Submit to Phòng TCCB */}
       {confirmSubmitModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-xl border border-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-100 bg-purple-50/70 px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
+          <div className="relative w-full max-w-lg overflow-hidden rounded-md bg-white shadow-xl border border-slate-200">
+            <div className="flex items-center justify-between border-b border-slate-100 bg-blue-50/70 px-6 py-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-600 text-white">
+                <div className="flex h-9 w-9 items-center justify-center rounded-md bg-blue-600 text-white">
                   <Send className="h-5 w-5" />
                 </div>
                 <div>
@@ -1026,14 +1027,14 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
             </div>
 
             <div className="p-6 space-y-4">
-              <div className="rounded-xl bg-slate-50 p-4 border border-slate-200/80 space-y-2 text-xs">
+              <div className="rounded-md bg-slate-50 p-4 border border-slate-200/80 space-y-2 text-xs">
                 <div className="flex justify-between">
                   <span className="text-slate-500">Tổng số cán bộ đơn vị:</span>
                   <span className="font-bold text-slate-800">{realTimeStats.total} cán bộ</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-purple-700 font-semibold">Hoàn thành xuất sắc:</span>
-                  <span className="font-bold text-purple-700">
+                  <span className="text-blue-700 font-semibold">Hoàn thành xuất sắc:</span>
+                  <span className="font-bold text-blue-700">
                     {realTimeStats.excellent} ({realTimeStats.excellentPercentage}%)
                   </span>
                 </div>
@@ -1051,7 +1052,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
                 </div>
               </div>
 
-              <div className="rounded-xl bg-blue-50/80 p-3.5 border border-blue-200/80 text-xs text-blue-800">
+              <div className="rounded-md bg-blue-50/80 p-3.5 border border-blue-200/80 text-xs text-blue-800">
                 <p className="font-semibold mb-1">Quy định thẩm định:</p>
                 <p>
                   Sau khi nộp, Phòng Tổ chức Cán bộ và Hội đồng Thi đua - Khen thưởng Cấp Cơ Quan sẽ thẩm định dựa trên biên bản họp đơn vị và tổng hợp trình Thủ trưởng Cơ Quan phê duyệt chính thức.
@@ -1063,7 +1064,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
                   type="button"
                   onClick={() => setConfirmSubmitModalOpen(false)}
                   disabled={submitting}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                  className="rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
                 >
                   Hủy Bỏ
                 </button>
@@ -1071,7 +1072,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
                   type="button"
                   onClick={handleSubmitToTccb}
                   disabled={submitting}
-                  className="rounded-xl bg-purple-600 px-4 py-2 text-xs font-semibold text-white hover:bg-purple-700 shadow-xs active:scale-95 transition"
+                  className="rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 shadow-xs active:scale-95 transition"
                 >
                   {submitting ? 'Đang gửi...' : 'Xác Nhận Gửi Lên Phòng TCCB'}
                 </button>
@@ -1082,10 +1083,10 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
       )}
       {/* 7. Confirmation Modal: Withdraw from TCCB back to DRAFT */}
       {withdrawModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-xl border border-amber-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
+          <div className="relative w-full max-w-md overflow-hidden rounded-md bg-white shadow-xl border border-amber-200">
             <div className="flex items-center gap-3 border-b border-amber-100 bg-amber-50/80 px-6 py-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-600 text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-md bg-amber-600 text-white">
                 <RotateCcw className="h-5 w-5" />
               </div>
               <div>
@@ -1098,14 +1099,14 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
 
             <div className="p-6 space-y-4 text-xs sm:text-sm text-slate-600">
               <p>
-                Bảng đánh giá thi đua năm <strong>{selectedYear}</strong> hiện đang chờ Phòng TCCB phê duyệt. Khi rút lại về trạng thái <strong>Dự thảo (DRAFT)</strong>, bạn có thể tiếp tục chỉnh sửa xếp loại, ghi chú và gửi nộp lại sau.
+                Bảng đánh giá thi đua năm <strong>{selectedYear}</strong> hiện đang chờ Phòng TCCB phê duyệt. Khi rút lại về trạng thái <strong>Dự thảo</strong>, bạn có thể tiếp tục chỉnh sửa xếp loại, ghi chú và gửi nộp lại sau.
               </p>
               <div className="flex items-center justify-end gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setWithdrawModalOpen(false)}
                   disabled={withdrawing}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                  className="rounded-md border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
                 >
                   Đóng
                 </button>
@@ -1113,7 +1114,7 @@ export default function UnitEvaluationTab({ onViewStaffDetail }) {
                   type="button"
                   onClick={handleWithdrawToDraft}
                   disabled={withdrawing}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700 shadow-xs active:scale-95 transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700 shadow-xs active:scale-95 transition disabled:opacity-50"
                 >
                   <RotateCcw className={`h-3.5 w-3.5 ${withdrawing ? 'animate-spin' : ''}`} />
                   <span>{withdrawing ? 'Đang rút...' : 'Xác nhận rút về Dự thảo'}</span>

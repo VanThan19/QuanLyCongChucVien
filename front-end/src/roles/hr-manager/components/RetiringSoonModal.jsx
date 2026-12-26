@@ -101,12 +101,12 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 duration-200">
+      <div className="bg-white rounded-md shadow-2xl border border-slate-200 max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white">
+        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-amber-600 text-white">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/10 rounded-xl backdrop-blur-md">
+            <div className="p-2 bg-white/10 rounded-md">
               <Calendar className="w-5 h-5 text-amber-100" />
             </div>
             <div>
@@ -118,7 +118,7 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition"
+            className="p-1.5 rounded-md text-white/80 hover:text-white hover:bg-white/10 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -128,7 +128,7 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
         <div className="p-4 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             {/* Lọc đơn vị */}
-            <div className="flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-xl text-xs">
+            <div className="flex items-center gap-1.5 bg-white border border-slate-200 px-3 py-1.5 rounded-md text-xs">
               <Building2 className="w-3.5 h-3.5 text-slate-400" />
               <select
                 value={selectedUnit}
@@ -145,7 +145,7 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
             </div>
 
             {/* Lọc thời gian còn lại */}
-            <div className="flex items-center gap-1 bg-white border border-slate-200 p-1 rounded-xl text-xs">
+            <div className="flex items-center gap-1 bg-white border border-slate-200 p-1 rounded-md text-xs">
               {[
                 { key: 'ALL', label: 'Tất cả (≤ 3 năm)' },
                 { key: '1', label: 'Cấp bách (≤ 1 năm, quá tuổi)' },
@@ -155,7 +155,7 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
                 <button
                   key={btn.key}
                   onClick={() => setYearFilter(btn.key)}
-                  className={`px-2.5 py-1 rounded-lg font-medium transition ${
+                  className={`px-2.5 py-1 rounded-md font-medium transition ${
                     yearFilter === btn.key
                       ? 'bg-amber-600 text-white font-semibold shadow-xs'
                       : 'text-slate-600 hover:bg-slate-100'
@@ -174,7 +174,7 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="Tìm họ tên, chức vụ..."
-                className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 outline-none w-44"
+                className="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-md focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 outline-none w-44"
               />
             </div>
           </div>
@@ -182,7 +182,7 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
           <button
             onClick={handleExportExcel}
             disabled={filteredList.length === 0}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-md shadow-xs transition disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Xuất Excel Danh Sách</span>
@@ -228,14 +228,14 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
                     >
                       <td className="py-3 px-4">
                         <div className="font-bold text-slate-800 text-sm">{emp.birthName}</div>
-                        <div className="text-slate-400 font-mono text-[11px]">{emp.employeeCode}</div>
+                        <div className="text-slate-400 font-mono text-xs">{emp.employeeCode}</div>
                       </td>
                       <td className="py-3 px-4 font-medium text-slate-700">
                         {emp.unitName}
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-semibold text-blue-700">{emp.currentPosition}</div>
-                        <div className="text-slate-400 text-[11px]">{emp.highestQualification || 'Đại học'}</div>
+                        <div className="text-slate-400 text-xs">{emp.highestQualification || 'Đại học'}</div>
                       </td>
                       <td className="py-3 px-4 text-center">
                         <span className="font-bold text-slate-800">{emp.dateOfBirth || '—'}</span>
@@ -249,27 +249,27 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
                       </td>
                       <td className="py-3 px-4 text-center">
                         {emp.yearsLeft <= 0 ? (
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">
                             {emp.timeLeftLabel}
                           </span>
                         ) : isUrgent ? (
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 animate-pulse flex items-center justify-center gap-1 w-max mx-auto">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 animate-pulse flex items-center justify-center gap-1 w-max mx-auto">
                             <AlertTriangle className="w-3 h-3" />
                             {emp.timeLeftLabel} (Cấp bách)
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
                             {emp.timeLeftLabel}
                           </span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-center">
                         {isUrgent ? (
-                          <span className="text-[11px] font-semibold text-rose-600">
+                          <span className="text-xs font-semibold text-rose-600">
                             Lập quy hoạch bổ nhiệm mới
                           </span>
                         ) : (
-                          <span className="text-[11px] text-slate-500">
+                          <span className="text-xs text-slate-500">
                             Đang theo dõi kế thừa
                           </span>
                         )}
@@ -289,7 +289,7 @@ export default function RetiringSoonModal({ isOpen, onClose, token }) {
           </div>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium rounded-xl transition"
+            className="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium rounded-md transition"
           >
             Đóng cửa sổ
           </button>

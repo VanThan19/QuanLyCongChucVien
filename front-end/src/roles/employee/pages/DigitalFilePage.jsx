@@ -165,7 +165,6 @@ export default function DigitalFilePage() {
     <div className="min-h-screen bg-[#F1F5F9] pb-12 font-sans text-gray-800 antialiased">
       <EnterpriseHeader
         title="Hồ sơ số hóa"
-        subtitle="Bằng cấp, quyết định và giấy tờ minh chứng đính kèm"
         actions={
           !isLocked && (
             <button

@@ -64,12 +64,12 @@ export default function StaffFilesModal({ staff, onClose }) {
           <h2 className="text-sm font-semibold text-gray-900">
             Hồ sơ số hóa: {staff.birthName} <span className="font-normal text-gray-500">({staff.employeeCode})</span>
           </h2>
-          <button type="button" onClick={onClose} aria-label="Đóng" className="rounded p-1 text-gray-500 hover:bg-gray-100">
+          <button type="button" onClick={onClose} aria-label="Đóng" className="rounded-md p-1 text-gray-500 hover:bg-gray-100">
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="overflow-y-auto px-4 py-3 text-xs">
-          {error && <p className="mb-2 rounded border border-rose-300 bg-rose-50 p-2 text-rose-800">{error}</p>}
+          {error && <p className="mb-2 rounded-md border border-rose-300 bg-rose-50 p-2 text-rose-800">{error}</p>}
           {loading ? (
             <p className="py-6 text-center text-gray-500">Đang tải...</p>
           ) : files.length === 0 ? (
@@ -85,10 +85,10 @@ export default function StaffFilesModal({ staff, onClose }) {
                     </div>
                   </div>
                   <div className="flex shrink-0 gap-1">
-                    <button type="button" onClick={() => handleView(file)} className="inline-flex items-center gap-1 rounded border border-gray-300 px-2 py-1 hover:bg-gray-50">
+                    <button type="button" onClick={() => handleView(file)} className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2 py-1 hover:bg-gray-50">
                       <Eye className="h-3 w-3" /> Xem
                     </button>
-                    <button type="button" onClick={() => handleDownload(file)} className="inline-flex items-center gap-1 rounded border border-gray-300 px-2 py-1 hover:bg-gray-50">
+                    <button type="button" onClick={() => handleDownload(file)} className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2 py-1 hover:bg-gray-50">
                       <Download className="h-3 w-3" /> Tải
                     </button>
                   </div>
